@@ -1,6 +1,6 @@
-# Neo4j Evaluation Project
+# Benchmarking List Processing with MillenniumDB datasets and queries
 
-This repository contains a practical comparison workflow for loading MillenniumDB `.qm` datasets into Neo4j and benchmarking Neo4j Cypher queries.
+This repository contains a practical comparison workflow for loading MillenniumDB `.qm` datasets into Neo4j and benchmarking Cypher, GQL and SQL/PGQ queries.
 
 ## What the scripts do
 
