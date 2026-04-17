@@ -1,0 +1,8189 @@
+{
+  "dataset": "telecom",
+  "nodes": {
+    "app": {
+      "label": "app",
+      "file": "nodes_app.csv",
+      "properties": [
+        {
+          "name": "attr1",
+          "original_name": "attr1",
+          "type": "float"
+        },
+        {
+          "name": "attr2",
+          "original_name": "attr2",
+          "type": "float"
+        },
+        {
+          "name": "attr3",
+          "original_name": "attr3",
+          "type": "float"
+        },
+        {
+          "name": "attr4",
+          "original_name": "attr4",
+          "type": "float"
+        },
+        {
+          "name": "attr5",
+          "original_name": "attr5",
+          "type": "float"
+        },
+        {
+          "name": "attr6",
+          "original_name": "attr6",
+          "type": "float"
+        },
+        {
+          "name": "attr7",
+          "original_name": "attr7",
+          "type": "float"
+        },
+        {
+          "name": "attr8",
+          "original_name": "attr8",
+          "type": "float"
+        },
+        {
+          "name": "attr9",
+          "original_name": "attr9",
+          "type": "float"
+        },
+        {
+          "name": "attr10",
+          "original_name": "attr10",
+          "type": "float"
+        },
+        {
+          "name": "attr11",
+          "original_name": "attr11",
+          "type": "float"
+        },
+        {
+          "name": "attr12",
+          "original_name": "attr12",
+          "type": "float"
+        },
+        {
+          "name": "attr13",
+          "original_name": "attr13",
+          "type": "float"
+        },
+        {
+          "name": "attr14",
+          "original_name": "attr14",
+          "type": "float"
+        },
+        {
+          "name": "attr15",
+          "original_name": "attr15",
+          "type": "float"
+        },
+        {
+          "name": "attr16",
+          "original_name": "attr16",
+          "type": "float"
+        },
+        {
+          "name": "attr17",
+          "original_name": "attr17",
+          "type": "float"
+        },
+        {
+          "name": "attr18",
+          "original_name": "attr18",
+          "type": "float"
+        },
+        {
+          "name": "attr19",
+          "original_name": "attr19",
+          "type": "float"
+        },
+        {
+          "name": "attr20",
+          "original_name": "attr20",
+          "type": "float"
+        },
+        {
+          "name": "attr21",
+          "original_name": "attr21",
+          "type": "float"
+        },
+        {
+          "name": "attr22",
+          "original_name": "attr22",
+          "type": "float"
+        },
+        {
+          "name": "attr23",
+          "original_name": "attr23",
+          "type": "float"
+        },
+        {
+          "name": "attr24",
+          "original_name": "attr24",
+          "type": "float"
+        },
+        {
+          "name": "attr25",
+          "original_name": "attr25",
+          "type": "float"
+        },
+        {
+          "name": "attr26",
+          "original_name": "attr26",
+          "type": "float"
+        },
+        {
+          "name": "attr27",
+          "original_name": "attr27",
+          "type": "float"
+        },
+        {
+          "name": "attr28",
+          "original_name": "attr28",
+          "type": "float"
+        },
+        {
+          "name": "attr29",
+          "original_name": "attr29",
+          "type": "float"
+        },
+        {
+          "name": "attr30",
+          "original_name": "attr30",
+          "type": "float"
+        },
+        {
+          "name": "attr31",
+          "original_name": "attr31",
+          "type": "float"
+        },
+        {
+          "name": "attr32",
+          "original_name": "attr32",
+          "type": "float"
+        },
+        {
+          "name": "attr33",
+          "original_name": "attr33",
+          "type": "float"
+        },
+        {
+          "name": "attr34",
+          "original_name": "attr34",
+          "type": "float"
+        },
+        {
+          "name": "attr35",
+          "original_name": "attr35",
+          "type": "float"
+        },
+        {
+          "name": "attr36",
+          "original_name": "attr36",
+          "type": "float"
+        },
+        {
+          "name": "attr37",
+          "original_name": "attr37",
+          "type": "float"
+        },
+        {
+          "name": "attr38",
+          "original_name": "attr38",
+          "type": "float"
+        },
+        {
+          "name": "attr39",
+          "original_name": "attr39",
+          "type": "float"
+        },
+        {
+          "name": "attr40",
+          "original_name": "attr40",
+          "type": "float"
+        },
+        {
+          "name": "attr41",
+          "original_name": "attr41",
+          "type": "float"
+        }
+      ]
+    },
+    "cell": {
+      "label": "cell",
+      "file": "nodes_cell.csv",
+      "properties": [
+        {
+          "name": "attr1",
+          "original_name": "attr1",
+          "type": "float"
+        },
+        {
+          "name": "attr2",
+          "original_name": "attr2",
+          "type": "float"
+        },
+        {
+          "name": "attr3",
+          "original_name": "attr3",
+          "type": "float"
+        },
+        {
+          "name": "attr4",
+          "original_name": "attr4",
+          "type": "float"
+        },
+        {
+          "name": "attr5",
+          "original_name": "attr5",
+          "type": "float"
+        },
+        {
+          "name": "attr6",
+          "original_name": "attr6",
+          "type": "float"
+        },
+        {
+          "name": "attr7",
+          "original_name": "attr7",
+          "type": "float"
+        },
+        {
+          "name": "attr8",
+          "original_name": "attr8",
+          "type": "float"
+        },
+        {
+          "name": "attr9",
+          "original_name": "attr9",
+          "type": "float"
+        },
+        {
+          "name": "attr10",
+          "original_name": "attr10",
+          "type": "float"
+        },
+        {
+          "name": "attr11",
+          "original_name": "attr11",
+          "type": "float"
+        },
+        {
+          "name": "attr12",
+          "original_name": "attr12",
+          "type": "float"
+        },
+        {
+          "name": "attr13",
+          "original_name": "attr13",
+          "type": "float"
+        },
+        {
+          "name": "attr14",
+          "original_name": "attr14",
+          "type": "float"
+        },
+        {
+          "name": "attr15",
+          "original_name": "attr15",
+          "type": "float"
+        },
+        {
+          "name": "attr16",
+          "original_name": "attr16",
+          "type": "float"
+        },
+        {
+          "name": "attr17",
+          "original_name": "attr17",
+          "type": "float"
+        },
+        {
+          "name": "attr18",
+          "original_name": "attr18",
+          "type": "float"
+        },
+        {
+          "name": "attr19",
+          "original_name": "attr19",
+          "type": "float"
+        },
+        {
+          "name": "attr20",
+          "original_name": "attr20",
+          "type": "float"
+        },
+        {
+          "name": "attr21",
+          "original_name": "attr21",
+          "type": "float"
+        },
+        {
+          "name": "attr22",
+          "original_name": "attr22",
+          "type": "float"
+        },
+        {
+          "name": "attr23",
+          "original_name": "attr23",
+          "type": "float"
+        },
+        {
+          "name": "attr24",
+          "original_name": "attr24",
+          "type": "float"
+        },
+        {
+          "name": "attr25",
+          "original_name": "attr25",
+          "type": "float"
+        },
+        {
+          "name": "attr26",
+          "original_name": "attr26",
+          "type": "float"
+        },
+        {
+          "name": "attr27",
+          "original_name": "attr27",
+          "type": "float"
+        },
+        {
+          "name": "attr28",
+          "original_name": "attr28",
+          "type": "float"
+        },
+        {
+          "name": "attr29",
+          "original_name": "attr29",
+          "type": "float"
+        },
+        {
+          "name": "attr30",
+          "original_name": "attr30",
+          "type": "float"
+        },
+        {
+          "name": "attr31",
+          "original_name": "attr31",
+          "type": "float"
+        },
+        {
+          "name": "attr32",
+          "original_name": "attr32",
+          "type": "float"
+        },
+        {
+          "name": "attr33",
+          "original_name": "attr33",
+          "type": "float"
+        },
+        {
+          "name": "attr34",
+          "original_name": "attr34",
+          "type": "float"
+        },
+        {
+          "name": "attr35",
+          "original_name": "attr35",
+          "type": "float"
+        },
+        {
+          "name": "attr36",
+          "original_name": "attr36",
+          "type": "float"
+        },
+        {
+          "name": "attr37",
+          "original_name": "attr37",
+          "type": "float"
+        },
+        {
+          "name": "attr38",
+          "original_name": "attr38",
+          "type": "float"
+        },
+        {
+          "name": "attr39",
+          "original_name": "attr39",
+          "type": "float"
+        },
+        {
+          "name": "attr40",
+          "original_name": "attr40",
+          "type": "float"
+        },
+        {
+          "name": "attr41",
+          "original_name": "attr41",
+          "type": "float"
+        },
+        {
+          "name": "attr42",
+          "original_name": "attr42",
+          "type": "float"
+        },
+        {
+          "name": "attr43",
+          "original_name": "attr43",
+          "type": "float"
+        },
+        {
+          "name": "attr44",
+          "original_name": "attr44",
+          "type": "float"
+        },
+        {
+          "name": "attr45",
+          "original_name": "attr45",
+          "type": "float"
+        },
+        {
+          "name": "attr46",
+          "original_name": "attr46",
+          "type": "float"
+        },
+        {
+          "name": "attr47",
+          "original_name": "attr47",
+          "type": "float"
+        },
+        {
+          "name": "attr48",
+          "original_name": "attr48",
+          "type": "float"
+        },
+        {
+          "name": "attr49",
+          "original_name": "attr49",
+          "type": "float"
+        },
+        {
+          "name": "attr50",
+          "original_name": "attr50",
+          "type": "float"
+        },
+        {
+          "name": "attr51",
+          "original_name": "attr51",
+          "type": "float"
+        },
+        {
+          "name": "attr52",
+          "original_name": "attr52",
+          "type": "float"
+        },
+        {
+          "name": "attr53",
+          "original_name": "attr53",
+          "type": "float"
+        },
+        {
+          "name": "attr54",
+          "original_name": "attr54",
+          "type": "float"
+        },
+        {
+          "name": "attr55",
+          "original_name": "attr55",
+          "type": "float"
+        },
+        {
+          "name": "attr56",
+          "original_name": "attr56",
+          "type": "float"
+        },
+        {
+          "name": "attr57",
+          "original_name": "attr57",
+          "type": "float"
+        },
+        {
+          "name": "attr58",
+          "original_name": "attr58",
+          "type": "float"
+        },
+        {
+          "name": "attr59",
+          "original_name": "attr59",
+          "type": "float"
+        },
+        {
+          "name": "attr60",
+          "original_name": "attr60",
+          "type": "float"
+        },
+        {
+          "name": "attr61",
+          "original_name": "attr61",
+          "type": "float"
+        },
+        {
+          "name": "attr62",
+          "original_name": "attr62",
+          "type": "float"
+        },
+        {
+          "name": "attr63",
+          "original_name": "attr63",
+          "type": "float"
+        },
+        {
+          "name": "attr64",
+          "original_name": "attr64",
+          "type": "float"
+        },
+        {
+          "name": "attr65",
+          "original_name": "attr65",
+          "type": "float"
+        },
+        {
+          "name": "attr66",
+          "original_name": "attr66",
+          "type": "float"
+        },
+        {
+          "name": "attr67",
+          "original_name": "attr67",
+          "type": "float"
+        },
+        {
+          "name": "attr68",
+          "original_name": "attr68",
+          "type": "float"
+        },
+        {
+          "name": "attr69",
+          "original_name": "attr69",
+          "type": "float"
+        },
+        {
+          "name": "attr70",
+          "original_name": "attr70",
+          "type": "float"
+        },
+        {
+          "name": "attr71",
+          "original_name": "attr71",
+          "type": "float"
+        },
+        {
+          "name": "attr72",
+          "original_name": "attr72",
+          "type": "float"
+        },
+        {
+          "name": "attr73",
+          "original_name": "attr73",
+          "type": "float"
+        },
+        {
+          "name": "attr74",
+          "original_name": "attr74",
+          "type": "float"
+        },
+        {
+          "name": "attr75",
+          "original_name": "attr75",
+          "type": "float"
+        },
+        {
+          "name": "attr76",
+          "original_name": "attr76",
+          "type": "float"
+        },
+        {
+          "name": "attr77",
+          "original_name": "attr77",
+          "type": "float"
+        },
+        {
+          "name": "attr78",
+          "original_name": "attr78",
+          "type": "float"
+        },
+        {
+          "name": "attr79",
+          "original_name": "attr79",
+          "type": "float"
+        },
+        {
+          "name": "attr80",
+          "original_name": "attr80",
+          "type": "float"
+        },
+        {
+          "name": "attr81",
+          "original_name": "attr81",
+          "type": "float"
+        },
+        {
+          "name": "attr82",
+          "original_name": "attr82",
+          "type": "float"
+        },
+        {
+          "name": "attr83",
+          "original_name": "attr83",
+          "type": "float"
+        },
+        {
+          "name": "attr84",
+          "original_name": "attr84",
+          "type": "float"
+        },
+        {
+          "name": "attr85",
+          "original_name": "attr85",
+          "type": "float"
+        },
+        {
+          "name": "attr86",
+          "original_name": "attr86",
+          "type": "float"
+        },
+        {
+          "name": "attr87",
+          "original_name": "attr87",
+          "type": "float"
+        },
+        {
+          "name": "attr88",
+          "original_name": "attr88",
+          "type": "float"
+        },
+        {
+          "name": "attr89",
+          "original_name": "attr89",
+          "type": "float"
+        },
+        {
+          "name": "attr90",
+          "original_name": "attr90",
+          "type": "float"
+        },
+        {
+          "name": "attr91",
+          "original_name": "attr91",
+          "type": "float"
+        },
+        {
+          "name": "attr92",
+          "original_name": "attr92",
+          "type": "float"
+        },
+        {
+          "name": "attr93",
+          "original_name": "attr93",
+          "type": "float"
+        },
+        {
+          "name": "attr94",
+          "original_name": "attr94",
+          "type": "float"
+        },
+        {
+          "name": "attr95",
+          "original_name": "attr95",
+          "type": "float"
+        },
+        {
+          "name": "attr96",
+          "original_name": "attr96",
+          "type": "float"
+        },
+        {
+          "name": "attr97",
+          "original_name": "attr97",
+          "type": "float"
+        },
+        {
+          "name": "attr98",
+          "original_name": "attr98",
+          "type": "float"
+        },
+        {
+          "name": "attr99",
+          "original_name": "attr99",
+          "type": "float"
+        },
+        {
+          "name": "attr100",
+          "original_name": "attr100",
+          "type": "float"
+        },
+        {
+          "name": "attr101",
+          "original_name": "attr101",
+          "type": "float"
+        },
+        {
+          "name": "attr102",
+          "original_name": "attr102",
+          "type": "float"
+        },
+        {
+          "name": "attr103",
+          "original_name": "attr103",
+          "type": "float"
+        },
+        {
+          "name": "attr104",
+          "original_name": "attr104",
+          "type": "float"
+        },
+        {
+          "name": "attr105",
+          "original_name": "attr105",
+          "type": "float"
+        },
+        {
+          "name": "attr106",
+          "original_name": "attr106",
+          "type": "float"
+        },
+        {
+          "name": "attr107",
+          "original_name": "attr107",
+          "type": "float"
+        },
+        {
+          "name": "attr108",
+          "original_name": "attr108",
+          "type": "float"
+        },
+        {
+          "name": "attr109",
+          "original_name": "attr109",
+          "type": "float"
+        },
+        {
+          "name": "attr110",
+          "original_name": "attr110",
+          "type": "float"
+        },
+        {
+          "name": "attr111",
+          "original_name": "attr111",
+          "type": "float"
+        },
+        {
+          "name": "attr112",
+          "original_name": "attr112",
+          "type": "float"
+        },
+        {
+          "name": "attr113",
+          "original_name": "attr113",
+          "type": "float"
+        },
+        {
+          "name": "attr114",
+          "original_name": "attr114",
+          "type": "float"
+        },
+        {
+          "name": "attr115",
+          "original_name": "attr115",
+          "type": "float"
+        },
+        {
+          "name": "attr116",
+          "original_name": "attr116",
+          "type": "float"
+        },
+        {
+          "name": "attr117",
+          "original_name": "attr117",
+          "type": "float"
+        },
+        {
+          "name": "attr118",
+          "original_name": "attr118",
+          "type": "float"
+        },
+        {
+          "name": "attr119",
+          "original_name": "attr119",
+          "type": "float"
+        },
+        {
+          "name": "attr120",
+          "original_name": "attr120",
+          "type": "float"
+        },
+        {
+          "name": "attr121",
+          "original_name": "attr121",
+          "type": "float"
+        },
+        {
+          "name": "attr122",
+          "original_name": "attr122",
+          "type": "float"
+        },
+        {
+          "name": "attr123",
+          "original_name": "attr123",
+          "type": "float"
+        },
+        {
+          "name": "attr124",
+          "original_name": "attr124",
+          "type": "float"
+        },
+        {
+          "name": "attr125",
+          "original_name": "attr125",
+          "type": "float"
+        },
+        {
+          "name": "attr126",
+          "original_name": "attr126",
+          "type": "float"
+        },
+        {
+          "name": "attr127",
+          "original_name": "attr127",
+          "type": "float"
+        },
+        {
+          "name": "attr128",
+          "original_name": "attr128",
+          "type": "float"
+        },
+        {
+          "name": "attr129",
+          "original_name": "attr129",
+          "type": "float"
+        },
+        {
+          "name": "attr130",
+          "original_name": "attr130",
+          "type": "float"
+        },
+        {
+          "name": "attr131",
+          "original_name": "attr131",
+          "type": "float"
+        },
+        {
+          "name": "attr132",
+          "original_name": "attr132",
+          "type": "float"
+        },
+        {
+          "name": "attr133",
+          "original_name": "attr133",
+          "type": "float"
+        },
+        {
+          "name": "attr134",
+          "original_name": "attr134",
+          "type": "float"
+        },
+        {
+          "name": "attr135",
+          "original_name": "attr135",
+          "type": "float"
+        },
+        {
+          "name": "attr136",
+          "original_name": "attr136",
+          "type": "float"
+        },
+        {
+          "name": "attr137",
+          "original_name": "attr137",
+          "type": "float"
+        },
+        {
+          "name": "attr138",
+          "original_name": "attr138",
+          "type": "float"
+        },
+        {
+          "name": "attr139",
+          "original_name": "attr139",
+          "type": "float"
+        },
+        {
+          "name": "attr140",
+          "original_name": "attr140",
+          "type": "float"
+        },
+        {
+          "name": "attr141",
+          "original_name": "attr141",
+          "type": "float"
+        },
+        {
+          "name": "attr142",
+          "original_name": "attr142",
+          "type": "float"
+        },
+        {
+          "name": "attr143",
+          "original_name": "attr143",
+          "type": "float"
+        },
+        {
+          "name": "attr144",
+          "original_name": "attr144",
+          "type": "float"
+        },
+        {
+          "name": "attr145",
+          "original_name": "attr145",
+          "type": "float"
+        },
+        {
+          "name": "attr146",
+          "original_name": "attr146",
+          "type": "float"
+        },
+        {
+          "name": "attr147",
+          "original_name": "attr147",
+          "type": "float"
+        },
+        {
+          "name": "attr148",
+          "original_name": "attr148",
+          "type": "float"
+        },
+        {
+          "name": "attr149",
+          "original_name": "attr149",
+          "type": "float"
+        },
+        {
+          "name": "attr150",
+          "original_name": "attr150",
+          "type": "float"
+        },
+        {
+          "name": "attr151",
+          "original_name": "attr151",
+          "type": "float"
+        },
+        {
+          "name": "attr152",
+          "original_name": "attr152",
+          "type": "float"
+        },
+        {
+          "name": "attr153",
+          "original_name": "attr153",
+          "type": "float"
+        },
+        {
+          "name": "attr154",
+          "original_name": "attr154",
+          "type": "float"
+        },
+        {
+          "name": "attr155",
+          "original_name": "attr155",
+          "type": "float"
+        },
+        {
+          "name": "attr156",
+          "original_name": "attr156",
+          "type": "float"
+        },
+        {
+          "name": "attr157",
+          "original_name": "attr157",
+          "type": "float"
+        },
+        {
+          "name": "attr158",
+          "original_name": "attr158",
+          "type": "float"
+        },
+        {
+          "name": "attr159",
+          "original_name": "attr159",
+          "type": "float"
+        },
+        {
+          "name": "attr160",
+          "original_name": "attr160",
+          "type": "float"
+        },
+        {
+          "name": "attr161",
+          "original_name": "attr161",
+          "type": "float"
+        },
+        {
+          "name": "attr162",
+          "original_name": "attr162",
+          "type": "float"
+        },
+        {
+          "name": "attr163",
+          "original_name": "attr163",
+          "type": "float"
+        },
+        {
+          "name": "attr164",
+          "original_name": "attr164",
+          "type": "float"
+        },
+        {
+          "name": "attr165",
+          "original_name": "attr165",
+          "type": "float"
+        },
+        {
+          "name": "attr166",
+          "original_name": "attr166",
+          "type": "float"
+        },
+        {
+          "name": "attr167",
+          "original_name": "attr167",
+          "type": "float"
+        },
+        {
+          "name": "attr168",
+          "original_name": "attr168",
+          "type": "float"
+        },
+        {
+          "name": "attr169",
+          "original_name": "attr169",
+          "type": "float"
+        },
+        {
+          "name": "attr170",
+          "original_name": "attr170",
+          "type": "float"
+        },
+        {
+          "name": "attr171",
+          "original_name": "attr171",
+          "type": "float"
+        },
+        {
+          "name": "attr172",
+          "original_name": "attr172",
+          "type": "float"
+        },
+        {
+          "name": "attr173",
+          "original_name": "attr173",
+          "type": "float"
+        },
+        {
+          "name": "attr174",
+          "original_name": "attr174",
+          "type": "float"
+        },
+        {
+          "name": "attr175",
+          "original_name": "attr175",
+          "type": "float"
+        },
+        {
+          "name": "attr176",
+          "original_name": "attr176",
+          "type": "float"
+        },
+        {
+          "name": "attr177",
+          "original_name": "attr177",
+          "type": "float"
+        },
+        {
+          "name": "attr178",
+          "original_name": "attr178",
+          "type": "float"
+        },
+        {
+          "name": "attr179",
+          "original_name": "attr179",
+          "type": "float"
+        },
+        {
+          "name": "attr180",
+          "original_name": "attr180",
+          "type": "float"
+        },
+        {
+          "name": "attr181",
+          "original_name": "attr181",
+          "type": "float"
+        },
+        {
+          "name": "attr182",
+          "original_name": "attr182",
+          "type": "float"
+        },
+        {
+          "name": "attr183",
+          "original_name": "attr183",
+          "type": "float"
+        },
+        {
+          "name": "attr184",
+          "original_name": "attr184",
+          "type": "float"
+        },
+        {
+          "name": "attr185",
+          "original_name": "attr185",
+          "type": "float"
+        },
+        {
+          "name": "attr186",
+          "original_name": "attr186",
+          "type": "float"
+        },
+        {
+          "name": "attr187",
+          "original_name": "attr187",
+          "type": "float"
+        },
+        {
+          "name": "attr188",
+          "original_name": "attr188",
+          "type": "float"
+        },
+        {
+          "name": "attr189",
+          "original_name": "attr189",
+          "type": "float"
+        },
+        {
+          "name": "attr190",
+          "original_name": "attr190",
+          "type": "float"
+        },
+        {
+          "name": "attr191",
+          "original_name": "attr191",
+          "type": "float"
+        },
+        {
+          "name": "attr192",
+          "original_name": "attr192",
+          "type": "float"
+        },
+        {
+          "name": "attr193",
+          "original_name": "attr193",
+          "type": "float"
+        },
+        {
+          "name": "attr194",
+          "original_name": "attr194",
+          "type": "float"
+        },
+        {
+          "name": "attr195",
+          "original_name": "attr195",
+          "type": "float"
+        },
+        {
+          "name": "attr196",
+          "original_name": "attr196",
+          "type": "float"
+        },
+        {
+          "name": "attr197",
+          "original_name": "attr197",
+          "type": "float"
+        },
+        {
+          "name": "attr198",
+          "original_name": "attr198",
+          "type": "float"
+        },
+        {
+          "name": "attr199",
+          "original_name": "attr199",
+          "type": "float"
+        },
+        {
+          "name": "attr200",
+          "original_name": "attr200",
+          "type": "float"
+        },
+        {
+          "name": "attr201",
+          "original_name": "attr201",
+          "type": "float"
+        },
+        {
+          "name": "attr202",
+          "original_name": "attr202",
+          "type": "float"
+        },
+        {
+          "name": "attr203",
+          "original_name": "attr203",
+          "type": "float"
+        },
+        {
+          "name": "attr204",
+          "original_name": "attr204",
+          "type": "float"
+        },
+        {
+          "name": "attr205",
+          "original_name": "attr205",
+          "type": "float"
+        },
+        {
+          "name": "attr206",
+          "original_name": "attr206",
+          "type": "float"
+        },
+        {
+          "name": "attr207",
+          "original_name": "attr207",
+          "type": "float"
+        },
+        {
+          "name": "attr208",
+          "original_name": "attr208",
+          "type": "float"
+        },
+        {
+          "name": "attr209",
+          "original_name": "attr209",
+          "type": "float"
+        },
+        {
+          "name": "attr210",
+          "original_name": "attr210",
+          "type": "float"
+        },
+        {
+          "name": "attr211",
+          "original_name": "attr211",
+          "type": "float"
+        },
+        {
+          "name": "attr212",
+          "original_name": "attr212",
+          "type": "float"
+        },
+        {
+          "name": "attr213",
+          "original_name": "attr213",
+          "type": "float"
+        },
+        {
+          "name": "attr214",
+          "original_name": "attr214",
+          "type": "float"
+        },
+        {
+          "name": "attr215",
+          "original_name": "attr215",
+          "type": "float"
+        },
+        {
+          "name": "attr216",
+          "original_name": "attr216",
+          "type": "float"
+        },
+        {
+          "name": "attr217",
+          "original_name": "attr217",
+          "type": "float"
+        },
+        {
+          "name": "attr218",
+          "original_name": "attr218",
+          "type": "float"
+        },
+        {
+          "name": "attr219",
+          "original_name": "attr219",
+          "type": "float"
+        },
+        {
+          "name": "attr220",
+          "original_name": "attr220",
+          "type": "float"
+        },
+        {
+          "name": "attr221",
+          "original_name": "attr221",
+          "type": "float"
+        },
+        {
+          "name": "attr222",
+          "original_name": "attr222",
+          "type": "float"
+        },
+        {
+          "name": "attr223",
+          "original_name": "attr223",
+          "type": "float"
+        },
+        {
+          "name": "attr224",
+          "original_name": "attr224",
+          "type": "float"
+        },
+        {
+          "name": "attr225",
+          "original_name": "attr225",
+          "type": "float"
+        },
+        {
+          "name": "attr226",
+          "original_name": "attr226",
+          "type": "float"
+        },
+        {
+          "name": "attr227",
+          "original_name": "attr227",
+          "type": "float"
+        },
+        {
+          "name": "attr228",
+          "original_name": "attr228",
+          "type": "float"
+        },
+        {
+          "name": "attr229",
+          "original_name": "attr229",
+          "type": "float"
+        },
+        {
+          "name": "attr230",
+          "original_name": "attr230",
+          "type": "float"
+        },
+        {
+          "name": "attr231",
+          "original_name": "attr231",
+          "type": "float"
+        },
+        {
+          "name": "attr232",
+          "original_name": "attr232",
+          "type": "float"
+        },
+        {
+          "name": "attr233",
+          "original_name": "attr233",
+          "type": "float"
+        },
+        {
+          "name": "attr234",
+          "original_name": "attr234",
+          "type": "float"
+        },
+        {
+          "name": "attr235",
+          "original_name": "attr235",
+          "type": "float"
+        },
+        {
+          "name": "attr236",
+          "original_name": "attr236",
+          "type": "float"
+        },
+        {
+          "name": "attr237",
+          "original_name": "attr237",
+          "type": "float"
+        },
+        {
+          "name": "attr238",
+          "original_name": "attr238",
+          "type": "float"
+        },
+        {
+          "name": "attr239",
+          "original_name": "attr239",
+          "type": "float"
+        },
+        {
+          "name": "attr240",
+          "original_name": "attr240",
+          "type": "float"
+        },
+        {
+          "name": "attr241",
+          "original_name": "attr241",
+          "type": "float"
+        },
+        {
+          "name": "attr242",
+          "original_name": "attr242",
+          "type": "float"
+        },
+        {
+          "name": "attr243",
+          "original_name": "attr243",
+          "type": "float"
+        },
+        {
+          "name": "attr244",
+          "original_name": "attr244",
+          "type": "float"
+        },
+        {
+          "name": "attr245",
+          "original_name": "attr245",
+          "type": "float"
+        },
+        {
+          "name": "attr246",
+          "original_name": "attr246",
+          "type": "float"
+        },
+        {
+          "name": "attr247",
+          "original_name": "attr247",
+          "type": "float"
+        },
+        {
+          "name": "attr248",
+          "original_name": "attr248",
+          "type": "float"
+        },
+        {
+          "name": "attr249",
+          "original_name": "attr249",
+          "type": "float"
+        },
+        {
+          "name": "attr250",
+          "original_name": "attr250",
+          "type": "float"
+        },
+        {
+          "name": "attr251",
+          "original_name": "attr251",
+          "type": "float"
+        },
+        {
+          "name": "attr252",
+          "original_name": "attr252",
+          "type": "float"
+        },
+        {
+          "name": "attr253",
+          "original_name": "attr253",
+          "type": "float"
+        },
+        {
+          "name": "attr254",
+          "original_name": "attr254",
+          "type": "float"
+        },
+        {
+          "name": "attr255",
+          "original_name": "attr255",
+          "type": "float"
+        },
+        {
+          "name": "attr256",
+          "original_name": "attr256",
+          "type": "float"
+        },
+        {
+          "name": "attr257",
+          "original_name": "attr257",
+          "type": "float"
+        },
+        {
+          "name": "attr258",
+          "original_name": "attr258",
+          "type": "float"
+        },
+        {
+          "name": "attr259",
+          "original_name": "attr259",
+          "type": "float"
+        },
+        {
+          "name": "attr260",
+          "original_name": "attr260",
+          "type": "float"
+        },
+        {
+          "name": "attr261",
+          "original_name": "attr261",
+          "type": "float"
+        },
+        {
+          "name": "attr262",
+          "original_name": "attr262",
+          "type": "float"
+        },
+        {
+          "name": "attr263",
+          "original_name": "attr263",
+          "type": "float"
+        },
+        {
+          "name": "attr264",
+          "original_name": "attr264",
+          "type": "float"
+        },
+        {
+          "name": "attr265",
+          "original_name": "attr265",
+          "type": "float"
+        },
+        {
+          "name": "attr266",
+          "original_name": "attr266",
+          "type": "float"
+        },
+        {
+          "name": "attr267",
+          "original_name": "attr267",
+          "type": "float"
+        },
+        {
+          "name": "attr268",
+          "original_name": "attr268",
+          "type": "float"
+        },
+        {
+          "name": "attr269",
+          "original_name": "attr269",
+          "type": "float"
+        },
+        {
+          "name": "attr270",
+          "original_name": "attr270",
+          "type": "float"
+        },
+        {
+          "name": "attr271",
+          "original_name": "attr271",
+          "type": "float"
+        },
+        {
+          "name": "attr272",
+          "original_name": "attr272",
+          "type": "float"
+        },
+        {
+          "name": "attr273",
+          "original_name": "attr273",
+          "type": "float"
+        },
+        {
+          "name": "attr274",
+          "original_name": "attr274",
+          "type": "float"
+        },
+        {
+          "name": "attr275",
+          "original_name": "attr275",
+          "type": "float"
+        },
+        {
+          "name": "attr276",
+          "original_name": "attr276",
+          "type": "float"
+        },
+        {
+          "name": "attr277",
+          "original_name": "attr277",
+          "type": "float"
+        },
+        {
+          "name": "attr278",
+          "original_name": "attr278",
+          "type": "float"
+        },
+        {
+          "name": "attr279",
+          "original_name": "attr279",
+          "type": "float"
+        },
+        {
+          "name": "attr280",
+          "original_name": "attr280",
+          "type": "float"
+        },
+        {
+          "name": "attr281",
+          "original_name": "attr281",
+          "type": "float"
+        },
+        {
+          "name": "attr282",
+          "original_name": "attr282",
+          "type": "float"
+        },
+        {
+          "name": "attr283",
+          "original_name": "attr283",
+          "type": "float"
+        },
+        {
+          "name": "attr284",
+          "original_name": "attr284",
+          "type": "float"
+        },
+        {
+          "name": "attr285",
+          "original_name": "attr285",
+          "type": "float"
+        },
+        {
+          "name": "attr286",
+          "original_name": "attr286",
+          "type": "float"
+        },
+        {
+          "name": "attr287",
+          "original_name": "attr287",
+          "type": "float"
+        },
+        {
+          "name": "attr288",
+          "original_name": "attr288",
+          "type": "float"
+        },
+        {
+          "name": "attr289",
+          "original_name": "attr289",
+          "type": "float"
+        },
+        {
+          "name": "attr290",
+          "original_name": "attr290",
+          "type": "float"
+        },
+        {
+          "name": "attr291",
+          "original_name": "attr291",
+          "type": "float"
+        },
+        {
+          "name": "attr292",
+          "original_name": "attr292",
+          "type": "float"
+        },
+        {
+          "name": "attr293",
+          "original_name": "attr293",
+          "type": "float"
+        },
+        {
+          "name": "attr294",
+          "original_name": "attr294",
+          "type": "float"
+        },
+        {
+          "name": "attr295",
+          "original_name": "attr295",
+          "type": "float"
+        },
+        {
+          "name": "attr296",
+          "original_name": "attr296",
+          "type": "float"
+        },
+        {
+          "name": "attr297",
+          "original_name": "attr297",
+          "type": "float"
+        },
+        {
+          "name": "attr298",
+          "original_name": "attr298",
+          "type": "float"
+        },
+        {
+          "name": "attr299",
+          "original_name": "attr299",
+          "type": "float"
+        },
+        {
+          "name": "attr300",
+          "original_name": "attr300",
+          "type": "float"
+        },
+        {
+          "name": "attr301",
+          "original_name": "attr301",
+          "type": "float"
+        },
+        {
+          "name": "attr302",
+          "original_name": "attr302",
+          "type": "float"
+        },
+        {
+          "name": "attr303",
+          "original_name": "attr303",
+          "type": "float"
+        },
+        {
+          "name": "attr304",
+          "original_name": "attr304",
+          "type": "float"
+        },
+        {
+          "name": "attr305",
+          "original_name": "attr305",
+          "type": "float"
+        },
+        {
+          "name": "attr306",
+          "original_name": "attr306",
+          "type": "float"
+        },
+        {
+          "name": "attr307",
+          "original_name": "attr307",
+          "type": "float"
+        },
+        {
+          "name": "attr308",
+          "original_name": "attr308",
+          "type": "float"
+        },
+        {
+          "name": "attr309",
+          "original_name": "attr309",
+          "type": "float"
+        },
+        {
+          "name": "attr310",
+          "original_name": "attr310",
+          "type": "float"
+        },
+        {
+          "name": "attr311",
+          "original_name": "attr311",
+          "type": "float"
+        },
+        {
+          "name": "attr312",
+          "original_name": "attr312",
+          "type": "float"
+        },
+        {
+          "name": "attr313",
+          "original_name": "attr313",
+          "type": "float"
+        },
+        {
+          "name": "attr314",
+          "original_name": "attr314",
+          "type": "float"
+        },
+        {
+          "name": "attr315",
+          "original_name": "attr315",
+          "type": "float"
+        },
+        {
+          "name": "attr316",
+          "original_name": "attr316",
+          "type": "float"
+        },
+        {
+          "name": "attr317",
+          "original_name": "attr317",
+          "type": "float"
+        },
+        {
+          "name": "attr318",
+          "original_name": "attr318",
+          "type": "float"
+        },
+        {
+          "name": "attr319",
+          "original_name": "attr319",
+          "type": "float"
+        },
+        {
+          "name": "attr320",
+          "original_name": "attr320",
+          "type": "float"
+        },
+        {
+          "name": "attr321",
+          "original_name": "attr321",
+          "type": "float"
+        },
+        {
+          "name": "attr322",
+          "original_name": "attr322",
+          "type": "float"
+        },
+        {
+          "name": "attr323",
+          "original_name": "attr323",
+          "type": "float"
+        },
+        {
+          "name": "attr324",
+          "original_name": "attr324",
+          "type": "float"
+        },
+        {
+          "name": "attr325",
+          "original_name": "attr325",
+          "type": "float"
+        },
+        {
+          "name": "attr326",
+          "original_name": "attr326",
+          "type": "float"
+        },
+        {
+          "name": "attr327",
+          "original_name": "attr327",
+          "type": "float"
+        },
+        {
+          "name": "attr328",
+          "original_name": "attr328",
+          "type": "float"
+        },
+        {
+          "name": "attr329",
+          "original_name": "attr329",
+          "type": "float"
+        },
+        {
+          "name": "attr330",
+          "original_name": "attr330",
+          "type": "float"
+        },
+        {
+          "name": "attr331",
+          "original_name": "attr331",
+          "type": "float"
+        },
+        {
+          "name": "attr332",
+          "original_name": "attr332",
+          "type": "float"
+        },
+        {
+          "name": "attr333",
+          "original_name": "attr333",
+          "type": "float"
+        },
+        {
+          "name": "attr334",
+          "original_name": "attr334",
+          "type": "float"
+        },
+        {
+          "name": "attr335",
+          "original_name": "attr335",
+          "type": "float"
+        },
+        {
+          "name": "attr336",
+          "original_name": "attr336",
+          "type": "float"
+        },
+        {
+          "name": "attr337",
+          "original_name": "attr337",
+          "type": "float"
+        },
+        {
+          "name": "attr338",
+          "original_name": "attr338",
+          "type": "float"
+        },
+        {
+          "name": "attr339",
+          "original_name": "attr339",
+          "type": "float"
+        },
+        {
+          "name": "attr340",
+          "original_name": "attr340",
+          "type": "float"
+        },
+        {
+          "name": "attr341",
+          "original_name": "attr341",
+          "type": "float"
+        },
+        {
+          "name": "attr342",
+          "original_name": "attr342",
+          "type": "float"
+        },
+        {
+          "name": "attr343",
+          "original_name": "attr343",
+          "type": "float"
+        },
+        {
+          "name": "attr344",
+          "original_name": "attr344",
+          "type": "float"
+        },
+        {
+          "name": "attr345",
+          "original_name": "attr345",
+          "type": "float"
+        },
+        {
+          "name": "attr346",
+          "original_name": "attr346",
+          "type": "float"
+        },
+        {
+          "name": "attr347",
+          "original_name": "attr347",
+          "type": "float"
+        },
+        {
+          "name": "attr348",
+          "original_name": "attr348",
+          "type": "float"
+        },
+        {
+          "name": "attr349",
+          "original_name": "attr349",
+          "type": "float"
+        },
+        {
+          "name": "attr350",
+          "original_name": "attr350",
+          "type": "float"
+        },
+        {
+          "name": "attr351",
+          "original_name": "attr351",
+          "type": "float"
+        },
+        {
+          "name": "attr352",
+          "original_name": "attr352",
+          "type": "float"
+        },
+        {
+          "name": "attr353",
+          "original_name": "attr353",
+          "type": "float"
+        },
+        {
+          "name": "attr354",
+          "original_name": "attr354",
+          "type": "float"
+        },
+        {
+          "name": "attr355",
+          "original_name": "attr355",
+          "type": "float"
+        },
+        {
+          "name": "attr356",
+          "original_name": "attr356",
+          "type": "float"
+        },
+        {
+          "name": "attr357",
+          "original_name": "attr357",
+          "type": "float"
+        },
+        {
+          "name": "attr358",
+          "original_name": "attr358",
+          "type": "float"
+        },
+        {
+          "name": "attr359",
+          "original_name": "attr359",
+          "type": "float"
+        },
+        {
+          "name": "attr360",
+          "original_name": "attr360",
+          "type": "float"
+        },
+        {
+          "name": "attr361",
+          "original_name": "attr361",
+          "type": "float"
+        },
+        {
+          "name": "attr362",
+          "original_name": "attr362",
+          "type": "float"
+        },
+        {
+          "name": "attr363",
+          "original_name": "attr363",
+          "type": "float"
+        },
+        {
+          "name": "attr364",
+          "original_name": "attr364",
+          "type": "float"
+        },
+        {
+          "name": "attr365",
+          "original_name": "attr365",
+          "type": "float"
+        },
+        {
+          "name": "attr366",
+          "original_name": "attr366",
+          "type": "float"
+        },
+        {
+          "name": "attr367",
+          "original_name": "attr367",
+          "type": "float"
+        },
+        {
+          "name": "attr368",
+          "original_name": "attr368",
+          "type": "float"
+        },
+        {
+          "name": "attr369",
+          "original_name": "attr369",
+          "type": "float"
+        },
+        {
+          "name": "attr370",
+          "original_name": "attr370",
+          "type": "float"
+        },
+        {
+          "name": "attr371",
+          "original_name": "attr371",
+          "type": "float"
+        },
+        {
+          "name": "attr372",
+          "original_name": "attr372",
+          "type": "float"
+        },
+        {
+          "name": "attr373",
+          "original_name": "attr373",
+          "type": "float"
+        },
+        {
+          "name": "attr374",
+          "original_name": "attr374",
+          "type": "float"
+        },
+        {
+          "name": "attr375",
+          "original_name": "attr375",
+          "type": "float"
+        },
+        {
+          "name": "attr376",
+          "original_name": "attr376",
+          "type": "float"
+        },
+        {
+          "name": "attr377",
+          "original_name": "attr377",
+          "type": "float"
+        },
+        {
+          "name": "attr378",
+          "original_name": "attr378",
+          "type": "float"
+        },
+        {
+          "name": "attr379",
+          "original_name": "attr379",
+          "type": "float"
+        },
+        {
+          "name": "attr380",
+          "original_name": "attr380",
+          "type": "float"
+        },
+        {
+          "name": "attr381",
+          "original_name": "attr381",
+          "type": "float"
+        },
+        {
+          "name": "attr382",
+          "original_name": "attr382",
+          "type": "float"
+        },
+        {
+          "name": "attr383",
+          "original_name": "attr383",
+          "type": "float"
+        },
+        {
+          "name": "attr384",
+          "original_name": "attr384",
+          "type": "float"
+        },
+        {
+          "name": "attr385",
+          "original_name": "attr385",
+          "type": "float"
+        },
+        {
+          "name": "attr386",
+          "original_name": "attr386",
+          "type": "float"
+        },
+        {
+          "name": "attr387",
+          "original_name": "attr387",
+          "type": "float"
+        },
+        {
+          "name": "attr388",
+          "original_name": "attr388",
+          "type": "float"
+        },
+        {
+          "name": "attr389",
+          "original_name": "attr389",
+          "type": "float"
+        },
+        {
+          "name": "attr390",
+          "original_name": "attr390",
+          "type": "float"
+        },
+        {
+          "name": "attr391",
+          "original_name": "attr391",
+          "type": "float"
+        },
+        {
+          "name": "attr392",
+          "original_name": "attr392",
+          "type": "float"
+        },
+        {
+          "name": "attr393",
+          "original_name": "attr393",
+          "type": "float"
+        },
+        {
+          "name": "attr394",
+          "original_name": "attr394",
+          "type": "float"
+        },
+        {
+          "name": "attr395",
+          "original_name": "attr395",
+          "type": "float"
+        },
+        {
+          "name": "attr396",
+          "original_name": "attr396",
+          "type": "float"
+        },
+        {
+          "name": "attr397",
+          "original_name": "attr397",
+          "type": "float"
+        },
+        {
+          "name": "attr398",
+          "original_name": "attr398",
+          "type": "float"
+        },
+        {
+          "name": "attr399",
+          "original_name": "attr399",
+          "type": "float"
+        },
+        {
+          "name": "attr400",
+          "original_name": "attr400",
+          "type": "float"
+        },
+        {
+          "name": "attr401",
+          "original_name": "attr401",
+          "type": "float"
+        },
+        {
+          "name": "attr402",
+          "original_name": "attr402",
+          "type": "float"
+        },
+        {
+          "name": "attr403",
+          "original_name": "attr403",
+          "type": "float"
+        },
+        {
+          "name": "attr404",
+          "original_name": "attr404",
+          "type": "float"
+        },
+        {
+          "name": "attr405",
+          "original_name": "attr405",
+          "type": "float"
+        },
+        {
+          "name": "attr406",
+          "original_name": "attr406",
+          "type": "float"
+        },
+        {
+          "name": "attr407",
+          "original_name": "attr407",
+          "type": "float"
+        },
+        {
+          "name": "attr408",
+          "original_name": "attr408",
+          "type": "float"
+        },
+        {
+          "name": "attr409",
+          "original_name": "attr409",
+          "type": "float"
+        },
+        {
+          "name": "attr410",
+          "original_name": "attr410",
+          "type": "float"
+        },
+        {
+          "name": "attr411",
+          "original_name": "attr411",
+          "type": "float"
+        },
+        {
+          "name": "attr412",
+          "original_name": "attr412",
+          "type": "float"
+        },
+        {
+          "name": "attr413",
+          "original_name": "attr413",
+          "type": "float"
+        },
+        {
+          "name": "attr414",
+          "original_name": "attr414",
+          "type": "float"
+        },
+        {
+          "name": "attr415",
+          "original_name": "attr415",
+          "type": "float"
+        },
+        {
+          "name": "attr416",
+          "original_name": "attr416",
+          "type": "float"
+        },
+        {
+          "name": "attr417",
+          "original_name": "attr417",
+          "type": "float"
+        },
+        {
+          "name": "attr418",
+          "original_name": "attr418",
+          "type": "float"
+        },
+        {
+          "name": "attr419",
+          "original_name": "attr419",
+          "type": "float"
+        },
+        {
+          "name": "attr420",
+          "original_name": "attr420",
+          "type": "float"
+        },
+        {
+          "name": "attr421",
+          "original_name": "attr421",
+          "type": "float"
+        },
+        {
+          "name": "attr422",
+          "original_name": "attr422",
+          "type": "float"
+        },
+        {
+          "name": "attr423",
+          "original_name": "attr423",
+          "type": "float"
+        },
+        {
+          "name": "attr424",
+          "original_name": "attr424",
+          "type": "float"
+        },
+        {
+          "name": "attr425",
+          "original_name": "attr425",
+          "type": "float"
+        },
+        {
+          "name": "attr426",
+          "original_name": "attr426",
+          "type": "float"
+        },
+        {
+          "name": "attr427",
+          "original_name": "attr427",
+          "type": "float"
+        },
+        {
+          "name": "attr428",
+          "original_name": "attr428",
+          "type": "float"
+        },
+        {
+          "name": "attr429",
+          "original_name": "attr429",
+          "type": "float"
+        },
+        {
+          "name": "attr430",
+          "original_name": "attr430",
+          "type": "float"
+        },
+        {
+          "name": "attr431",
+          "original_name": "attr431",
+          "type": "float"
+        },
+        {
+          "name": "attr432",
+          "original_name": "attr432",
+          "type": "float"
+        },
+        {
+          "name": "attr433",
+          "original_name": "attr433",
+          "type": "float"
+        },
+        {
+          "name": "attr434",
+          "original_name": "attr434",
+          "type": "float"
+        },
+        {
+          "name": "attr435",
+          "original_name": "attr435",
+          "type": "float"
+        },
+        {
+          "name": "attr436",
+          "original_name": "attr436",
+          "type": "float"
+        },
+        {
+          "name": "attr437",
+          "original_name": "attr437",
+          "type": "float"
+        },
+        {
+          "name": "attr438",
+          "original_name": "attr438",
+          "type": "float"
+        },
+        {
+          "name": "attr439",
+          "original_name": "attr439",
+          "type": "float"
+        },
+        {
+          "name": "attr440",
+          "original_name": "attr440",
+          "type": "float"
+        },
+        {
+          "name": "attr441",
+          "original_name": "attr441",
+          "type": "float"
+        },
+        {
+          "name": "attr442",
+          "original_name": "attr442",
+          "type": "float"
+        },
+        {
+          "name": "attr443",
+          "original_name": "attr443",
+          "type": "float"
+        },
+        {
+          "name": "attr444",
+          "original_name": "attr444",
+          "type": "float"
+        },
+        {
+          "name": "attr445",
+          "original_name": "attr445",
+          "type": "float"
+        },
+        {
+          "name": "attr446",
+          "original_name": "attr446",
+          "type": "float"
+        },
+        {
+          "name": "attr447",
+          "original_name": "attr447",
+          "type": "float"
+        },
+        {
+          "name": "attr448",
+          "original_name": "attr448",
+          "type": "float"
+        },
+        {
+          "name": "attr449",
+          "original_name": "attr449",
+          "type": "float"
+        },
+        {
+          "name": "attr450",
+          "original_name": "attr450",
+          "type": "float"
+        },
+        {
+          "name": "attr451",
+          "original_name": "attr451",
+          "type": "float"
+        },
+        {
+          "name": "attr452",
+          "original_name": "attr452",
+          "type": "float"
+        },
+        {
+          "name": "attr453",
+          "original_name": "attr453",
+          "type": "float"
+        },
+        {
+          "name": "attr454",
+          "original_name": "attr454",
+          "type": "float"
+        },
+        {
+          "name": "attr455",
+          "original_name": "attr455",
+          "type": "float"
+        },
+        {
+          "name": "attr456",
+          "original_name": "attr456",
+          "type": "float"
+        },
+        {
+          "name": "attr457",
+          "original_name": "attr457",
+          "type": "float"
+        },
+        {
+          "name": "attr458",
+          "original_name": "attr458",
+          "type": "float"
+        },
+        {
+          "name": "attr459",
+          "original_name": "attr459",
+          "type": "float"
+        },
+        {
+          "name": "attr460",
+          "original_name": "attr460",
+          "type": "float"
+        },
+        {
+          "name": "attr461",
+          "original_name": "attr461",
+          "type": "float"
+        },
+        {
+          "name": "attr462",
+          "original_name": "attr462",
+          "type": "float"
+        },
+        {
+          "name": "attr463",
+          "original_name": "attr463",
+          "type": "float"
+        },
+        {
+          "name": "attr464",
+          "original_name": "attr464",
+          "type": "float"
+        },
+        {
+          "name": "attr465",
+          "original_name": "attr465",
+          "type": "float"
+        },
+        {
+          "name": "attr466",
+          "original_name": "attr466",
+          "type": "float"
+        },
+        {
+          "name": "attr467",
+          "original_name": "attr467",
+          "type": "float"
+        },
+        {
+          "name": "attr468",
+          "original_name": "attr468",
+          "type": "float"
+        },
+        {
+          "name": "attr469",
+          "original_name": "attr469",
+          "type": "float"
+        },
+        {
+          "name": "attr470",
+          "original_name": "attr470",
+          "type": "float"
+        },
+        {
+          "name": "attr471",
+          "original_name": "attr471",
+          "type": "float"
+        },
+        {
+          "name": "attr472",
+          "original_name": "attr472",
+          "type": "float"
+        },
+        {
+          "name": "attr473",
+          "original_name": "attr473",
+          "type": "float"
+        },
+        {
+          "name": "attr474",
+          "original_name": "attr474",
+          "type": "float"
+        },
+        {
+          "name": "attr475",
+          "original_name": "attr475",
+          "type": "float"
+        },
+        {
+          "name": "attr476",
+          "original_name": "attr476",
+          "type": "float"
+        },
+        {
+          "name": "attr477",
+          "original_name": "attr477",
+          "type": "float"
+        },
+        {
+          "name": "attr478",
+          "original_name": "attr478",
+          "type": "float"
+        },
+        {
+          "name": "attr479",
+          "original_name": "attr479",
+          "type": "float"
+        },
+        {
+          "name": "attr480",
+          "original_name": "attr480",
+          "type": "float"
+        },
+        {
+          "name": "attr481",
+          "original_name": "attr481",
+          "type": "float"
+        },
+        {
+          "name": "attr482",
+          "original_name": "attr482",
+          "type": "float"
+        },
+        {
+          "name": "attr483",
+          "original_name": "attr483",
+          "type": "float"
+        },
+        {
+          "name": "attr484",
+          "original_name": "attr484",
+          "type": "float"
+        },
+        {
+          "name": "attr485",
+          "original_name": "attr485",
+          "type": "float"
+        },
+        {
+          "name": "attr486",
+          "original_name": "attr486",
+          "type": "float"
+        },
+        {
+          "name": "attr487",
+          "original_name": "attr487",
+          "type": "float"
+        },
+        {
+          "name": "attr488",
+          "original_name": "attr488",
+          "type": "float"
+        },
+        {
+          "name": "attr489",
+          "original_name": "attr489",
+          "type": "float"
+        },
+        {
+          "name": "attr490",
+          "original_name": "attr490",
+          "type": "float"
+        },
+        {
+          "name": "attr491",
+          "original_name": "attr491",
+          "type": "float"
+        },
+        {
+          "name": "attr492",
+          "original_name": "attr492",
+          "type": "float"
+        },
+        {
+          "name": "attr493",
+          "original_name": "attr493",
+          "type": "float"
+        },
+        {
+          "name": "attr494",
+          "original_name": "attr494",
+          "type": "float"
+        },
+        {
+          "name": "attr495",
+          "original_name": "attr495",
+          "type": "float"
+        },
+        {
+          "name": "attr496",
+          "original_name": "attr496",
+          "type": "float"
+        },
+        {
+          "name": "attr497",
+          "original_name": "attr497",
+          "type": "float"
+        },
+        {
+          "name": "attr498",
+          "original_name": "attr498",
+          "type": "float"
+        },
+        {
+          "name": "attr499",
+          "original_name": "attr499",
+          "type": "float"
+        },
+        {
+          "name": "attr500",
+          "original_name": "attr500",
+          "type": "float"
+        },
+        {
+          "name": "attr501",
+          "original_name": "attr501",
+          "type": "float"
+        },
+        {
+          "name": "attr502",
+          "original_name": "attr502",
+          "type": "float"
+        },
+        {
+          "name": "attr503",
+          "original_name": "attr503",
+          "type": "float"
+        },
+        {
+          "name": "attr504",
+          "original_name": "attr504",
+          "type": "float"
+        },
+        {
+          "name": "attr505",
+          "original_name": "attr505",
+          "type": "float"
+        },
+        {
+          "name": "attr506",
+          "original_name": "attr506",
+          "type": "float"
+        },
+        {
+          "name": "attr507",
+          "original_name": "attr507",
+          "type": "float"
+        },
+        {
+          "name": "attr508",
+          "original_name": "attr508",
+          "type": "float"
+        },
+        {
+          "name": "attr509",
+          "original_name": "attr509",
+          "type": "float"
+        },
+        {
+          "name": "attr510",
+          "original_name": "attr510",
+          "type": "float"
+        },
+        {
+          "name": "attr511",
+          "original_name": "attr511",
+          "type": "float"
+        },
+        {
+          "name": "attr512",
+          "original_name": "attr512",
+          "type": "float"
+        },
+        {
+          "name": "attr513",
+          "original_name": "attr513",
+          "type": "float"
+        },
+        {
+          "name": "attr514",
+          "original_name": "attr514",
+          "type": "float"
+        },
+        {
+          "name": "attr515",
+          "original_name": "attr515",
+          "type": "float"
+        },
+        {
+          "name": "attr516",
+          "original_name": "attr516",
+          "type": "float"
+        },
+        {
+          "name": "attr517",
+          "original_name": "attr517",
+          "type": "float"
+        },
+        {
+          "name": "attr518",
+          "original_name": "attr518",
+          "type": "float"
+        },
+        {
+          "name": "attr519",
+          "original_name": "attr519",
+          "type": "float"
+        },
+        {
+          "name": "attr520",
+          "original_name": "attr520",
+          "type": "float"
+        },
+        {
+          "name": "attr521",
+          "original_name": "attr521",
+          "type": "float"
+        },
+        {
+          "name": "attr522",
+          "original_name": "attr522",
+          "type": "float"
+        },
+        {
+          "name": "attr523",
+          "original_name": "attr523",
+          "type": "float"
+        },
+        {
+          "name": "attr524",
+          "original_name": "attr524",
+          "type": "float"
+        },
+        {
+          "name": "attr525",
+          "original_name": "attr525",
+          "type": "float"
+        },
+        {
+          "name": "attr526",
+          "original_name": "attr526",
+          "type": "float"
+        },
+        {
+          "name": "attr527",
+          "original_name": "attr527",
+          "type": "float"
+        },
+        {
+          "name": "attr528",
+          "original_name": "attr528",
+          "type": "float"
+        },
+        {
+          "name": "attr529",
+          "original_name": "attr529",
+          "type": "float"
+        },
+        {
+          "name": "attr530",
+          "original_name": "attr530",
+          "type": "float"
+        },
+        {
+          "name": "attr531",
+          "original_name": "attr531",
+          "type": "float"
+        },
+        {
+          "name": "attr532",
+          "original_name": "attr532",
+          "type": "float"
+        },
+        {
+          "name": "attr533",
+          "original_name": "attr533",
+          "type": "float"
+        },
+        {
+          "name": "attr534",
+          "original_name": "attr534",
+          "type": "float"
+        },
+        {
+          "name": "attr535",
+          "original_name": "attr535",
+          "type": "float"
+        },
+        {
+          "name": "attr536",
+          "original_name": "attr536",
+          "type": "float"
+        },
+        {
+          "name": "attr537",
+          "original_name": "attr537",
+          "type": "float"
+        },
+        {
+          "name": "attr538",
+          "original_name": "attr538",
+          "type": "float"
+        },
+        {
+          "name": "attr539",
+          "original_name": "attr539",
+          "type": "float"
+        },
+        {
+          "name": "attr540",
+          "original_name": "attr540",
+          "type": "float"
+        },
+        {
+          "name": "attr541",
+          "original_name": "attr541",
+          "type": "float"
+        },
+        {
+          "name": "attr542",
+          "original_name": "attr542",
+          "type": "float"
+        },
+        {
+          "name": "attr543",
+          "original_name": "attr543",
+          "type": "float"
+        },
+        {
+          "name": "attr544",
+          "original_name": "attr544",
+          "type": "float"
+        },
+        {
+          "name": "attr545",
+          "original_name": "attr545",
+          "type": "float"
+        },
+        {
+          "name": "attr546",
+          "original_name": "attr546",
+          "type": "float"
+        },
+        {
+          "name": "attr547",
+          "original_name": "attr547",
+          "type": "float"
+        },
+        {
+          "name": "attr548",
+          "original_name": "attr548",
+          "type": "float"
+        },
+        {
+          "name": "attr549",
+          "original_name": "attr549",
+          "type": "float"
+        },
+        {
+          "name": "attr550",
+          "original_name": "attr550",
+          "type": "float"
+        },
+        {
+          "name": "attr551",
+          "original_name": "attr551",
+          "type": "float"
+        },
+        {
+          "name": "attr552",
+          "original_name": "attr552",
+          "type": "float"
+        },
+        {
+          "name": "attr553",
+          "original_name": "attr553",
+          "type": "float"
+        },
+        {
+          "name": "attr554",
+          "original_name": "attr554",
+          "type": "float"
+        },
+        {
+          "name": "attr555",
+          "original_name": "attr555",
+          "type": "float"
+        },
+        {
+          "name": "attr556",
+          "original_name": "attr556",
+          "type": "float"
+        },
+        {
+          "name": "attr557",
+          "original_name": "attr557",
+          "type": "float"
+        },
+        {
+          "name": "attr558",
+          "original_name": "attr558",
+          "type": "float"
+        },
+        {
+          "name": "attr559",
+          "original_name": "attr559",
+          "type": "float"
+        },
+        {
+          "name": "attr560",
+          "original_name": "attr560",
+          "type": "float"
+        },
+        {
+          "name": "attr561",
+          "original_name": "attr561",
+          "type": "float"
+        },
+        {
+          "name": "attr562",
+          "original_name": "attr562",
+          "type": "float"
+        },
+        {
+          "name": "attr563",
+          "original_name": "attr563",
+          "type": "float"
+        },
+        {
+          "name": "attr564",
+          "original_name": "attr564",
+          "type": "float"
+        },
+        {
+          "name": "attr565",
+          "original_name": "attr565",
+          "type": "float"
+        },
+        {
+          "name": "attr566",
+          "original_name": "attr566",
+          "type": "float"
+        },
+        {
+          "name": "attr567",
+          "original_name": "attr567",
+          "type": "float"
+        },
+        {
+          "name": "attr568",
+          "original_name": "attr568",
+          "type": "float"
+        },
+        {
+          "name": "attr569",
+          "original_name": "attr569",
+          "type": "float"
+        },
+        {
+          "name": "attr570",
+          "original_name": "attr570",
+          "type": "float"
+        },
+        {
+          "name": "attr571",
+          "original_name": "attr571",
+          "type": "float"
+        },
+        {
+          "name": "attr572",
+          "original_name": "attr572",
+          "type": "float"
+        },
+        {
+          "name": "attr573",
+          "original_name": "attr573",
+          "type": "float"
+        },
+        {
+          "name": "attr574",
+          "original_name": "attr574",
+          "type": "float"
+        },
+        {
+          "name": "attr575",
+          "original_name": "attr575",
+          "type": "float"
+        },
+        {
+          "name": "attr576",
+          "original_name": "attr576",
+          "type": "float"
+        },
+        {
+          "name": "attr577",
+          "original_name": "attr577",
+          "type": "float"
+        },
+        {
+          "name": "attr578",
+          "original_name": "attr578",
+          "type": "float"
+        },
+        {
+          "name": "attr579",
+          "original_name": "attr579",
+          "type": "float"
+        },
+        {
+          "name": "attr580",
+          "original_name": "attr580",
+          "type": "float"
+        },
+        {
+          "name": "attr581",
+          "original_name": "attr581",
+          "type": "float"
+        },
+        {
+          "name": "attr582",
+          "original_name": "attr582",
+          "type": "float"
+        },
+        {
+          "name": "attr583",
+          "original_name": "attr583",
+          "type": "float"
+        },
+        {
+          "name": "attr584",
+          "original_name": "attr584",
+          "type": "float"
+        },
+        {
+          "name": "attr585",
+          "original_name": "attr585",
+          "type": "float"
+        },
+        {
+          "name": "attr586",
+          "original_name": "attr586",
+          "type": "float"
+        },
+        {
+          "name": "attr587",
+          "original_name": "attr587",
+          "type": "float"
+        },
+        {
+          "name": "attr588",
+          "original_name": "attr588",
+          "type": "float"
+        },
+        {
+          "name": "attr589",
+          "original_name": "attr589",
+          "type": "float"
+        },
+        {
+          "name": "attr590",
+          "original_name": "attr590",
+          "type": "float"
+        },
+        {
+          "name": "attr591",
+          "original_name": "attr591",
+          "type": "float"
+        },
+        {
+          "name": "attr592",
+          "original_name": "attr592",
+          "type": "float"
+        },
+        {
+          "name": "attr593",
+          "original_name": "attr593",
+          "type": "float"
+        },
+        {
+          "name": "attr594",
+          "original_name": "attr594",
+          "type": "float"
+        },
+        {
+          "name": "attr595",
+          "original_name": "attr595",
+          "type": "float"
+        },
+        {
+          "name": "attr596",
+          "original_name": "attr596",
+          "type": "float"
+        },
+        {
+          "name": "attr597",
+          "original_name": "attr597",
+          "type": "float"
+        },
+        {
+          "name": "attr598",
+          "original_name": "attr598",
+          "type": "float"
+        },
+        {
+          "name": "attr599",
+          "original_name": "attr599",
+          "type": "float"
+        },
+        {
+          "name": "attr600",
+          "original_name": "attr600",
+          "type": "float"
+        },
+        {
+          "name": "attr601",
+          "original_name": "attr601",
+          "type": "float"
+        },
+        {
+          "name": "attr602",
+          "original_name": "attr602",
+          "type": "float"
+        },
+        {
+          "name": "attr603",
+          "original_name": "attr603",
+          "type": "float"
+        },
+        {
+          "name": "attr604",
+          "original_name": "attr604",
+          "type": "float"
+        },
+        {
+          "name": "attr605",
+          "original_name": "attr605",
+          "type": "float"
+        },
+        {
+          "name": "attr606",
+          "original_name": "attr606",
+          "type": "float"
+        },
+        {
+          "name": "attr607",
+          "original_name": "attr607",
+          "type": "float"
+        },
+        {
+          "name": "attr608",
+          "original_name": "attr608",
+          "type": "float"
+        },
+        {
+          "name": "attr609",
+          "original_name": "attr609",
+          "type": "float"
+        },
+        {
+          "name": "attr610",
+          "original_name": "attr610",
+          "type": "float"
+        },
+        {
+          "name": "attr611",
+          "original_name": "attr611",
+          "type": "float"
+        },
+        {
+          "name": "attr612",
+          "original_name": "attr612",
+          "type": "float"
+        },
+        {
+          "name": "attr613",
+          "original_name": "attr613",
+          "type": "float"
+        },
+        {
+          "name": "attr614",
+          "original_name": "attr614",
+          "type": "float"
+        },
+        {
+          "name": "attr615",
+          "original_name": "attr615",
+          "type": "float"
+        },
+        {
+          "name": "attr616",
+          "original_name": "attr616",
+          "type": "float"
+        },
+        {
+          "name": "attr617",
+          "original_name": "attr617",
+          "type": "float"
+        },
+        {
+          "name": "attr618",
+          "original_name": "attr618",
+          "type": "float"
+        },
+        {
+          "name": "attr619",
+          "original_name": "attr619",
+          "type": "float"
+        },
+        {
+          "name": "attr620",
+          "original_name": "attr620",
+          "type": "float"
+        },
+        {
+          "name": "attr621",
+          "original_name": "attr621",
+          "type": "float"
+        },
+        {
+          "name": "attr622",
+          "original_name": "attr622",
+          "type": "float"
+        },
+        {
+          "name": "attr623",
+          "original_name": "attr623",
+          "type": "float"
+        },
+        {
+          "name": "attr624",
+          "original_name": "attr624",
+          "type": "float"
+        },
+        {
+          "name": "attr625",
+          "original_name": "attr625",
+          "type": "float"
+        },
+        {
+          "name": "attr626",
+          "original_name": "attr626",
+          "type": "float"
+        },
+        {
+          "name": "attr627",
+          "original_name": "attr627",
+          "type": "float"
+        },
+        {
+          "name": "attr628",
+          "original_name": "attr628",
+          "type": "float"
+        },
+        {
+          "name": "attr629",
+          "original_name": "attr629",
+          "type": "float"
+        },
+        {
+          "name": "attr630",
+          "original_name": "attr630",
+          "type": "float"
+        },
+        {
+          "name": "attr631",
+          "original_name": "attr631",
+          "type": "float"
+        },
+        {
+          "name": "attr632",
+          "original_name": "attr632",
+          "type": "float"
+        },
+        {
+          "name": "attr633",
+          "original_name": "attr633",
+          "type": "float"
+        },
+        {
+          "name": "attr634",
+          "original_name": "attr634",
+          "type": "float"
+        },
+        {
+          "name": "attr635",
+          "original_name": "attr635",
+          "type": "float"
+        },
+        {
+          "name": "attr636",
+          "original_name": "attr636",
+          "type": "float"
+        },
+        {
+          "name": "attr637",
+          "original_name": "attr637",
+          "type": "float"
+        },
+        {
+          "name": "attr638",
+          "original_name": "attr638",
+          "type": "float"
+        },
+        {
+          "name": "attr639",
+          "original_name": "attr639",
+          "type": "float"
+        },
+        {
+          "name": "attr640",
+          "original_name": "attr640",
+          "type": "float"
+        },
+        {
+          "name": "attr641",
+          "original_name": "attr641",
+          "type": "float"
+        },
+        {
+          "name": "attr642",
+          "original_name": "attr642",
+          "type": "float"
+        },
+        {
+          "name": "attr643",
+          "original_name": "attr643",
+          "type": "float"
+        },
+        {
+          "name": "attr644",
+          "original_name": "attr644",
+          "type": "float"
+        },
+        {
+          "name": "attr645",
+          "original_name": "attr645",
+          "type": "float"
+        },
+        {
+          "name": "attr646",
+          "original_name": "attr646",
+          "type": "float"
+        },
+        {
+          "name": "attr647",
+          "original_name": "attr647",
+          "type": "float"
+        },
+        {
+          "name": "attr648",
+          "original_name": "attr648",
+          "type": "float"
+        },
+        {
+          "name": "attr649",
+          "original_name": "attr649",
+          "type": "float"
+        },
+        {
+          "name": "attr650",
+          "original_name": "attr650",
+          "type": "float"
+        },
+        {
+          "name": "attr651",
+          "original_name": "attr651",
+          "type": "float"
+        },
+        {
+          "name": "attr652",
+          "original_name": "attr652",
+          "type": "float"
+        },
+        {
+          "name": "attr653",
+          "original_name": "attr653",
+          "type": "float"
+        },
+        {
+          "name": "attr654",
+          "original_name": "attr654",
+          "type": "float"
+        },
+        {
+          "name": "attr655",
+          "original_name": "attr655",
+          "type": "float"
+        },
+        {
+          "name": "attr656",
+          "original_name": "attr656",
+          "type": "float"
+        },
+        {
+          "name": "attr657",
+          "original_name": "attr657",
+          "type": "float"
+        },
+        {
+          "name": "attr658",
+          "original_name": "attr658",
+          "type": "float"
+        },
+        {
+          "name": "attr659",
+          "original_name": "attr659",
+          "type": "float"
+        },
+        {
+          "name": "attr660",
+          "original_name": "attr660",
+          "type": "float"
+        },
+        {
+          "name": "attr661",
+          "original_name": "attr661",
+          "type": "float"
+        },
+        {
+          "name": "attr662",
+          "original_name": "attr662",
+          "type": "float"
+        },
+        {
+          "name": "attr663",
+          "original_name": "attr663",
+          "type": "float"
+        },
+        {
+          "name": "attr664",
+          "original_name": "attr664",
+          "type": "float"
+        },
+        {
+          "name": "attr665",
+          "original_name": "attr665",
+          "type": "float"
+        },
+        {
+          "name": "attr666",
+          "original_name": "attr666",
+          "type": "float"
+        },
+        {
+          "name": "attr667",
+          "original_name": "attr667",
+          "type": "float"
+        },
+        {
+          "name": "attr668",
+          "original_name": "attr668",
+          "type": "float"
+        },
+        {
+          "name": "attr669",
+          "original_name": "attr669",
+          "type": "float"
+        },
+        {
+          "name": "attr670",
+          "original_name": "attr670",
+          "type": "float"
+        },
+        {
+          "name": "attr671",
+          "original_name": "attr671",
+          "type": "float"
+        },
+        {
+          "name": "attr672",
+          "original_name": "attr672",
+          "type": "float"
+        },
+        {
+          "name": "attr673",
+          "original_name": "attr673",
+          "type": "float"
+        },
+        {
+          "name": "attr674",
+          "original_name": "attr674",
+          "type": "float"
+        },
+        {
+          "name": "attr675",
+          "original_name": "attr675",
+          "type": "float"
+        },
+        {
+          "name": "attr676",
+          "original_name": "attr676",
+          "type": "float"
+        },
+        {
+          "name": "attr677",
+          "original_name": "attr677",
+          "type": "float"
+        },
+        {
+          "name": "attr678",
+          "original_name": "attr678",
+          "type": "float"
+        },
+        {
+          "name": "attr679",
+          "original_name": "attr679",
+          "type": "float"
+        },
+        {
+          "name": "attr680",
+          "original_name": "attr680",
+          "type": "float"
+        },
+        {
+          "name": "attr681",
+          "original_name": "attr681",
+          "type": "float"
+        },
+        {
+          "name": "attr682",
+          "original_name": "attr682",
+          "type": "float"
+        },
+        {
+          "name": "attr683",
+          "original_name": "attr683",
+          "type": "float"
+        },
+        {
+          "name": "attr684",
+          "original_name": "attr684",
+          "type": "float"
+        },
+        {
+          "name": "attr685",
+          "original_name": "attr685",
+          "type": "float"
+        },
+        {
+          "name": "attr686",
+          "original_name": "attr686",
+          "type": "float"
+        },
+        {
+          "name": "attr687",
+          "original_name": "attr687",
+          "type": "float"
+        },
+        {
+          "name": "attr688",
+          "original_name": "attr688",
+          "type": "float"
+        },
+        {
+          "name": "attr689",
+          "original_name": "attr689",
+          "type": "float"
+        },
+        {
+          "name": "attr690",
+          "original_name": "attr690",
+          "type": "float"
+        },
+        {
+          "name": "attr691",
+          "original_name": "attr691",
+          "type": "float"
+        },
+        {
+          "name": "attr692",
+          "original_name": "attr692",
+          "type": "float"
+        },
+        {
+          "name": "attr693",
+          "original_name": "attr693",
+          "type": "float"
+        },
+        {
+          "name": "attr694",
+          "original_name": "attr694",
+          "type": "float"
+        },
+        {
+          "name": "attr695",
+          "original_name": "attr695",
+          "type": "float"
+        },
+        {
+          "name": "attr696",
+          "original_name": "attr696",
+          "type": "float"
+        },
+        {
+          "name": "attr697",
+          "original_name": "attr697",
+          "type": "float"
+        },
+        {
+          "name": "attr698",
+          "original_name": "attr698",
+          "type": "float"
+        },
+        {
+          "name": "attr699",
+          "original_name": "attr699",
+          "type": "float"
+        },
+        {
+          "name": "attr700",
+          "original_name": "attr700",
+          "type": "float"
+        },
+        {
+          "name": "attr701",
+          "original_name": "attr701",
+          "type": "float"
+        },
+        {
+          "name": "attr702",
+          "original_name": "attr702",
+          "type": "float"
+        },
+        {
+          "name": "attr703",
+          "original_name": "attr703",
+          "type": "float"
+        },
+        {
+          "name": "attr704",
+          "original_name": "attr704",
+          "type": "float"
+        },
+        {
+          "name": "attr705",
+          "original_name": "attr705",
+          "type": "float"
+        },
+        {
+          "name": "attr706",
+          "original_name": "attr706",
+          "type": "float"
+        },
+        {
+          "name": "attr707",
+          "original_name": "attr707",
+          "type": "float"
+        },
+        {
+          "name": "attr708",
+          "original_name": "attr708",
+          "type": "float"
+        },
+        {
+          "name": "attr709",
+          "original_name": "attr709",
+          "type": "float"
+        },
+        {
+          "name": "attr710",
+          "original_name": "attr710",
+          "type": "float"
+        },
+        {
+          "name": "attr711",
+          "original_name": "attr711",
+          "type": "float"
+        },
+        {
+          "name": "attr712",
+          "original_name": "attr712",
+          "type": "float"
+        },
+        {
+          "name": "attr713",
+          "original_name": "attr713",
+          "type": "float"
+        },
+        {
+          "name": "attr714",
+          "original_name": "attr714",
+          "type": "float"
+        },
+        {
+          "name": "attr715",
+          "original_name": "attr715",
+          "type": "float"
+        },
+        {
+          "name": "attr716",
+          "original_name": "attr716",
+          "type": "float"
+        },
+        {
+          "name": "attr717",
+          "original_name": "attr717",
+          "type": "float"
+        },
+        {
+          "name": "attr718",
+          "original_name": "attr718",
+          "type": "float"
+        },
+        {
+          "name": "attr719",
+          "original_name": "attr719",
+          "type": "float"
+        },
+        {
+          "name": "attr720",
+          "original_name": "attr720",
+          "type": "float"
+        },
+        {
+          "name": "attr721",
+          "original_name": "attr721",
+          "type": "float"
+        },
+        {
+          "name": "attr722",
+          "original_name": "attr722",
+          "type": "float"
+        },
+        {
+          "name": "attr723",
+          "original_name": "attr723",
+          "type": "float"
+        },
+        {
+          "name": "attr724",
+          "original_name": "attr724",
+          "type": "float"
+        },
+        {
+          "name": "attr725",
+          "original_name": "attr725",
+          "type": "float"
+        },
+        {
+          "name": "attr726",
+          "original_name": "attr726",
+          "type": "float"
+        },
+        {
+          "name": "attr727",
+          "original_name": "attr727",
+          "type": "float"
+        },
+        {
+          "name": "attr728",
+          "original_name": "attr728",
+          "type": "float"
+        },
+        {
+          "name": "attr729",
+          "original_name": "attr729",
+          "type": "float"
+        },
+        {
+          "name": "attr730",
+          "original_name": "attr730",
+          "type": "float"
+        },
+        {
+          "name": "attr731",
+          "original_name": "attr731",
+          "type": "float"
+        },
+        {
+          "name": "attr732",
+          "original_name": "attr732",
+          "type": "float"
+        },
+        {
+          "name": "attr733",
+          "original_name": "attr733",
+          "type": "float"
+        },
+        {
+          "name": "attr734",
+          "original_name": "attr734",
+          "type": "float"
+        },
+        {
+          "name": "attr735",
+          "original_name": "attr735",
+          "type": "float"
+        },
+        {
+          "name": "attr736",
+          "original_name": "attr736",
+          "type": "float"
+        },
+        {
+          "name": "attr737",
+          "original_name": "attr737",
+          "type": "float"
+        },
+        {
+          "name": "attr738",
+          "original_name": "attr738",
+          "type": "float"
+        },
+        {
+          "name": "attr739",
+          "original_name": "attr739",
+          "type": "float"
+        },
+        {
+          "name": "attr740",
+          "original_name": "attr740",
+          "type": "float"
+        },
+        {
+          "name": "attr741",
+          "original_name": "attr741",
+          "type": "float"
+        },
+        {
+          "name": "attr742",
+          "original_name": "attr742",
+          "type": "float"
+        },
+        {
+          "name": "attr743",
+          "original_name": "attr743",
+          "type": "float"
+        },
+        {
+          "name": "attr744",
+          "original_name": "attr744",
+          "type": "float"
+        },
+        {
+          "name": "attr745",
+          "original_name": "attr745",
+          "type": "float"
+        },
+        {
+          "name": "attr746",
+          "original_name": "attr746",
+          "type": "float"
+        },
+        {
+          "name": "attr747",
+          "original_name": "attr747",
+          "type": "float"
+        },
+        {
+          "name": "attr748",
+          "original_name": "attr748",
+          "type": "float"
+        },
+        {
+          "name": "attr749",
+          "original_name": "attr749",
+          "type": "float"
+        },
+        {
+          "name": "attr750",
+          "original_name": "attr750",
+          "type": "float"
+        },
+        {
+          "name": "attr751",
+          "original_name": "attr751",
+          "type": "float"
+        },
+        {
+          "name": "attr752",
+          "original_name": "attr752",
+          "type": "float"
+        },
+        {
+          "name": "attr753",
+          "original_name": "attr753",
+          "type": "float"
+        },
+        {
+          "name": "attr754",
+          "original_name": "attr754",
+          "type": "float"
+        },
+        {
+          "name": "attr755",
+          "original_name": "attr755",
+          "type": "float"
+        },
+        {
+          "name": "attr756",
+          "original_name": "attr756",
+          "type": "float"
+        },
+        {
+          "name": "attr757",
+          "original_name": "attr757",
+          "type": "float"
+        },
+        {
+          "name": "attr758",
+          "original_name": "attr758",
+          "type": "float"
+        },
+        {
+          "name": "attr759",
+          "original_name": "attr759",
+          "type": "float"
+        },
+        {
+          "name": "attr760",
+          "original_name": "attr760",
+          "type": "float"
+        },
+        {
+          "name": "attr761",
+          "original_name": "attr761",
+          "type": "float"
+        },
+        {
+          "name": "attr762",
+          "original_name": "attr762",
+          "type": "float"
+        },
+        {
+          "name": "attr763",
+          "original_name": "attr763",
+          "type": "float"
+        },
+        {
+          "name": "attr764",
+          "original_name": "attr764",
+          "type": "float"
+        },
+        {
+          "name": "attr765",
+          "original_name": "attr765",
+          "type": "float"
+        },
+        {
+          "name": "attr766",
+          "original_name": "attr766",
+          "type": "float"
+        },
+        {
+          "name": "attr767",
+          "original_name": "attr767",
+          "type": "float"
+        },
+        {
+          "name": "attr768",
+          "original_name": "attr768",
+          "type": "float"
+        },
+        {
+          "name": "attr769",
+          "original_name": "attr769",
+          "type": "float"
+        },
+        {
+          "name": "attr770",
+          "original_name": "attr770",
+          "type": "float"
+        },
+        {
+          "name": "attr771",
+          "original_name": "attr771",
+          "type": "float"
+        },
+        {
+          "name": "attr772",
+          "original_name": "attr772",
+          "type": "float"
+        },
+        {
+          "name": "attr773",
+          "original_name": "attr773",
+          "type": "float"
+        },
+        {
+          "name": "attr774",
+          "original_name": "attr774",
+          "type": "float"
+        },
+        {
+          "name": "attr775",
+          "original_name": "attr775",
+          "type": "float"
+        },
+        {
+          "name": "attr776",
+          "original_name": "attr776",
+          "type": "float"
+        },
+        {
+          "name": "attr777",
+          "original_name": "attr777",
+          "type": "float"
+        },
+        {
+          "name": "attr778",
+          "original_name": "attr778",
+          "type": "float"
+        },
+        {
+          "name": "attr779",
+          "original_name": "attr779",
+          "type": "float"
+        },
+        {
+          "name": "attr780",
+          "original_name": "attr780",
+          "type": "float"
+        },
+        {
+          "name": "attr781",
+          "original_name": "attr781",
+          "type": "float"
+        },
+        {
+          "name": "attr782",
+          "original_name": "attr782",
+          "type": "float"
+        },
+        {
+          "name": "attr783",
+          "original_name": "attr783",
+          "type": "float"
+        },
+        {
+          "name": "attr784",
+          "original_name": "attr784",
+          "type": "float"
+        },
+        {
+          "name": "attr785",
+          "original_name": "attr785",
+          "type": "float"
+        },
+        {
+          "name": "attr786",
+          "original_name": "attr786",
+          "type": "float"
+        },
+        {
+          "name": "attr787",
+          "original_name": "attr787",
+          "type": "float"
+        },
+        {
+          "name": "attr788",
+          "original_name": "attr788",
+          "type": "float"
+        },
+        {
+          "name": "attr789",
+          "original_name": "attr789",
+          "type": "float"
+        },
+        {
+          "name": "attr790",
+          "original_name": "attr790",
+          "type": "float"
+        },
+        {
+          "name": "attr791",
+          "original_name": "attr791",
+          "type": "float"
+        },
+        {
+          "name": "attr792",
+          "original_name": "attr792",
+          "type": "float"
+        },
+        {
+          "name": "attr793",
+          "original_name": "attr793",
+          "type": "float"
+        },
+        {
+          "name": "attr794",
+          "original_name": "attr794",
+          "type": "float"
+        },
+        {
+          "name": "attr795",
+          "original_name": "attr795",
+          "type": "float"
+        },
+        {
+          "name": "attr796",
+          "original_name": "attr796",
+          "type": "float"
+        },
+        {
+          "name": "attr797",
+          "original_name": "attr797",
+          "type": "float"
+        },
+        {
+          "name": "attr798",
+          "original_name": "attr798",
+          "type": "float"
+        },
+        {
+          "name": "attr799",
+          "original_name": "attr799",
+          "type": "float"
+        },
+        {
+          "name": "attr800",
+          "original_name": "attr800",
+          "type": "float"
+        },
+        {
+          "name": "attr801",
+          "original_name": "attr801",
+          "type": "float"
+        },
+        {
+          "name": "attr802",
+          "original_name": "attr802",
+          "type": "float"
+        },
+        {
+          "name": "attr803",
+          "original_name": "attr803",
+          "type": "float"
+        },
+        {
+          "name": "attr804",
+          "original_name": "attr804",
+          "type": "float"
+        },
+        {
+          "name": "attr805",
+          "original_name": "attr805",
+          "type": "float"
+        },
+        {
+          "name": "attr806",
+          "original_name": "attr806",
+          "type": "float"
+        },
+        {
+          "name": "attr807",
+          "original_name": "attr807",
+          "type": "float"
+        },
+        {
+          "name": "attr808",
+          "original_name": "attr808",
+          "type": "float"
+        },
+        {
+          "name": "attr809",
+          "original_name": "attr809",
+          "type": "float"
+        },
+        {
+          "name": "attr810",
+          "original_name": "attr810",
+          "type": "float"
+        },
+        {
+          "name": "attr811",
+          "original_name": "attr811",
+          "type": "float"
+        },
+        {
+          "name": "attr812",
+          "original_name": "attr812",
+          "type": "float"
+        },
+        {
+          "name": "attr813",
+          "original_name": "attr813",
+          "type": "float"
+        },
+        {
+          "name": "attr814",
+          "original_name": "attr814",
+          "type": "float"
+        },
+        {
+          "name": "attr815",
+          "original_name": "attr815",
+          "type": "float"
+        },
+        {
+          "name": "attr816",
+          "original_name": "attr816",
+          "type": "float"
+        },
+        {
+          "name": "attr817",
+          "original_name": "attr817",
+          "type": "float"
+        },
+        {
+          "name": "attr818",
+          "original_name": "attr818",
+          "type": "float"
+        },
+        {
+          "name": "attr819",
+          "original_name": "attr819",
+          "type": "float"
+        },
+        {
+          "name": "attr820",
+          "original_name": "attr820",
+          "type": "float"
+        },
+        {
+          "name": "attr821",
+          "original_name": "attr821",
+          "type": "float"
+        },
+        {
+          "name": "attr822",
+          "original_name": "attr822",
+          "type": "float"
+        },
+        {
+          "name": "attr823",
+          "original_name": "attr823",
+          "type": "float"
+        },
+        {
+          "name": "attr824",
+          "original_name": "attr824",
+          "type": "float"
+        },
+        {
+          "name": "attr825",
+          "original_name": "attr825",
+          "type": "float"
+        },
+        {
+          "name": "attr826",
+          "original_name": "attr826",
+          "type": "float"
+        },
+        {
+          "name": "attr827",
+          "original_name": "attr827",
+          "type": "float"
+        },
+        {
+          "name": "attr828",
+          "original_name": "attr828",
+          "type": "float"
+        },
+        {
+          "name": "attr829",
+          "original_name": "attr829",
+          "type": "float"
+        },
+        {
+          "name": "attr830",
+          "original_name": "attr830",
+          "type": "float"
+        },
+        {
+          "name": "attr831",
+          "original_name": "attr831",
+          "type": "float"
+        },
+        {
+          "name": "attr832",
+          "original_name": "attr832",
+          "type": "float"
+        },
+        {
+          "name": "attr833",
+          "original_name": "attr833",
+          "type": "float"
+        },
+        {
+          "name": "attr834",
+          "original_name": "attr834",
+          "type": "float"
+        },
+        {
+          "name": "attr835",
+          "original_name": "attr835",
+          "type": "float"
+        },
+        {
+          "name": "attr836",
+          "original_name": "attr836",
+          "type": "float"
+        },
+        {
+          "name": "attr837",
+          "original_name": "attr837",
+          "type": "float"
+        },
+        {
+          "name": "attr838",
+          "original_name": "attr838",
+          "type": "float"
+        },
+        {
+          "name": "attr839",
+          "original_name": "attr839",
+          "type": "float"
+        },
+        {
+          "name": "attr840",
+          "original_name": "attr840",
+          "type": "float"
+        },
+        {
+          "name": "attr841",
+          "original_name": "attr841",
+          "type": "float"
+        },
+        {
+          "name": "attr842",
+          "original_name": "attr842",
+          "type": "float"
+        },
+        {
+          "name": "attr843",
+          "original_name": "attr843",
+          "type": "float"
+        },
+        {
+          "name": "attr844",
+          "original_name": "attr844",
+          "type": "float"
+        },
+        {
+          "name": "attr845",
+          "original_name": "attr845",
+          "type": "float"
+        },
+        {
+          "name": "attr846",
+          "original_name": "attr846",
+          "type": "float"
+        },
+        {
+          "name": "attr847",
+          "original_name": "attr847",
+          "type": "float"
+        },
+        {
+          "name": "attr848",
+          "original_name": "attr848",
+          "type": "float"
+        },
+        {
+          "name": "attr849",
+          "original_name": "attr849",
+          "type": "float"
+        },
+        {
+          "name": "attr850",
+          "original_name": "attr850",
+          "type": "float"
+        },
+        {
+          "name": "attr851",
+          "original_name": "attr851",
+          "type": "float"
+        },
+        {
+          "name": "attr852",
+          "original_name": "attr852",
+          "type": "float"
+        },
+        {
+          "name": "attr853",
+          "original_name": "attr853",
+          "type": "float"
+        },
+        {
+          "name": "attr854",
+          "original_name": "attr854",
+          "type": "float"
+        },
+        {
+          "name": "attr855",
+          "original_name": "attr855",
+          "type": "float"
+        },
+        {
+          "name": "attr856",
+          "original_name": "attr856",
+          "type": "float"
+        },
+        {
+          "name": "attr857",
+          "original_name": "attr857",
+          "type": "float"
+        },
+        {
+          "name": "attr858",
+          "original_name": "attr858",
+          "type": "float"
+        },
+        {
+          "name": "attr859",
+          "original_name": "attr859",
+          "type": "float"
+        },
+        {
+          "name": "attr860",
+          "original_name": "attr860",
+          "type": "float"
+        },
+        {
+          "name": "attr861",
+          "original_name": "attr861",
+          "type": "float"
+        },
+        {
+          "name": "attr862",
+          "original_name": "attr862",
+          "type": "float"
+        },
+        {
+          "name": "attr863",
+          "original_name": "attr863",
+          "type": "float"
+        },
+        {
+          "name": "attr864",
+          "original_name": "attr864",
+          "type": "float"
+        },
+        {
+          "name": "attr865",
+          "original_name": "attr865",
+          "type": "float"
+        },
+        {
+          "name": "attr866",
+          "original_name": "attr866",
+          "type": "float"
+        },
+        {
+          "name": "attr867",
+          "original_name": "attr867",
+          "type": "float"
+        },
+        {
+          "name": "attr868",
+          "original_name": "attr868",
+          "type": "float"
+        },
+        {
+          "name": "attr869",
+          "original_name": "attr869",
+          "type": "float"
+        },
+        {
+          "name": "attr870",
+          "original_name": "attr870",
+          "type": "float"
+        },
+        {
+          "name": "attr871",
+          "original_name": "attr871",
+          "type": "float"
+        },
+        {
+          "name": "attr872",
+          "original_name": "attr872",
+          "type": "float"
+        },
+        {
+          "name": "attr873",
+          "original_name": "attr873",
+          "type": "float"
+        },
+        {
+          "name": "attr874",
+          "original_name": "attr874",
+          "type": "float"
+        },
+        {
+          "name": "attr875",
+          "original_name": "attr875",
+          "type": "float"
+        },
+        {
+          "name": "attr876",
+          "original_name": "attr876",
+          "type": "float"
+        },
+        {
+          "name": "attr877",
+          "original_name": "attr877",
+          "type": "float"
+        },
+        {
+          "name": "attr878",
+          "original_name": "attr878",
+          "type": "float"
+        },
+        {
+          "name": "attr879",
+          "original_name": "attr879",
+          "type": "float"
+        },
+        {
+          "name": "attr880",
+          "original_name": "attr880",
+          "type": "float"
+        },
+        {
+          "name": "attr881",
+          "original_name": "attr881",
+          "type": "float"
+        },
+        {
+          "name": "attr882",
+          "original_name": "attr882",
+          "type": "float"
+        },
+        {
+          "name": "attr883",
+          "original_name": "attr883",
+          "type": "float"
+        },
+        {
+          "name": "attr884",
+          "original_name": "attr884",
+          "type": "float"
+        },
+        {
+          "name": "attr885",
+          "original_name": "attr885",
+          "type": "float"
+        },
+        {
+          "name": "attr886",
+          "original_name": "attr886",
+          "type": "float"
+        },
+        {
+          "name": "attr887",
+          "original_name": "attr887",
+          "type": "float"
+        },
+        {
+          "name": "attr888",
+          "original_name": "attr888",
+          "type": "float"
+        },
+        {
+          "name": "attr889",
+          "original_name": "attr889",
+          "type": "float"
+        },
+        {
+          "name": "attr890",
+          "original_name": "attr890",
+          "type": "float"
+        },
+        {
+          "name": "attr891",
+          "original_name": "attr891",
+          "type": "float"
+        },
+        {
+          "name": "attr892",
+          "original_name": "attr892",
+          "type": "float"
+        },
+        {
+          "name": "attr893",
+          "original_name": "attr893",
+          "type": "float"
+        },
+        {
+          "name": "attr894",
+          "original_name": "attr894",
+          "type": "float"
+        },
+        {
+          "name": "attr895",
+          "original_name": "attr895",
+          "type": "float"
+        },
+        {
+          "name": "attr896",
+          "original_name": "attr896",
+          "type": "float"
+        },
+        {
+          "name": "attr897",
+          "original_name": "attr897",
+          "type": "float"
+        },
+        {
+          "name": "attr898",
+          "original_name": "attr898",
+          "type": "float"
+        },
+        {
+          "name": "attr899",
+          "original_name": "attr899",
+          "type": "float"
+        },
+        {
+          "name": "attr900",
+          "original_name": "attr900",
+          "type": "float"
+        },
+        {
+          "name": "attr901",
+          "original_name": "attr901",
+          "type": "float"
+        },
+        {
+          "name": "attr902",
+          "original_name": "attr902",
+          "type": "float"
+        },
+        {
+          "name": "attr903",
+          "original_name": "attr903",
+          "type": "float"
+        },
+        {
+          "name": "attr904",
+          "original_name": "attr904",
+          "type": "float"
+        },
+        {
+          "name": "attr905",
+          "original_name": "attr905",
+          "type": "float"
+        },
+        {
+          "name": "attr906",
+          "original_name": "attr906",
+          "type": "float"
+        },
+        {
+          "name": "attr907",
+          "original_name": "attr907",
+          "type": "float"
+        },
+        {
+          "name": "attr908",
+          "original_name": "attr908",
+          "type": "float"
+        },
+        {
+          "name": "attr909",
+          "original_name": "attr909",
+          "type": "float"
+        },
+        {
+          "name": "attr910",
+          "original_name": "attr910",
+          "type": "float"
+        },
+        {
+          "name": "attr911",
+          "original_name": "attr911",
+          "type": "float"
+        },
+        {
+          "name": "attr912",
+          "original_name": "attr912",
+          "type": "float"
+        },
+        {
+          "name": "attr913",
+          "original_name": "attr913",
+          "type": "float"
+        },
+        {
+          "name": "attr914",
+          "original_name": "attr914",
+          "type": "float"
+        },
+        {
+          "name": "attr915",
+          "original_name": "attr915",
+          "type": "float"
+        },
+        {
+          "name": "attr916",
+          "original_name": "attr916",
+          "type": "float"
+        },
+        {
+          "name": "attr917",
+          "original_name": "attr917",
+          "type": "float"
+        },
+        {
+          "name": "attr918",
+          "original_name": "attr918",
+          "type": "float"
+        },
+        {
+          "name": "attr919",
+          "original_name": "attr919",
+          "type": "float"
+        },
+        {
+          "name": "attr920",
+          "original_name": "attr920",
+          "type": "float"
+        },
+        {
+          "name": "attr921",
+          "original_name": "attr921",
+          "type": "float"
+        },
+        {
+          "name": "attr922",
+          "original_name": "attr922",
+          "type": "float"
+        },
+        {
+          "name": "attr923",
+          "original_name": "attr923",
+          "type": "float"
+        },
+        {
+          "name": "attr924",
+          "original_name": "attr924",
+          "type": "float"
+        },
+        {
+          "name": "attr925",
+          "original_name": "attr925",
+          "type": "float"
+        },
+        {
+          "name": "attr926",
+          "original_name": "attr926",
+          "type": "float"
+        },
+        {
+          "name": "attr927",
+          "original_name": "attr927",
+          "type": "float"
+        },
+        {
+          "name": "attr928",
+          "original_name": "attr928",
+          "type": "float"
+        },
+        {
+          "name": "attr929",
+          "original_name": "attr929",
+          "type": "float"
+        },
+        {
+          "name": "attr930",
+          "original_name": "attr930",
+          "type": "float"
+        },
+        {
+          "name": "attr931",
+          "original_name": "attr931",
+          "type": "float"
+        },
+        {
+          "name": "attr932",
+          "original_name": "attr932",
+          "type": "float"
+        },
+        {
+          "name": "attr933",
+          "original_name": "attr933",
+          "type": "float"
+        },
+        {
+          "name": "attr934",
+          "original_name": "attr934",
+          "type": "float"
+        },
+        {
+          "name": "attr935",
+          "original_name": "attr935",
+          "type": "float"
+        },
+        {
+          "name": "attr936",
+          "original_name": "attr936",
+          "type": "float"
+        },
+        {
+          "name": "attr937",
+          "original_name": "attr937",
+          "type": "float"
+        },
+        {
+          "name": "attr938",
+          "original_name": "attr938",
+          "type": "float"
+        },
+        {
+          "name": "attr939",
+          "original_name": "attr939",
+          "type": "float"
+        },
+        {
+          "name": "attr940",
+          "original_name": "attr940",
+          "type": "float"
+        },
+        {
+          "name": "attr941",
+          "original_name": "attr941",
+          "type": "float"
+        },
+        {
+          "name": "attr942",
+          "original_name": "attr942",
+          "type": "float"
+        },
+        {
+          "name": "attr943",
+          "original_name": "attr943",
+          "type": "float"
+        },
+        {
+          "name": "attr944",
+          "original_name": "attr944",
+          "type": "float"
+        },
+        {
+          "name": "attr945",
+          "original_name": "attr945",
+          "type": "float"
+        },
+        {
+          "name": "attr946",
+          "original_name": "attr946",
+          "type": "float"
+        },
+        {
+          "name": "attr947",
+          "original_name": "attr947",
+          "type": "float"
+        },
+        {
+          "name": "attr948",
+          "original_name": "attr948",
+          "type": "float"
+        },
+        {
+          "name": "attr949",
+          "original_name": "attr949",
+          "type": "float"
+        },
+        {
+          "name": "attr950",
+          "original_name": "attr950",
+          "type": "float"
+        },
+        {
+          "name": "attr951",
+          "original_name": "attr951",
+          "type": "float"
+        },
+        {
+          "name": "attr952",
+          "original_name": "attr952",
+          "type": "float"
+        },
+        {
+          "name": "attr953",
+          "original_name": "attr953",
+          "type": "float"
+        },
+        {
+          "name": "attr954",
+          "original_name": "attr954",
+          "type": "float"
+        },
+        {
+          "name": "attr955",
+          "original_name": "attr955",
+          "type": "float"
+        },
+        {
+          "name": "attr956",
+          "original_name": "attr956",
+          "type": "float"
+        },
+        {
+          "name": "attr957",
+          "original_name": "attr957",
+          "type": "float"
+        },
+        {
+          "name": "attr958",
+          "original_name": "attr958",
+          "type": "float"
+        },
+        {
+          "name": "attr959",
+          "original_name": "attr959",
+          "type": "float"
+        },
+        {
+          "name": "attr960",
+          "original_name": "attr960",
+          "type": "float"
+        },
+        {
+          "name": "attr961",
+          "original_name": "attr961",
+          "type": "float"
+        },
+        {
+          "name": "attr962",
+          "original_name": "attr962",
+          "type": "float"
+        },
+        {
+          "name": "attr963",
+          "original_name": "attr963",
+          "type": "float"
+        },
+        {
+          "name": "attr964",
+          "original_name": "attr964",
+          "type": "float"
+        },
+        {
+          "name": "attr965",
+          "original_name": "attr965",
+          "type": "float"
+        },
+        {
+          "name": "attr966",
+          "original_name": "attr966",
+          "type": "float"
+        },
+        {
+          "name": "attr967",
+          "original_name": "attr967",
+          "type": "float"
+        },
+        {
+          "name": "attr968",
+          "original_name": "attr968",
+          "type": "float"
+        },
+        {
+          "name": "attr969",
+          "original_name": "attr969",
+          "type": "float"
+        },
+        {
+          "name": "attr970",
+          "original_name": "attr970",
+          "type": "float"
+        },
+        {
+          "name": "attr971",
+          "original_name": "attr971",
+          "type": "float"
+        },
+        {
+          "name": "attr972",
+          "original_name": "attr972",
+          "type": "float"
+        },
+        {
+          "name": "attr973",
+          "original_name": "attr973",
+          "type": "float"
+        },
+        {
+          "name": "attr974",
+          "original_name": "attr974",
+          "type": "float"
+        },
+        {
+          "name": "attr975",
+          "original_name": "attr975",
+          "type": "float"
+        },
+        {
+          "name": "attr976",
+          "original_name": "attr976",
+          "type": "float"
+        },
+        {
+          "name": "attr977",
+          "original_name": "attr977",
+          "type": "float"
+        },
+        {
+          "name": "attr978",
+          "original_name": "attr978",
+          "type": "float"
+        },
+        {
+          "name": "attr979",
+          "original_name": "attr979",
+          "type": "float"
+        },
+        {
+          "name": "attr980",
+          "original_name": "attr980",
+          "type": "float"
+        },
+        {
+          "name": "attr981",
+          "original_name": "attr981",
+          "type": "float"
+        },
+        {
+          "name": "attr982",
+          "original_name": "attr982",
+          "type": "float"
+        },
+        {
+          "name": "attr983",
+          "original_name": "attr983",
+          "type": "float"
+        },
+        {
+          "name": "attr984",
+          "original_name": "attr984",
+          "type": "float"
+        },
+        {
+          "name": "attr985",
+          "original_name": "attr985",
+          "type": "float"
+        },
+        {
+          "name": "attr986",
+          "original_name": "attr986",
+          "type": "float"
+        },
+        {
+          "name": "attr987",
+          "original_name": "attr987",
+          "type": "float"
+        },
+        {
+          "name": "attr988",
+          "original_name": "attr988",
+          "type": "float"
+        },
+        {
+          "name": "attr989",
+          "original_name": "attr989",
+          "type": "float"
+        },
+        {
+          "name": "attr990",
+          "original_name": "attr990",
+          "type": "float"
+        },
+        {
+          "name": "attr991",
+          "original_name": "attr991",
+          "type": "float"
+        },
+        {
+          "name": "attr992",
+          "original_name": "attr992",
+          "type": "float"
+        },
+        {
+          "name": "attr993",
+          "original_name": "attr993",
+          "type": "float"
+        },
+        {
+          "name": "attr994",
+          "original_name": "attr994",
+          "type": "float"
+        },
+        {
+          "name": "attr995",
+          "original_name": "attr995",
+          "type": "float"
+        },
+        {
+          "name": "attr996",
+          "original_name": "attr996",
+          "type": "float"
+        },
+        {
+          "name": "attr997",
+          "original_name": "attr997",
+          "type": "float"
+        },
+        {
+          "name": "attr998",
+          "original_name": "attr998",
+          "type": "float"
+        },
+        {
+          "name": "attr999",
+          "original_name": "attr999",
+          "type": "float"
+        },
+        {
+          "name": "attr1000",
+          "original_name": "attr1000",
+          "type": "float"
+        }
+      ]
+    },
+    "package": {
+      "label": "package",
+      "file": "nodes_package.csv",
+      "properties": [
+        {
+          "name": "attr1",
+          "original_name": "attr1",
+          "type": "float"
+        },
+        {
+          "name": "attr2",
+          "original_name": "attr2",
+          "type": "float"
+        },
+        {
+          "name": "attr3",
+          "original_name": "attr3",
+          "type": "float"
+        },
+        {
+          "name": "attr4",
+          "original_name": "attr4",
+          "type": "float"
+        },
+        {
+          "name": "attr5",
+          "original_name": "attr5",
+          "type": "float"
+        },
+        {
+          "name": "attr6",
+          "original_name": "attr6",
+          "type": "float"
+        },
+        {
+          "name": "attr7",
+          "original_name": "attr7",
+          "type": "float"
+        },
+        {
+          "name": "attr8",
+          "original_name": "attr8",
+          "type": "float"
+        },
+        {
+          "name": "attr9",
+          "original_name": "attr9",
+          "type": "float"
+        },
+        {
+          "name": "attr10",
+          "original_name": "attr10",
+          "type": "float"
+        },
+        {
+          "name": "attr11",
+          "original_name": "attr11",
+          "type": "float"
+        },
+        {
+          "name": "attr12",
+          "original_name": "attr12",
+          "type": "float"
+        },
+        {
+          "name": "attr13",
+          "original_name": "attr13",
+          "type": "float"
+        },
+        {
+          "name": "attr14",
+          "original_name": "attr14",
+          "type": "float"
+        },
+        {
+          "name": "attr15",
+          "original_name": "attr15",
+          "type": "float"
+        },
+        {
+          "name": "attr16",
+          "original_name": "attr16",
+          "type": "float"
+        },
+        {
+          "name": "attr17",
+          "original_name": "attr17",
+          "type": "float"
+        },
+        {
+          "name": "attr18",
+          "original_name": "attr18",
+          "type": "float"
+        },
+        {
+          "name": "attr19",
+          "original_name": "attr19",
+          "type": "float"
+        },
+        {
+          "name": "attr20",
+          "original_name": "attr20",
+          "type": "float"
+        },
+        {
+          "name": "attr21",
+          "original_name": "attr21",
+          "type": "float"
+        },
+        {
+          "name": "attr22",
+          "original_name": "attr22",
+          "type": "float"
+        },
+        {
+          "name": "attr23",
+          "original_name": "attr23",
+          "type": "float"
+        },
+        {
+          "name": "attr24",
+          "original_name": "attr24",
+          "type": "float"
+        },
+        {
+          "name": "attr25",
+          "original_name": "attr25",
+          "type": "float"
+        },
+        {
+          "name": "attr26",
+          "original_name": "attr26",
+          "type": "float"
+        },
+        {
+          "name": "attr27",
+          "original_name": "attr27",
+          "type": "float"
+        },
+        {
+          "name": "attr28",
+          "original_name": "attr28",
+          "type": "float"
+        },
+        {
+          "name": "attr29",
+          "original_name": "attr29",
+          "type": "float"
+        },
+        {
+          "name": "attr30",
+          "original_name": "attr30",
+          "type": "float"
+        },
+        {
+          "name": "attr31",
+          "original_name": "attr31",
+          "type": "float"
+        },
+        {
+          "name": "attr32",
+          "original_name": "attr32",
+          "type": "float"
+        },
+        {
+          "name": "attr33",
+          "original_name": "attr33",
+          "type": "float"
+        },
+        {
+          "name": "attr34",
+          "original_name": "attr34",
+          "type": "float"
+        },
+        {
+          "name": "attr35",
+          "original_name": "attr35",
+          "type": "float"
+        },
+        {
+          "name": "attr36",
+          "original_name": "attr36",
+          "type": "float"
+        },
+        {
+          "name": "attr37",
+          "original_name": "attr37",
+          "type": "float"
+        },
+        {
+          "name": "attr38",
+          "original_name": "attr38",
+          "type": "float"
+        },
+        {
+          "name": "attr39",
+          "original_name": "attr39",
+          "type": "float"
+        },
+        {
+          "name": "attr40",
+          "original_name": "attr40",
+          "type": "float"
+        },
+        {
+          "name": "attr41",
+          "original_name": "attr41",
+          "type": "float"
+        },
+        {
+          "name": "attr42",
+          "original_name": "attr42",
+          "type": "float"
+        },
+        {
+          "name": "attr43",
+          "original_name": "attr43",
+          "type": "float"
+        },
+        {
+          "name": "attr44",
+          "original_name": "attr44",
+          "type": "float"
+        },
+        {
+          "name": "attr45",
+          "original_name": "attr45",
+          "type": "float"
+        },
+        {
+          "name": "attr46",
+          "original_name": "attr46",
+          "type": "float"
+        },
+        {
+          "name": "attr47",
+          "original_name": "attr47",
+          "type": "float"
+        },
+        {
+          "name": "attr48",
+          "original_name": "attr48",
+          "type": "float"
+        },
+        {
+          "name": "attr49",
+          "original_name": "attr49",
+          "type": "float"
+        },
+        {
+          "name": "attr50",
+          "original_name": "attr50",
+          "type": "float"
+        },
+        {
+          "name": "attr51",
+          "original_name": "attr51",
+          "type": "float"
+        },
+        {
+          "name": "attr52",
+          "original_name": "attr52",
+          "type": "float"
+        },
+        {
+          "name": "attr53",
+          "original_name": "attr53",
+          "type": "float"
+        },
+        {
+          "name": "attr54",
+          "original_name": "attr54",
+          "type": "float"
+        },
+        {
+          "name": "attr55",
+          "original_name": "attr55",
+          "type": "float"
+        },
+        {
+          "name": "attr56",
+          "original_name": "attr56",
+          "type": "float"
+        },
+        {
+          "name": "attr57",
+          "original_name": "attr57",
+          "type": "float"
+        },
+        {
+          "name": "attr58",
+          "original_name": "attr58",
+          "type": "float"
+        },
+        {
+          "name": "attr59",
+          "original_name": "attr59",
+          "type": "float"
+        },
+        {
+          "name": "attr60",
+          "original_name": "attr60",
+          "type": "float"
+        },
+        {
+          "name": "attr61",
+          "original_name": "attr61",
+          "type": "float"
+        },
+        {
+          "name": "attr62",
+          "original_name": "attr62",
+          "type": "float"
+        },
+        {
+          "name": "attr63",
+          "original_name": "attr63",
+          "type": "float"
+        },
+        {
+          "name": "attr64",
+          "original_name": "attr64",
+          "type": "float"
+        },
+        {
+          "name": "attr65",
+          "original_name": "attr65",
+          "type": "float"
+        },
+        {
+          "name": "attr66",
+          "original_name": "attr66",
+          "type": "float"
+        },
+        {
+          "name": "attr67",
+          "original_name": "attr67",
+          "type": "float"
+        },
+        {
+          "name": "attr68",
+          "original_name": "attr68",
+          "type": "float"
+        },
+        {
+          "name": "attr69",
+          "original_name": "attr69",
+          "type": "float"
+        },
+        {
+          "name": "attr70",
+          "original_name": "attr70",
+          "type": "float"
+        },
+        {
+          "name": "attr71",
+          "original_name": "attr71",
+          "type": "float"
+        },
+        {
+          "name": "attr72",
+          "original_name": "attr72",
+          "type": "float"
+        },
+        {
+          "name": "attr73",
+          "original_name": "attr73",
+          "type": "float"
+        },
+        {
+          "name": "attr74",
+          "original_name": "attr74",
+          "type": "float"
+        },
+        {
+          "name": "attr75",
+          "original_name": "attr75",
+          "type": "float"
+        },
+        {
+          "name": "attr76",
+          "original_name": "attr76",
+          "type": "float"
+        },
+        {
+          "name": "attr77",
+          "original_name": "attr77",
+          "type": "float"
+        },
+        {
+          "name": "attr78",
+          "original_name": "attr78",
+          "type": "float"
+        },
+        {
+          "name": "attr79",
+          "original_name": "attr79",
+          "type": "float"
+        },
+        {
+          "name": "attr80",
+          "original_name": "attr80",
+          "type": "float"
+        },
+        {
+          "name": "attr81",
+          "original_name": "attr81",
+          "type": "float"
+        },
+        {
+          "name": "attr82",
+          "original_name": "attr82",
+          "type": "float"
+        },
+        {
+          "name": "attr83",
+          "original_name": "attr83",
+          "type": "float"
+        },
+        {
+          "name": "attr84",
+          "original_name": "attr84",
+          "type": "float"
+        },
+        {
+          "name": "attr85",
+          "original_name": "attr85",
+          "type": "float"
+        },
+        {
+          "name": "attr86",
+          "original_name": "attr86",
+          "type": "float"
+        },
+        {
+          "name": "attr87",
+          "original_name": "attr87",
+          "type": "float"
+        },
+        {
+          "name": "attr88",
+          "original_name": "attr88",
+          "type": "float"
+        },
+        {
+          "name": "attr89",
+          "original_name": "attr89",
+          "type": "float"
+        },
+        {
+          "name": "attr90",
+          "original_name": "attr90",
+          "type": "float"
+        },
+        {
+          "name": "attr91",
+          "original_name": "attr91",
+          "type": "float"
+        },
+        {
+          "name": "attr92",
+          "original_name": "attr92",
+          "type": "float"
+        },
+        {
+          "name": "attr93",
+          "original_name": "attr93",
+          "type": "float"
+        },
+        {
+          "name": "attr94",
+          "original_name": "attr94",
+          "type": "float"
+        },
+        {
+          "name": "attr95",
+          "original_name": "attr95",
+          "type": "float"
+        },
+        {
+          "name": "attr96",
+          "original_name": "attr96",
+          "type": "float"
+        },
+        {
+          "name": "attr97",
+          "original_name": "attr97",
+          "type": "float"
+        },
+        {
+          "name": "attr98",
+          "original_name": "attr98",
+          "type": "float"
+        },
+        {
+          "name": "attr99",
+          "original_name": "attr99",
+          "type": "float"
+        },
+        {
+          "name": "attr100",
+          "original_name": "attr100",
+          "type": "float"
+        },
+        {
+          "name": "attr101",
+          "original_name": "attr101",
+          "type": "float"
+        },
+        {
+          "name": "attr102",
+          "original_name": "attr102",
+          "type": "float"
+        },
+        {
+          "name": "attr103",
+          "original_name": "attr103",
+          "type": "float"
+        },
+        {
+          "name": "attr104",
+          "original_name": "attr104",
+          "type": "float"
+        },
+        {
+          "name": "attr105",
+          "original_name": "attr105",
+          "type": "float"
+        },
+        {
+          "name": "attr106",
+          "original_name": "attr106",
+          "type": "float"
+        },
+        {
+          "name": "attr107",
+          "original_name": "attr107",
+          "type": "float"
+        },
+        {
+          "name": "attr108",
+          "original_name": "attr108",
+          "type": "float"
+        },
+        {
+          "name": "attr109",
+          "original_name": "attr109",
+          "type": "float"
+        },
+        {
+          "name": "attr110",
+          "original_name": "attr110",
+          "type": "float"
+        },
+        {
+          "name": "attr111",
+          "original_name": "attr111",
+          "type": "float"
+        },
+        {
+          "name": "attr112",
+          "original_name": "attr112",
+          "type": "float"
+        },
+        {
+          "name": "attr113",
+          "original_name": "attr113",
+          "type": "float"
+        },
+        {
+          "name": "attr114",
+          "original_name": "attr114",
+          "type": "float"
+        },
+        {
+          "name": "attr115",
+          "original_name": "attr115",
+          "type": "float"
+        },
+        {
+          "name": "attr116",
+          "original_name": "attr116",
+          "type": "float"
+        },
+        {
+          "name": "attr117",
+          "original_name": "attr117",
+          "type": "float"
+        },
+        {
+          "name": "attr118",
+          "original_name": "attr118",
+          "type": "float"
+        },
+        {
+          "name": "attr119",
+          "original_name": "attr119",
+          "type": "float"
+        },
+        {
+          "name": "attr120",
+          "original_name": "attr120",
+          "type": "float"
+        },
+        {
+          "name": "attr121",
+          "original_name": "attr121",
+          "type": "float"
+        },
+        {
+          "name": "attr122",
+          "original_name": "attr122",
+          "type": "float"
+        },
+        {
+          "name": "attr123",
+          "original_name": "attr123",
+          "type": "float"
+        },
+        {
+          "name": "attr124",
+          "original_name": "attr124",
+          "type": "float"
+        },
+        {
+          "name": "attr125",
+          "original_name": "attr125",
+          "type": "float"
+        },
+        {
+          "name": "attr126",
+          "original_name": "attr126",
+          "type": "float"
+        },
+        {
+          "name": "attr127",
+          "original_name": "attr127",
+          "type": "float"
+        },
+        {
+          "name": "attr128",
+          "original_name": "attr128",
+          "type": "float"
+        },
+        {
+          "name": "attr129",
+          "original_name": "attr129",
+          "type": "float"
+        },
+        {
+          "name": "attr130",
+          "original_name": "attr130",
+          "type": "float"
+        },
+        {
+          "name": "attr131",
+          "original_name": "attr131",
+          "type": "float"
+        },
+        {
+          "name": "attr132",
+          "original_name": "attr132",
+          "type": "float"
+        },
+        {
+          "name": "attr133",
+          "original_name": "attr133",
+          "type": "float"
+        },
+        {
+          "name": "attr134",
+          "original_name": "attr134",
+          "type": "float"
+        },
+        {
+          "name": "attr135",
+          "original_name": "attr135",
+          "type": "float"
+        },
+        {
+          "name": "attr136",
+          "original_name": "attr136",
+          "type": "float"
+        },
+        {
+          "name": "attr137",
+          "original_name": "attr137",
+          "type": "float"
+        }
+      ]
+    },
+    "user": {
+      "label": "user",
+      "file": "nodes_user.csv",
+      "properties": [
+        {
+          "name": "attr1",
+          "original_name": "attr1",
+          "type": "float"
+        },
+        {
+          "name": "attr2",
+          "original_name": "attr2",
+          "type": "float"
+        },
+        {
+          "name": "attr3",
+          "original_name": "attr3",
+          "type": "float"
+        },
+        {
+          "name": "attr4",
+          "original_name": "attr4",
+          "type": "float"
+        },
+        {
+          "name": "attr5",
+          "original_name": "attr5",
+          "type": "float"
+        },
+        {
+          "name": "attr6",
+          "original_name": "attr6",
+          "type": "float"
+        },
+        {
+          "name": "attr7",
+          "original_name": "attr7",
+          "type": "float"
+        },
+        {
+          "name": "attr8",
+          "original_name": "attr8",
+          "type": "float"
+        },
+        {
+          "name": "attr9",
+          "original_name": "attr9",
+          "type": "float"
+        },
+        {
+          "name": "attr10",
+          "original_name": "attr10",
+          "type": "float"
+        },
+        {
+          "name": "attr11",
+          "original_name": "attr11",
+          "type": "float"
+        },
+        {
+          "name": "attr12",
+          "original_name": "attr12",
+          "type": "float"
+        },
+        {
+          "name": "attr13",
+          "original_name": "attr13",
+          "type": "float"
+        },
+        {
+          "name": "attr14",
+          "original_name": "attr14",
+          "type": "float"
+        },
+        {
+          "name": "attr15",
+          "original_name": "attr15",
+          "type": "float"
+        },
+        {
+          "name": "attr16",
+          "original_name": "attr16",
+          "type": "float"
+        },
+        {
+          "name": "attr17",
+          "original_name": "attr17",
+          "type": "float"
+        },
+        {
+          "name": "attr18",
+          "original_name": "attr18",
+          "type": "float"
+        },
+        {
+          "name": "attr19",
+          "original_name": "attr19",
+          "type": "float"
+        },
+        {
+          "name": "attr20",
+          "original_name": "attr20",
+          "type": "float"
+        },
+        {
+          "name": "attr21",
+          "original_name": "attr21",
+          "type": "float"
+        },
+        {
+          "name": "attr22",
+          "original_name": "attr22",
+          "type": "float"
+        },
+        {
+          "name": "attr23",
+          "original_name": "attr23",
+          "type": "float"
+        },
+        {
+          "name": "attr24",
+          "original_name": "attr24",
+          "type": "float"
+        },
+        {
+          "name": "attr25",
+          "original_name": "attr25",
+          "type": "float"
+        },
+        {
+          "name": "attr26",
+          "original_name": "attr26",
+          "type": "float"
+        },
+        {
+          "name": "attr27",
+          "original_name": "attr27",
+          "type": "float"
+        },
+        {
+          "name": "attr28",
+          "original_name": "attr28",
+          "type": "float"
+        },
+        {
+          "name": "attr29",
+          "original_name": "attr29",
+          "type": "float"
+        },
+        {
+          "name": "attr30",
+          "original_name": "attr30",
+          "type": "float"
+        },
+        {
+          "name": "attr31",
+          "original_name": "attr31",
+          "type": "float"
+        },
+        {
+          "name": "attr32",
+          "original_name": "attr32",
+          "type": "float"
+        },
+        {
+          "name": "attr33",
+          "original_name": "attr33",
+          "type": "float"
+        },
+        {
+          "name": "attr34",
+          "original_name": "attr34",
+          "type": "float"
+        },
+        {
+          "name": "attr35",
+          "original_name": "attr35",
+          "type": "float"
+        },
+        {
+          "name": "attr36",
+          "original_name": "attr36",
+          "type": "float"
+        },
+        {
+          "name": "attr37",
+          "original_name": "attr37",
+          "type": "float"
+        },
+        {
+          "name": "attr38",
+          "original_name": "attr38",
+          "type": "float"
+        },
+        {
+          "name": "attr39",
+          "original_name": "attr39",
+          "type": "float"
+        },
+        {
+          "name": "attr40",
+          "original_name": "attr40",
+          "type": "float"
+        },
+        {
+          "name": "attr41",
+          "original_name": "attr41",
+          "type": "float"
+        },
+        {
+          "name": "attr42",
+          "original_name": "attr42",
+          "type": "float"
+        },
+        {
+          "name": "attr43",
+          "original_name": "attr43",
+          "type": "float"
+        },
+        {
+          "name": "attr44",
+          "original_name": "attr44",
+          "type": "float"
+        },
+        {
+          "name": "attr45",
+          "original_name": "attr45",
+          "type": "float"
+        },
+        {
+          "name": "attr46",
+          "original_name": "attr46",
+          "type": "float"
+        },
+        {
+          "name": "attr47",
+          "original_name": "attr47",
+          "type": "float"
+        },
+        {
+          "name": "attr48",
+          "original_name": "attr48",
+          "type": "float"
+        },
+        {
+          "name": "attr49",
+          "original_name": "attr49",
+          "type": "float"
+        },
+        {
+          "name": "attr50",
+          "original_name": "attr50",
+          "type": "float"
+        },
+        {
+          "name": "attr51",
+          "original_name": "attr51",
+          "type": "float"
+        },
+        {
+          "name": "attr52",
+          "original_name": "attr52",
+          "type": "float"
+        },
+        {
+          "name": "attr53",
+          "original_name": "attr53",
+          "type": "float"
+        },
+        {
+          "name": "attr54",
+          "original_name": "attr54",
+          "type": "float"
+        },
+        {
+          "name": "attr55",
+          "original_name": "attr55",
+          "type": "float"
+        },
+        {
+          "name": "attr56",
+          "original_name": "attr56",
+          "type": "float"
+        },
+        {
+          "name": "attr57",
+          "original_name": "attr57",
+          "type": "float"
+        },
+        {
+          "name": "attr58",
+          "original_name": "attr58",
+          "type": "float"
+        },
+        {
+          "name": "attr59",
+          "original_name": "attr59",
+          "type": "float"
+        },
+        {
+          "name": "attr60",
+          "original_name": "attr60",
+          "type": "float"
+        },
+        {
+          "name": "attr61",
+          "original_name": "attr61",
+          "type": "float"
+        },
+        {
+          "name": "attr62",
+          "original_name": "attr62",
+          "type": "float"
+        },
+        {
+          "name": "attr63",
+          "original_name": "attr63",
+          "type": "float"
+        },
+        {
+          "name": "attr64",
+          "original_name": "attr64",
+          "type": "float"
+        },
+        {
+          "name": "attr65",
+          "original_name": "attr65",
+          "type": "float"
+        },
+        {
+          "name": "attr66",
+          "original_name": "attr66",
+          "type": "float"
+        },
+        {
+          "name": "attr67",
+          "original_name": "attr67",
+          "type": "float"
+        },
+        {
+          "name": "attr68",
+          "original_name": "attr68",
+          "type": "float"
+        },
+        {
+          "name": "attr69",
+          "original_name": "attr69",
+          "type": "float"
+        },
+        {
+          "name": "attr70",
+          "original_name": "attr70",
+          "type": "float"
+        },
+        {
+          "name": "attr71",
+          "original_name": "attr71",
+          "type": "float"
+        },
+        {
+          "name": "attr72",
+          "original_name": "attr72",
+          "type": "float"
+        },
+        {
+          "name": "attr73",
+          "original_name": "attr73",
+          "type": "float"
+        },
+        {
+          "name": "attr74",
+          "original_name": "attr74",
+          "type": "float"
+        },
+        {
+          "name": "attr75",
+          "original_name": "attr75",
+          "type": "float"
+        },
+        {
+          "name": "attr76",
+          "original_name": "attr76",
+          "type": "float"
+        },
+        {
+          "name": "attr77",
+          "original_name": "attr77",
+          "type": "float"
+        },
+        {
+          "name": "attr78",
+          "original_name": "attr78",
+          "type": "float"
+        },
+        {
+          "name": "attr79",
+          "original_name": "attr79",
+          "type": "float"
+        },
+        {
+          "name": "attr80",
+          "original_name": "attr80",
+          "type": "float"
+        },
+        {
+          "name": "attr81",
+          "original_name": "attr81",
+          "type": "float"
+        },
+        {
+          "name": "attr82",
+          "original_name": "attr82",
+          "type": "float"
+        },
+        {
+          "name": "attr83",
+          "original_name": "attr83",
+          "type": "float"
+        },
+        {
+          "name": "attr84",
+          "original_name": "attr84",
+          "type": "float"
+        },
+        {
+          "name": "attr85",
+          "original_name": "attr85",
+          "type": "float"
+        },
+        {
+          "name": "attr86",
+          "original_name": "attr86",
+          "type": "float"
+        },
+        {
+          "name": "attr87",
+          "original_name": "attr87",
+          "type": "float"
+        },
+        {
+          "name": "attr88",
+          "original_name": "attr88",
+          "type": "float"
+        },
+        {
+          "name": "attr89",
+          "original_name": "attr89",
+          "type": "float"
+        },
+        {
+          "name": "attr90",
+          "original_name": "attr90",
+          "type": "float"
+        },
+        {
+          "name": "attr91",
+          "original_name": "attr91",
+          "type": "float"
+        },
+        {
+          "name": "attr92",
+          "original_name": "attr92",
+          "type": "float"
+        },
+        {
+          "name": "attr93",
+          "original_name": "attr93",
+          "type": "float"
+        },
+        {
+          "name": "attr94",
+          "original_name": "attr94",
+          "type": "float"
+        },
+        {
+          "name": "attr95",
+          "original_name": "attr95",
+          "type": "float"
+        },
+        {
+          "name": "attr96",
+          "original_name": "attr96",
+          "type": "float"
+        },
+        {
+          "name": "attr97",
+          "original_name": "attr97",
+          "type": "float"
+        },
+        {
+          "name": "attr98",
+          "original_name": "attr98",
+          "type": "float"
+        },
+        {
+          "name": "attr99",
+          "original_name": "attr99",
+          "type": "float"
+        },
+        {
+          "name": "attr100",
+          "original_name": "attr100",
+          "type": "float"
+        },
+        {
+          "name": "attr101",
+          "original_name": "attr101",
+          "type": "float"
+        },
+        {
+          "name": "attr102",
+          "original_name": "attr102",
+          "type": "float"
+        },
+        {
+          "name": "attr103",
+          "original_name": "attr103",
+          "type": "float"
+        },
+        {
+          "name": "attr104",
+          "original_name": "attr104",
+          "type": "float"
+        },
+        {
+          "name": "attr105",
+          "original_name": "attr105",
+          "type": "float"
+        },
+        {
+          "name": "attr106",
+          "original_name": "attr106",
+          "type": "float"
+        },
+        {
+          "name": "attr107",
+          "original_name": "attr107",
+          "type": "float"
+        },
+        {
+          "name": "attr108",
+          "original_name": "attr108",
+          "type": "float"
+        },
+        {
+          "name": "attr109",
+          "original_name": "attr109",
+          "type": "float"
+        },
+        {
+          "name": "attr110",
+          "original_name": "attr110",
+          "type": "float"
+        },
+        {
+          "name": "attr111",
+          "original_name": "attr111",
+          "type": "float"
+        },
+        {
+          "name": "attr112",
+          "original_name": "attr112",
+          "type": "float"
+        },
+        {
+          "name": "attr113",
+          "original_name": "attr113",
+          "type": "float"
+        },
+        {
+          "name": "attr114",
+          "original_name": "attr114",
+          "type": "float"
+        },
+        {
+          "name": "attr115",
+          "original_name": "attr115",
+          "type": "float"
+        },
+        {
+          "name": "attr116",
+          "original_name": "attr116",
+          "type": "float"
+        },
+        {
+          "name": "attr117",
+          "original_name": "attr117",
+          "type": "float"
+        },
+        {
+          "name": "attr118",
+          "original_name": "attr118",
+          "type": "float"
+        },
+        {
+          "name": "attr119",
+          "original_name": "attr119",
+          "type": "float"
+        },
+        {
+          "name": "attr120",
+          "original_name": "attr120",
+          "type": "float"
+        },
+        {
+          "name": "attr121",
+          "original_name": "attr121",
+          "type": "float"
+        },
+        {
+          "name": "attr122",
+          "original_name": "attr122",
+          "type": "float"
+        },
+        {
+          "name": "attr123",
+          "original_name": "attr123",
+          "type": "float"
+        },
+        {
+          "name": "attr124",
+          "original_name": "attr124",
+          "type": "float"
+        },
+        {
+          "name": "attr125",
+          "original_name": "attr125",
+          "type": "float"
+        },
+        {
+          "name": "attr126",
+          "original_name": "attr126",
+          "type": "float"
+        },
+        {
+          "name": "attr127",
+          "original_name": "attr127",
+          "type": "float"
+        },
+        {
+          "name": "attr128",
+          "original_name": "attr128",
+          "type": "float"
+        },
+        {
+          "name": "attr129",
+          "original_name": "attr129",
+          "type": "float"
+        },
+        {
+          "name": "attr130",
+          "original_name": "attr130",
+          "type": "float"
+        },
+        {
+          "name": "attr131",
+          "original_name": "attr131",
+          "type": "float"
+        },
+        {
+          "name": "attr132",
+          "original_name": "attr132",
+          "type": "float"
+        },
+        {
+          "name": "attr133",
+          "original_name": "attr133",
+          "type": "float"
+        },
+        {
+          "name": "attr134",
+          "original_name": "attr134",
+          "type": "float"
+        },
+        {
+          "name": "attr135",
+          "original_name": "attr135",
+          "type": "float"
+        },
+        {
+          "name": "attr136",
+          "original_name": "attr136",
+          "type": "float"
+        },
+        {
+          "name": "attr137",
+          "original_name": "attr137",
+          "type": "float"
+        },
+        {
+          "name": "attr138",
+          "original_name": "attr138",
+          "type": "float"
+        },
+        {
+          "name": "attr139",
+          "original_name": "attr139",
+          "type": "float"
+        },
+        {
+          "name": "attr140",
+          "original_name": "attr140",
+          "type": "float"
+        },
+        {
+          "name": "attr141",
+          "original_name": "attr141",
+          "type": "float"
+        },
+        {
+          "name": "attr142",
+          "original_name": "attr142",
+          "type": "float"
+        },
+        {
+          "name": "attr143",
+          "original_name": "attr143",
+          "type": "float"
+        },
+        {
+          "name": "attr144",
+          "original_name": "attr144",
+          "type": "float"
+        },
+        {
+          "name": "attr145",
+          "original_name": "attr145",
+          "type": "float"
+        },
+        {
+          "name": "attr146",
+          "original_name": "attr146",
+          "type": "float"
+        },
+        {
+          "name": "attr147",
+          "original_name": "attr147",
+          "type": "float"
+        },
+        {
+          "name": "attr148",
+          "original_name": "attr148",
+          "type": "float"
+        },
+        {
+          "name": "attr149",
+          "original_name": "attr149",
+          "type": "float"
+        },
+        {
+          "name": "attr150",
+          "original_name": "attr150",
+          "type": "float"
+        },
+        {
+          "name": "attr151",
+          "original_name": "attr151",
+          "type": "float"
+        },
+        {
+          "name": "attr152",
+          "original_name": "attr152",
+          "type": "float"
+        },
+        {
+          "name": "attr153",
+          "original_name": "attr153",
+          "type": "float"
+        },
+        {
+          "name": "attr154",
+          "original_name": "attr154",
+          "type": "float"
+        },
+        {
+          "name": "attr155",
+          "original_name": "attr155",
+          "type": "float"
+        },
+        {
+          "name": "attr156",
+          "original_name": "attr156",
+          "type": "float"
+        },
+        {
+          "name": "attr157",
+          "original_name": "attr157",
+          "type": "float"
+        },
+        {
+          "name": "attr158",
+          "original_name": "attr158",
+          "type": "float"
+        },
+        {
+          "name": "attr159",
+          "original_name": "attr159",
+          "type": "float"
+        },
+        {
+          "name": "attr160",
+          "original_name": "attr160",
+          "type": "float"
+        },
+        {
+          "name": "attr161",
+          "original_name": "attr161",
+          "type": "float"
+        },
+        {
+          "name": "attr162",
+          "original_name": "attr162",
+          "type": "float"
+        },
+        {
+          "name": "attr163",
+          "original_name": "attr163",
+          "type": "float"
+        },
+        {
+          "name": "attr164",
+          "original_name": "attr164",
+          "type": "float"
+        },
+        {
+          "name": "attr165",
+          "original_name": "attr165",
+          "type": "float"
+        },
+        {
+          "name": "attr166",
+          "original_name": "attr166",
+          "type": "float"
+        },
+        {
+          "name": "attr167",
+          "original_name": "attr167",
+          "type": "float"
+        },
+        {
+          "name": "attr168",
+          "original_name": "attr168",
+          "type": "float"
+        },
+        {
+          "name": "attr169",
+          "original_name": "attr169",
+          "type": "float"
+        },
+        {
+          "name": "attr170",
+          "original_name": "attr170",
+          "type": "float"
+        },
+        {
+          "name": "attr171",
+          "original_name": "attr171",
+          "type": "float"
+        },
+        {
+          "name": "attr172",
+          "original_name": "attr172",
+          "type": "float"
+        },
+        {
+          "name": "attr173",
+          "original_name": "attr173",
+          "type": "float"
+        },
+        {
+          "name": "attr174",
+          "original_name": "attr174",
+          "type": "float"
+        },
+        {
+          "name": "attr175",
+          "original_name": "attr175",
+          "type": "float"
+        },
+        {
+          "name": "attr176",
+          "original_name": "attr176",
+          "type": "float"
+        },
+        {
+          "name": "attr177",
+          "original_name": "attr177",
+          "type": "float"
+        },
+        {
+          "name": "attr178",
+          "original_name": "attr178",
+          "type": "float"
+        },
+        {
+          "name": "attr179",
+          "original_name": "attr179",
+          "type": "float"
+        },
+        {
+          "name": "attr180",
+          "original_name": "attr180",
+          "type": "float"
+        },
+        {
+          "name": "attr181",
+          "original_name": "attr181",
+          "type": "float"
+        },
+        {
+          "name": "attr182",
+          "original_name": "attr182",
+          "type": "float"
+        },
+        {
+          "name": "attr183",
+          "original_name": "attr183",
+          "type": "float"
+        },
+        {
+          "name": "attr184",
+          "original_name": "attr184",
+          "type": "float"
+        },
+        {
+          "name": "attr185",
+          "original_name": "attr185",
+          "type": "float"
+        },
+        {
+          "name": "attr186",
+          "original_name": "attr186",
+          "type": "float"
+        },
+        {
+          "name": "attr187",
+          "original_name": "attr187",
+          "type": "float"
+        },
+        {
+          "name": "attr188",
+          "original_name": "attr188",
+          "type": "float"
+        },
+        {
+          "name": "attr189",
+          "original_name": "attr189",
+          "type": "float"
+        },
+        {
+          "name": "attr190",
+          "original_name": "attr190",
+          "type": "float"
+        },
+        {
+          "name": "attr191",
+          "original_name": "attr191",
+          "type": "float"
+        },
+        {
+          "name": "attr192",
+          "original_name": "attr192",
+          "type": "float"
+        },
+        {
+          "name": "attr193",
+          "original_name": "attr193",
+          "type": "float"
+        },
+        {
+          "name": "attr194",
+          "original_name": "attr194",
+          "type": "float"
+        },
+        {
+          "name": "attr195",
+          "original_name": "attr195",
+          "type": "float"
+        },
+        {
+          "name": "attr196",
+          "original_name": "attr196",
+          "type": "float"
+        },
+        {
+          "name": "attr197",
+          "original_name": "attr197",
+          "type": "float"
+        },
+        {
+          "name": "attr198",
+          "original_name": "attr198",
+          "type": "float"
+        },
+        {
+          "name": "attr199",
+          "original_name": "attr199",
+          "type": "float"
+        },
+        {
+          "name": "attr200",
+          "original_name": "attr200",
+          "type": "float"
+        },
+        {
+          "name": "attr201",
+          "original_name": "attr201",
+          "type": "float"
+        },
+        {
+          "name": "attr202",
+          "original_name": "attr202",
+          "type": "float"
+        },
+        {
+          "name": "attr203",
+          "original_name": "attr203",
+          "type": "float"
+        },
+        {
+          "name": "attr204",
+          "original_name": "attr204",
+          "type": "float"
+        },
+        {
+          "name": "attr205",
+          "original_name": "attr205",
+          "type": "float"
+        },
+        {
+          "name": "attr206",
+          "original_name": "attr206",
+          "type": "float"
+        },
+        {
+          "name": "attr207",
+          "original_name": "attr207",
+          "type": "float"
+        },
+        {
+          "name": "attr208",
+          "original_name": "attr208",
+          "type": "float"
+        },
+        {
+          "name": "attr209",
+          "original_name": "attr209",
+          "type": "float"
+        },
+        {
+          "name": "attr210",
+          "original_name": "attr210",
+          "type": "float"
+        },
+        {
+          "name": "attr211",
+          "original_name": "attr211",
+          "type": "float"
+        },
+        {
+          "name": "attr212",
+          "original_name": "attr212",
+          "type": "float"
+        },
+        {
+          "name": "attr213",
+          "original_name": "attr213",
+          "type": "float"
+        },
+        {
+          "name": "attr214",
+          "original_name": "attr214",
+          "type": "float"
+        },
+        {
+          "name": "attr215",
+          "original_name": "attr215",
+          "type": "float"
+        },
+        {
+          "name": "attr216",
+          "original_name": "attr216",
+          "type": "float"
+        },
+        {
+          "name": "attr217",
+          "original_name": "attr217",
+          "type": "float"
+        },
+        {
+          "name": "attr218",
+          "original_name": "attr218",
+          "type": "float"
+        },
+        {
+          "name": "attr219",
+          "original_name": "attr219",
+          "type": "float"
+        },
+        {
+          "name": "attr220",
+          "original_name": "attr220",
+          "type": "float"
+        },
+        {
+          "name": "attr221",
+          "original_name": "attr221",
+          "type": "float"
+        },
+        {
+          "name": "attr222",
+          "original_name": "attr222",
+          "type": "float"
+        },
+        {
+          "name": "attr223",
+          "original_name": "attr223",
+          "type": "float"
+        },
+        {
+          "name": "attr224",
+          "original_name": "attr224",
+          "type": "float"
+        },
+        {
+          "name": "attr225",
+          "original_name": "attr225",
+          "type": "float"
+        },
+        {
+          "name": "attr226",
+          "original_name": "attr226",
+          "type": "float"
+        },
+        {
+          "name": "attr227",
+          "original_name": "attr227",
+          "type": "float"
+        },
+        {
+          "name": "attr228",
+          "original_name": "attr228",
+          "type": "float"
+        },
+        {
+          "name": "attr229",
+          "original_name": "attr229",
+          "type": "float"
+        },
+        {
+          "name": "attr230",
+          "original_name": "attr230",
+          "type": "float"
+        },
+        {
+          "name": "attr231",
+          "original_name": "attr231",
+          "type": "float"
+        },
+        {
+          "name": "attr232",
+          "original_name": "attr232",
+          "type": "float"
+        },
+        {
+          "name": "attr233",
+          "original_name": "attr233",
+          "type": "float"
+        },
+        {
+          "name": "attr234",
+          "original_name": "attr234",
+          "type": "float"
+        },
+        {
+          "name": "attr235",
+          "original_name": "attr235",
+          "type": "float"
+        },
+        {
+          "name": "attr236",
+          "original_name": "attr236",
+          "type": "float"
+        },
+        {
+          "name": "attr237",
+          "original_name": "attr237",
+          "type": "float"
+        },
+        {
+          "name": "attr238",
+          "original_name": "attr238",
+          "type": "float"
+        },
+        {
+          "name": "attr239",
+          "original_name": "attr239",
+          "type": "float"
+        },
+        {
+          "name": "attr240",
+          "original_name": "attr240",
+          "type": "float"
+        },
+        {
+          "name": "attr241",
+          "original_name": "attr241",
+          "type": "float"
+        },
+        {
+          "name": "attr242",
+          "original_name": "attr242",
+          "type": "float"
+        },
+        {
+          "name": "attr243",
+          "original_name": "attr243",
+          "type": "float"
+        },
+        {
+          "name": "attr244",
+          "original_name": "attr244",
+          "type": "float"
+        },
+        {
+          "name": "attr245",
+          "original_name": "attr245",
+          "type": "float"
+        },
+        {
+          "name": "attr246",
+          "original_name": "attr246",
+          "type": "float"
+        },
+        {
+          "name": "attr247",
+          "original_name": "attr247",
+          "type": "float"
+        },
+        {
+          "name": "attr248",
+          "original_name": "attr248",
+          "type": "float"
+        },
+        {
+          "name": "attr249",
+          "original_name": "attr249",
+          "type": "float"
+        },
+        {
+          "name": "attr250",
+          "original_name": "attr250",
+          "type": "float"
+        },
+        {
+          "name": "attr251",
+          "original_name": "attr251",
+          "type": "float"
+        },
+        {
+          "name": "attr252",
+          "original_name": "attr252",
+          "type": "float"
+        },
+        {
+          "name": "attr253",
+          "original_name": "attr253",
+          "type": "float"
+        },
+        {
+          "name": "attr254",
+          "original_name": "attr254",
+          "type": "float"
+        },
+        {
+          "name": "attr255",
+          "original_name": "attr255",
+          "type": "float"
+        },
+        {
+          "name": "attr256",
+          "original_name": "attr256",
+          "type": "float"
+        },
+        {
+          "name": "attr257",
+          "original_name": "attr257",
+          "type": "float"
+        },
+        {
+          "name": "attr258",
+          "original_name": "attr258",
+          "type": "float"
+        },
+        {
+          "name": "attr259",
+          "original_name": "attr259",
+          "type": "float"
+        },
+        {
+          "name": "attr260",
+          "original_name": "attr260",
+          "type": "float"
+        },
+        {
+          "name": "attr261",
+          "original_name": "attr261",
+          "type": "float"
+        },
+        {
+          "name": "attr262",
+          "original_name": "attr262",
+          "type": "float"
+        },
+        {
+          "name": "attr263",
+          "original_name": "attr263",
+          "type": "float"
+        },
+        {
+          "name": "attr264",
+          "original_name": "attr264",
+          "type": "float"
+        },
+        {
+          "name": "attr265",
+          "original_name": "attr265",
+          "type": "float"
+        },
+        {
+          "name": "attr266",
+          "original_name": "attr266",
+          "type": "float"
+        },
+        {
+          "name": "attr267",
+          "original_name": "attr267",
+          "type": "float"
+        },
+        {
+          "name": "attr268",
+          "original_name": "attr268",
+          "type": "float"
+        },
+        {
+          "name": "attr269",
+          "original_name": "attr269",
+          "type": "float"
+        },
+        {
+          "name": "attr270",
+          "original_name": "attr270",
+          "type": "float"
+        },
+        {
+          "name": "attr271",
+          "original_name": "attr271",
+          "type": "float"
+        },
+        {
+          "name": "attr272",
+          "original_name": "attr272",
+          "type": "float"
+        },
+        {
+          "name": "attr273",
+          "original_name": "attr273",
+          "type": "float"
+        },
+        {
+          "name": "attr274",
+          "original_name": "attr274",
+          "type": "float"
+        },
+        {
+          "name": "attr275",
+          "original_name": "attr275",
+          "type": "float"
+        },
+        {
+          "name": "attr276",
+          "original_name": "attr276",
+          "type": "float"
+        },
+        {
+          "name": "attr277",
+          "original_name": "attr277",
+          "type": "float"
+        },
+        {
+          "name": "attr278",
+          "original_name": "attr278",
+          "type": "float"
+        },
+        {
+          "name": "attr279",
+          "original_name": "attr279",
+          "type": "float"
+        },
+        {
+          "name": "attr280",
+          "original_name": "attr280",
+          "type": "float"
+        },
+        {
+          "name": "attr281",
+          "original_name": "attr281",
+          "type": "float"
+        },
+        {
+          "name": "attr282",
+          "original_name": "attr282",
+          "type": "float"
+        },
+        {
+          "name": "attr283",
+          "original_name": "attr283",
+          "type": "float"
+        },
+        {
+          "name": "attr284",
+          "original_name": "attr284",
+          "type": "float"
+        },
+        {
+          "name": "attr285",
+          "original_name": "attr285",
+          "type": "float"
+        },
+        {
+          "name": "attr286",
+          "original_name": "attr286",
+          "type": "float"
+        },
+        {
+          "name": "attr287",
+          "original_name": "attr287",
+          "type": "float"
+        },
+        {
+          "name": "attr288",
+          "original_name": "attr288",
+          "type": "float"
+        },
+        {
+          "name": "attr289",
+          "original_name": "attr289",
+          "type": "float"
+        },
+        {
+          "name": "attr290",
+          "original_name": "attr290",
+          "type": "float"
+        },
+        {
+          "name": "attr291",
+          "original_name": "attr291",
+          "type": "float"
+        },
+        {
+          "name": "attr292",
+          "original_name": "attr292",
+          "type": "float"
+        },
+        {
+          "name": "attr293",
+          "original_name": "attr293",
+          "type": "float"
+        },
+        {
+          "name": "attr294",
+          "original_name": "attr294",
+          "type": "float"
+        },
+        {
+          "name": "attr295",
+          "original_name": "attr295",
+          "type": "float"
+        },
+        {
+          "name": "attr296",
+          "original_name": "attr296",
+          "type": "float"
+        },
+        {
+          "name": "attr297",
+          "original_name": "attr297",
+          "type": "float"
+        },
+        {
+          "name": "attr298",
+          "original_name": "attr298",
+          "type": "float"
+        },
+        {
+          "name": "attr299",
+          "original_name": "attr299",
+          "type": "float"
+        },
+        {
+          "name": "attr300",
+          "original_name": "attr300",
+          "type": "float"
+        }
+      ]
+    }
+  },
+  "relationships": {
+    "bought": {
+      "type": "bought",
+      "file": "relationships_bought.csv",
+      "properties": [
+        {
+          "name": "attr1",
+          "original_name": "attr1",
+          "type": "float"
+        },
+        {
+          "name": "attr2",
+          "original_name": "attr2",
+          "type": "float"
+        }
+      ]
+    },
+    "lived": {
+      "type": "lived",
+      "file": "relationships_lived.csv",
+      "properties": [
+        {
+          "name": "attr1",
+          "original_name": "attr1",
+          "type": "float"
+        },
+        {
+          "name": "attr2",
+          "original_name": "attr2",
+          "type": "float"
+        },
+        {
+          "name": "attr3",
+          "original_name": "attr3",
+          "type": "float"
+        },
+        {
+          "name": "attr4",
+          "original_name": "attr4",
+          "type": "float"
+        },
+        {
+          "name": "attr5",
+          "original_name": "attr5",
+          "type": "float"
+        },
+        {
+          "name": "attr6",
+          "original_name": "attr6",
+          "type": "float"
+        },
+        {
+          "name": "attr7",
+          "original_name": "attr7",
+          "type": "float"
+        },
+        {
+          "name": "attr8",
+          "original_name": "attr8",
+          "type": "float"
+        },
+        {
+          "name": "attr9",
+          "original_name": "attr9",
+          "type": "float"
+        },
+        {
+          "name": "attr10",
+          "original_name": "attr10",
+          "type": "float"
+        },
+        {
+          "name": "attr11",
+          "original_name": "attr11",
+          "type": "float"
+        },
+        {
+          "name": "attr12",
+          "original_name": "attr12",
+          "type": "float"
+        },
+        {
+          "name": "attr13",
+          "original_name": "attr13",
+          "type": "float"
+        },
+        {
+          "name": "attr14",
+          "original_name": "attr14",
+          "type": "float"
+        },
+        {
+          "name": "attr15",
+          "original_name": "attr15",
+          "type": "float"
+        },
+        {
+          "name": "attr16",
+          "original_name": "attr16",
+          "type": "float"
+        },
+        {
+          "name": "attr17",
+          "original_name": "attr17",
+          "type": "float"
+        },
+        {
+          "name": "attr18",
+          "original_name": "attr18",
+          "type": "float"
+        },
+        {
+          "name": "attr19",
+          "original_name": "attr19",
+          "type": "float"
+        },
+        {
+          "name": "attr20",
+          "original_name": "attr20",
+          "type": "float"
+        },
+        {
+          "name": "attr21",
+          "original_name": "attr21",
+          "type": "float"
+        },
+        {
+          "name": "attr22",
+          "original_name": "attr22",
+          "type": "float"
+        },
+        {
+          "name": "attr23",
+          "original_name": "attr23",
+          "type": "float"
+        },
+        {
+          "name": "attr24",
+          "original_name": "attr24",
+          "type": "float"
+        },
+        {
+          "name": "attr25",
+          "original_name": "attr25",
+          "type": "float"
+        },
+        {
+          "name": "attr26",
+          "original_name": "attr26",
+          "type": "float"
+        },
+        {
+          "name": "attr27",
+          "original_name": "attr27",
+          "type": "float"
+        },
+        {
+          "name": "attr28",
+          "original_name": "attr28",
+          "type": "float"
+        },
+        {
+          "name": "attr29",
+          "original_name": "attr29",
+          "type": "float"
+        },
+        {
+          "name": "attr30",
+          "original_name": "attr30",
+          "type": "float"
+        },
+        {
+          "name": "attr31",
+          "original_name": "attr31",
+          "type": "float"
+        },
+        {
+          "name": "attr32",
+          "original_name": "attr32",
+          "type": "float"
+        },
+        {
+          "name": "attr33",
+          "original_name": "attr33",
+          "type": "float"
+        },
+        {
+          "name": "attr34",
+          "original_name": "attr34",
+          "type": "float"
+        },
+        {
+          "name": "attr35",
+          "original_name": "attr35",
+          "type": "float"
+        },
+        {
+          "name": "attr36",
+          "original_name": "attr36",
+          "type": "float"
+        },
+        {
+          "name": "attr37",
+          "original_name": "attr37",
+          "type": "float"
+        }
+      ]
+    },
+    "used": {
+      "type": "used",
+      "file": "relationships_used.csv",
+      "properties": [
+        {
+          "name": "attr1",
+          "original_name": "attr1",
+          "type": "float"
+        },
+        {
+          "name": "attr2",
+          "original_name": "attr2",
+          "type": "float"
+        },
+        {
+          "name": "attr3",
+          "original_name": "attr3",
+          "type": "float"
+        },
+        {
+          "name": "attr4",
+          "original_name": "attr4",
+          "type": "float"
+        },
+        {
+          "name": "attr5",
+          "original_name": "attr5",
+          "type": "float"
+        },
+        {
+          "name": "attr6",
+          "original_name": "attr6",
+          "type": "float"
+        },
+        {
+          "name": "attr7",
+          "original_name": "attr7",
+          "type": "float"
+        },
+        {
+          "name": "attr8",
+          "original_name": "attr8",
+          "type": "float"
+        },
+        {
+          "name": "attr9",
+          "original_name": "attr9",
+          "type": "float"
+        },
+        {
+          "name": "attr10",
+          "original_name": "attr10",
+          "type": "float"
+        },
+        {
+          "name": "attr11",
+          "original_name": "attr11",
+          "type": "float"
+        },
+        {
+          "name": "attr12",
+          "original_name": "attr12",
+          "type": "float"
+        },
+        {
+          "name": "attr13",
+          "original_name": "attr13",
+          "type": "float"
+        },
+        {
+          "name": "attr14",
+          "original_name": "attr14",
+          "type": "float"
+        },
+        {
+          "name": "attr15",
+          "original_name": "attr15",
+          "type": "float"
+        },
+        {
+          "name": "attr16",
+          "original_name": "attr16",
+          "type": "float"
+        },
+        {
+          "name": "attr17",
+          "original_name": "attr17",
+          "type": "float"
+        },
+        {
+          "name": "attr18",
+          "original_name": "attr18",
+          "type": "float"
+        },
+        {
+          "name": "attr19",
+          "original_name": "attr19",
+          "type": "float"
+        },
+        {
+          "name": "attr20",
+          "original_name": "attr20",
+          "type": "float"
+        },
+        {
+          "name": "attr21",
+          "original_name": "attr21",
+          "type": "float"
+        },
+        {
+          "name": "attr22",
+          "original_name": "attr22",
+          "type": "float"
+        },
+        {
+          "name": "attr23",
+          "original_name": "attr23",
+          "type": "float"
+        },
+        {
+          "name": "attr24",
+          "original_name": "attr24",
+          "type": "float"
+        },
+        {
+          "name": "attr25",
+          "original_name": "attr25",
+          "type": "float"
+        },
+        {
+          "name": "attr26",
+          "original_name": "attr26",
+          "type": "float"
+        },
+        {
+          "name": "attr27",
+          "original_name": "attr27",
+          "type": "float"
+        },
+        {
+          "name": "attr28",
+          "original_name": "attr28",
+          "type": "float"
+        },
+        {
+          "name": "attr29",
+          "original_name": "attr29",
+          "type": "float"
+        },
+        {
+          "name": "attr30",
+          "original_name": "attr30",
+          "type": "float"
+        },
+        {
+          "name": "attr31",
+          "original_name": "attr31",
+          "type": "float"
+        },
+        {
+          "name": "attr32",
+          "original_name": "attr32",
+          "type": "float"
+        },
+        {
+          "name": "attr33",
+          "original_name": "attr33",
+          "type": "float"
+        },
+        {
+          "name": "attr34",
+          "original_name": "attr34",
+          "type": "float"
+        },
+        {
+          "name": "attr35",
+          "original_name": "attr35",
+          "type": "float"
+        },
+        {
+          "name": "attr36",
+          "original_name": "attr36",
+          "type": "float"
+        },
+        {
+          "name": "attr37",
+          "original_name": "attr37",
+          "type": "float"
+        },
+        {
+          "name": "attr38",
+          "original_name": "attr38",
+          "type": "float"
+        },
+        {
+          "name": "attr39",
+          "original_name": "attr39",
+          "type": "float"
+        },
+        {
+          "name": "attr40",
+          "original_name": "attr40",
+          "type": "float"
+        },
+        {
+          "name": "attr41",
+          "original_name": "attr41",
+          "type": "float"
+        },
+        {
+          "name": "attr42",
+          "original_name": "attr42",
+          "type": "float"
+        },
+        {
+          "name": "attr43",
+          "original_name": "attr43",
+          "type": "float"
+        },
+        {
+          "name": "attr44",
+          "original_name": "attr44",
+          "type": "float"
+        },
+        {
+          "name": "attr45",
+          "original_name": "attr45",
+          "type": "float"
+        },
+        {
+          "name": "attr46",
+          "original_name": "attr46",
+          "type": "float"
+        },
+        {
+          "name": "attr47",
+          "original_name": "attr47",
+          "type": "float"
+        },
+        {
+          "name": "attr48",
+          "original_name": "attr48",
+          "type": "float"
+        },
+        {
+          "name": "attr49",
+          "original_name": "attr49",
+          "type": "float"
+        },
+        {
+          "name": "attr50",
+          "original_name": "attr50",
+          "type": "float"
+        },
+        {
+          "name": "attr51",
+          "original_name": "attr51",
+          "type": "float"
+        },
+        {
+          "name": "attr52",
+          "original_name": "attr52",
+          "type": "float"
+        },
+        {
+          "name": "attr53",
+          "original_name": "attr53",
+          "type": "float"
+        },
+        {
+          "name": "attr54",
+          "original_name": "attr54",
+          "type": "float"
+        },
+        {
+          "name": "attr55",
+          "original_name": "attr55",
+          "type": "float"
+        },
+        {
+          "name": "attr56",
+          "original_name": "attr56",
+          "type": "float"
+        },
+        {
+          "name": "attr57",
+          "original_name": "attr57",
+          "type": "float"
+        },
+        {
+          "name": "attr58",
+          "original_name": "attr58",
+          "type": "float"
+        },
+        {
+          "name": "attr59",
+          "original_name": "attr59",
+          "type": "float"
+        },
+        {
+          "name": "attr60",
+          "original_name": "attr60",
+          "type": "float"
+        },
+        {
+          "name": "attr61",
+          "original_name": "attr61",
+          "type": "float"
+        },
+        {
+          "name": "attr62",
+          "original_name": "attr62",
+          "type": "float"
+        },
+        {
+          "name": "attr63",
+          "original_name": "attr63",
+          "type": "float"
+        },
+        {
+          "name": "attr64",
+          "original_name": "attr64",
+          "type": "float"
+        },
+        {
+          "name": "attr65",
+          "original_name": "attr65",
+          "type": "float"
+        },
+        {
+          "name": "attr66",
+          "original_name": "attr66",
+          "type": "float"
+        },
+        {
+          "name": "attr67",
+          "original_name": "attr67",
+          "type": "float"
+        },
+        {
+          "name": "attr68",
+          "original_name": "attr68",
+          "type": "float"
+        },
+        {
+          "name": "attr69",
+          "original_name": "attr69",
+          "type": "float"
+        },
+        {
+          "name": "attr70",
+          "original_name": "attr70",
+          "type": "float"
+        },
+        {
+          "name": "attr71",
+          "original_name": "attr71",
+          "type": "float"
+        },
+        {
+          "name": "attr72",
+          "original_name": "attr72",
+          "type": "float"
+        },
+        {
+          "name": "attr73",
+          "original_name": "attr73",
+          "type": "float"
+        },
+        {
+          "name": "attr74",
+          "original_name": "attr74",
+          "type": "float"
+        },
+        {
+          "name": "attr75",
+          "original_name": "attr75",
+          "type": "float"
+        },
+        {
+          "name": "attr76",
+          "original_name": "attr76",
+          "type": "float"
+        },
+        {
+          "name": "attr77",
+          "original_name": "attr77",
+          "type": "float"
+        },
+        {
+          "name": "attr78",
+          "original_name": "attr78",
+          "type": "float"
+        },
+        {
+          "name": "attr79",
+          "original_name": "attr79",
+          "type": "float"
+        },
+        {
+          "name": "attr80",
+          "original_name": "attr80",
+          "type": "float"
+        },
+        {
+          "name": "attr81",
+          "original_name": "attr81",
+          "type": "float"
+        },
+        {
+          "name": "attr82",
+          "original_name": "attr82",
+          "type": "float"
+        },
+        {
+          "name": "attr83",
+          "original_name": "attr83",
+          "type": "float"
+        },
+        {
+          "name": "attr84",
+          "original_name": "attr84",
+          "type": "float"
+        },
+        {
+          "name": "attr85",
+          "original_name": "attr85",
+          "type": "float"
+        },
+        {
+          "name": "attr86",
+          "original_name": "attr86",
+          "type": "float"
+        },
+        {
+          "name": "attr87",
+          "original_name": "attr87",
+          "type": "float"
+        },
+        {
+          "name": "attr88",
+          "original_name": "attr88",
+          "type": "float"
+        },
+        {
+          "name": "attr89",
+          "original_name": "attr89",
+          "type": "float"
+        },
+        {
+          "name": "attr90",
+          "original_name": "attr90",
+          "type": "float"
+        },
+        {
+          "name": "attr91",
+          "original_name": "attr91",
+          "type": "float"
+        },
+        {
+          "name": "attr92",
+          "original_name": "attr92",
+          "type": "float"
+        },
+        {
+          "name": "attr93",
+          "original_name": "attr93",
+          "type": "float"
+        },
+        {
+          "name": "attr94",
+          "original_name": "attr94",
+          "type": "float"
+        },
+        {
+          "name": "attr95",
+          "original_name": "attr95",
+          "type": "float"
+        },
+        {
+          "name": "attr96",
+          "original_name": "attr96",
+          "type": "float"
+        },
+        {
+          "name": "attr97",
+          "original_name": "attr97",
+          "type": "float"
+        },
+        {
+          "name": "attr98",
+          "original_name": "attr98",
+          "type": "float"
+        },
+        {
+          "name": "attr99",
+          "original_name": "attr99",
+          "type": "float"
+        },
+        {
+          "name": "attr100",
+          "original_name": "attr100",
+          "type": "float"
+        },
+        {
+          "name": "attr101",
+          "original_name": "attr101",
+          "type": "float"
+        },
+        {
+          "name": "attr102",
+          "original_name": "attr102",
+          "type": "float"
+        },
+        {
+          "name": "attr103",
+          "original_name": "attr103",
+          "type": "float"
+        },
+        {
+          "name": "attr104",
+          "original_name": "attr104",
+          "type": "float"
+        },
+        {
+          "name": "attr105",
+          "original_name": "attr105",
+          "type": "float"
+        },
+        {
+          "name": "attr106",
+          "original_name": "attr106",
+          "type": "float"
+        },
+        {
+          "name": "attr107",
+          "original_name": "attr107",
+          "type": "float"
+        },
+        {
+          "name": "attr108",
+          "original_name": "attr108",
+          "type": "float"
+        },
+        {
+          "name": "attr109",
+          "original_name": "attr109",
+          "type": "float"
+        },
+        {
+          "name": "attr110",
+          "original_name": "attr110",
+          "type": "float"
+        },
+        {
+          "name": "attr111",
+          "original_name": "attr111",
+          "type": "float"
+        }
+      ]
+    }
+  }
+}

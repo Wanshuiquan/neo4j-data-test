@@ -1,0 +1,403 @@
+{
+  "dataset": "icij-paradise",
+  "nodes": {
+    "Address": {
+      "label": "Address",
+      "file": "nodes_Address.csv",
+      "properties": [
+        {
+          "name": "address",
+          "original_name": "address",
+          "type": "string"
+        },
+        {
+          "name": "countries",
+          "original_name": "countries",
+          "type": "string"
+        },
+        {
+          "name": "country_codes",
+          "original_name": "country_codes",
+          "type": "string"
+        },
+        {
+          "name": "labels_n",
+          "original_name": "labels(n)",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "node_id",
+          "original_name": "node_id",
+          "type": "integer"
+        },
+        {
+          "name": "sourceID",
+          "original_name": "sourceID",
+          "type": "string"
+        },
+        {
+          "name": "valid_until",
+          "original_name": "valid_until",
+          "type": "string"
+        }
+      ]
+    },
+    "Entity": {
+      "label": "Entity",
+      "file": "nodes_Entity.csv",
+      "properties": [
+        {
+          "name": "countries",
+          "original_name": "countries",
+          "type": "string"
+        },
+        {
+          "name": "country_codes",
+          "original_name": "country_codes",
+          "type": "string"
+        },
+        {
+          "name": "ibcRUC",
+          "original_name": "ibcRUC",
+          "type": "string"
+        },
+        {
+          "name": "incorporation_date",
+          "original_name": "incorporation_date",
+          "type": "string"
+        },
+        {
+          "name": "jurisdiction",
+          "original_name": "jurisdiction",
+          "type": "string"
+        },
+        {
+          "name": "jurisdiction_description",
+          "original_name": "jurisdiction_description",
+          "type": "string"
+        },
+        {
+          "name": "labels_n",
+          "original_name": "labels(n)",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "node_id",
+          "original_name": "node_id",
+          "type": "integer"
+        },
+        {
+          "name": "service_provider",
+          "original_name": "service_provider",
+          "type": "string"
+        },
+        {
+          "name": "sourceID",
+          "original_name": "sourceID",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "original_name": "type",
+          "type": "string"
+        },
+        {
+          "name": "valid_until",
+          "original_name": "valid_until",
+          "type": "string"
+        },
+        {
+          "name": "closed_date",
+          "original_name": "closed_date",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "original_name": "status",
+          "type": "string"
+        },
+        {
+          "name": "company_type",
+          "original_name": "company_type",
+          "type": "string"
+        },
+        {
+          "name": "address",
+          "original_name": "address",
+          "type": "string"
+        },
+        {
+          "name": "note",
+          "original_name": "note",
+          "type": "string"
+        }
+      ]
+    },
+    "Other": {
+      "label": "Other",
+      "file": "nodes_Other.csv",
+      "properties": [
+        {
+          "name": "labels_n",
+          "original_name": "labels(n)",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "node_id",
+          "original_name": "node_id",
+          "type": "integer"
+        },
+        {
+          "name": "sourceID",
+          "original_name": "sourceID",
+          "type": "string"
+        },
+        {
+          "name": "valid_until",
+          "original_name": "valid_until",
+          "type": "string"
+        },
+        {
+          "name": "countries",
+          "original_name": "countries",
+          "type": "string"
+        },
+        {
+          "name": "country_codes",
+          "original_name": "country_codes",
+          "type": "string"
+        },
+        {
+          "name": "jurisdiction",
+          "original_name": "jurisdiction",
+          "type": "string"
+        },
+        {
+          "name": "jurisdiction_description",
+          "original_name": "jurisdiction_description",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "original_name": "status",
+          "type": "string"
+        },
+        {
+          "name": "note",
+          "original_name": "note",
+          "type": "string"
+        }
+      ]
+    },
+    "Intermediary": {
+      "label": "Intermediary",
+      "file": "nodes_Intermediary.csv",
+      "properties": [
+        {
+          "name": "labels_n",
+          "original_name": "labels(n)",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "node_id",
+          "original_name": "node_id",
+          "type": "integer"
+        },
+        {
+          "name": "sourceID",
+          "original_name": "sourceID",
+          "type": "string"
+        },
+        {
+          "name": "valid_until",
+          "original_name": "valid_until",
+          "type": "string"
+        },
+        {
+          "name": "countries",
+          "original_name": "countries",
+          "type": "string"
+        },
+        {
+          "name": "country_codes",
+          "original_name": "country_codes",
+          "type": "string"
+        }
+      ]
+    },
+    "Officer": {
+      "label": "Officer",
+      "file": "nodes_Officer.csv",
+      "properties": [
+        {
+          "name": "countries",
+          "original_name": "countries",
+          "type": "string"
+        },
+        {
+          "name": "country_codes",
+          "original_name": "country_codes",
+          "type": "string"
+        },
+        {
+          "name": "labels_n",
+          "original_name": "labels(n)",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "node_id",
+          "original_name": "node_id",
+          "type": "integer"
+        },
+        {
+          "name": "sourceID",
+          "original_name": "sourceID",
+          "type": "string"
+        },
+        {
+          "name": "valid_until",
+          "original_name": "valid_until",
+          "type": "string"
+        },
+        {
+          "name": "note",
+          "original_name": "note",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "relationships": {
+    "REGISTERED_ADDRESS": {
+      "type": "REGISTERED_ADDRESS",
+      "file": "relationships_REGISTERED_ADDRESS.csv",
+      "properties": [
+        {
+          "name": "sourceID_2",
+          "original_name": "sourceID_2",
+          "type": "string"
+        },
+        {
+          "name": "valid_until_2",
+          "original_name": "valid_until_2",
+          "type": "string"
+        }
+      ]
+    },
+    "OFFICER_OF": {
+      "type": "OFFICER_OF",
+      "file": "relationships_OFFICER_OF.csv",
+      "properties": [
+        {
+          "name": "sourceID_2",
+          "original_name": "sourceID_2",
+          "type": "string"
+        },
+        {
+          "name": "valid_until_2",
+          "original_name": "valid_until_2",
+          "type": "string"
+        },
+        {
+          "name": "end_date",
+          "original_name": "end_date",
+          "type": "string"
+        },
+        {
+          "name": "start_date",
+          "original_name": "start_date",
+          "type": "string"
+        }
+      ]
+    },
+    "CONNECTED_TO": {
+      "type": "CONNECTED_TO",
+      "file": "relationships_CONNECTED_TO.csv",
+      "properties": [
+        {
+          "name": "sourceID_2",
+          "original_name": "sourceID_2",
+          "type": "string"
+        },
+        {
+          "name": "valid_until_2",
+          "original_name": "valid_until_2",
+          "type": "string"
+        }
+      ]
+    },
+    "INTERMEDIARY_OF": {
+      "type": "INTERMEDIARY_OF",
+      "file": "relationships_INTERMEDIARY_OF.csv",
+      "properties": [
+        {
+          "name": "sourceID_2",
+          "original_name": "sourceID_2",
+          "type": "string"
+        },
+        {
+          "name": "valid_until_2",
+          "original_name": "valid_until_2",
+          "type": "string"
+        }
+      ]
+    },
+    "SAME_NAME_AS": {
+      "type": "SAME_NAME_AS",
+      "file": "relationships_SAME_NAME_AS.csv",
+      "properties": [
+        {
+          "name": "sourceID_2",
+          "original_name": "sourceID_2",
+          "type": "string"
+        },
+        {
+          "name": "valid_until_2",
+          "original_name": "valid_until_2",
+          "type": "string"
+        }
+      ]
+    },
+    "SAME_ID_AS": {
+      "type": "SAME_ID_AS",
+      "file": "relationships_SAME_ID_AS.csv",
+      "properties": [
+        {
+          "name": "sourceID_2",
+          "original_name": "sourceID_2",
+          "type": "string"
+        },
+        {
+          "name": "valid_until_2",
+          "original_name": "valid_until_2",
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

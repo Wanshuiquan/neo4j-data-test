@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local artifacts
+.graphlite/
+benchmark.log
+
+# Generated results
+neo4j-results/
+
+# Large source datasets (keep manifests/load scripts)
+neo4j/import/**/nodes_*.csv
+neo4j/import/**/relationships_*.csv
