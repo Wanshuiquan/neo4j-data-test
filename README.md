@@ -2,6 +2,18 @@
 
 This repository contains a practical comparison workflow for loading MillenniumDB `.qm` datasets into Neo4j and benchmarking Cypher, GQL and SQL/PGQ queries.
 
+# DATASETS
+Datasets used for benchmark experiments are available on Zenodo:
+
+| Name | Dataset | \|V\| | \|E\| | \|Le\| | \|Lv\| | \|E\|/\|V\| | Link |
+|------|---------|------:|------:|------:|------:|----------:|------|
+| IL | ICIJ-Leaks | 1.9M | 3.2M | 14 | 5 | 1.68 | https://zenodo.org/records/19634094/files/icij-leak.qm?download=1 |
+| IP | ICIJ-Paradise | 163K | 364K | 6 | 5 | 2.23 | https://zenodo.org/records/19634094/files/icij-paradise.qm?download=1 |
+| L0 | LDBC01 | 180K | 768K | 8 | 15 | 4.17 | https://zenodo.org/records/19634094/files/ldbc01.qm?download=1 |
+| L1 | LDBC10 | 30M | 178M | 9 | 15 | 5.93 | https://zenodo.org/records/19634094/files/ldbc10.qm?download=1 |
+| PO | Pokec | 1.6M | 30.6M | 3 | 1 | 18.7 | https://zenodo.org/records/19634094/files/soc-pokec.qm?download=1 |
+| TE | Telecom | 170K | 50M | 3 | 4 | 294 | https://zenodo.org/records/17314547/files/telecom.qm?download=1|
+
 ## What the scripts do
 
 - `src/convert_qm_to_csv.py` parses `.qm` files and creates dataset bundles under `neo4j/import/`.
