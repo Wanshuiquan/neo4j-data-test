@@ -1,0 +1,41 @@
+{
+  "total_converted_values": 99093060,
+  "nodes": {
+    "nodes_app.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/telecom/nodes_app.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/telecom-integer/nodes_app.csv",
+      "total_rows": 1000,
+      "converted_values": 41000
+    },
+    "nodes_cell.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/telecom/nodes_cell.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/telecom-integer/nodes_cell.csv",
+      "total_rows": 69000,
+      "converted_values": 69000000
+    },
+    "nodes_package.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/telecom/nodes_package.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/telecom-integer/nodes_package.csv",
+      "total_rows": 380,
+      "converted_values": 52060
+    },
+    "nodes_user.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/telecom/nodes_user.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/telecom-integer/nodes_user.csv",
+      "total_rows": 100000,
+      "converted_values": 30000000
+    }
+  },
+  "relationships": {
+    "relationships_bought.csv": {
+      "copied": true
+    },
+    "relationships_lived.csv": {
+      "copied": true
+    },
+    "relationships_used.csv": {
+      "copied": true
+    }
+  },
+  "scale": 1000
+}

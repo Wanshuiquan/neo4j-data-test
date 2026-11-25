@@ -1,0 +1,107 @@
+{
+  "total_converted_values": 120550197,
+  "nodes": {
+    "nodes_Forum.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_Forum.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_Forum.csv",
+      "total_rows": 609203,
+      "converted_values": 1827609
+    },
+    "nodes_Message.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_Message.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_Message.csv",
+      "total_rows": 22016511,
+      "converted_values": 88066044
+    },
+    "nodes_Organisation.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_Organisation.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_Organisation.csv",
+      "total_rows": 3150,
+      "converted_values": 6300
+    },
+    "nodes_Person.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_Person.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_Person.csv",
+      "total_rows": 67173,
+      "converted_values": 268692
+    },
+    "nodes_Place.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_Place.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_Place.csv",
+      "total_rows": 2920,
+      "converted_values": 5840
+    },
+    "nodes_Post.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_Post.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_Post.csv",
+      "total_rows": 7571397,
+      "converted_values": 30285588
+    },
+    "nodes_Tag.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_Tag.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_Tag.csv",
+      "total_rows": 32160,
+      "converted_values": 64320
+    },
+    "nodes_TagClass.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_TagClass.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_TagClass.csv",
+      "total_rows": 142,
+      "converted_values": 284
+    },
+    "nodes_University.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10/nodes_University.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/ldbc10-integer/nodes_University.csv",
+      "total_rows": 12760,
+      "converted_values": 25520
+    }
+  },
+  "relationships": {
+    "relationships_CONTAINER_OF.csv": {
+      "copied": true
+    },
+    "relationships_HAS_CREATOR.csv": {
+      "copied": true
+    },
+    "relationships_HAS_INTEREST.csv": {
+      "copied": true
+    },
+    "relationships_HAS_MEMBER.csv": {
+      "copied": true
+    },
+    "relationships_HAS_MODERATOR.csv": {
+      "copied": true
+    },
+    "relationships_HAS_TAG.csv": {
+      "copied": true
+    },
+    "relationships_HAS_TYPE.csv": {
+      "copied": true
+    },
+    "relationships_IS_LOCATED_IN.csv": {
+      "copied": true
+    },
+    "relationships_IS_PART_OF.csv": {
+      "copied": true
+    },
+    "relationships_IS_SUBCLASS_OF.csv": {
+      "copied": true
+    },
+    "relationships_KNOWS.csv": {
+      "copied": true
+    },
+    "relationships_LIKES.csv": {
+      "copied": true
+    },
+    "relationships_REPLY_OF.csv": {
+      "copied": true
+    },
+    "relationships_STUDY_AT.csv": {
+      "copied": true
+    },
+    "relationships_WORK_AT.csv": {
+      "copied": true
+    }
+  },
+  "scale": 1
+}

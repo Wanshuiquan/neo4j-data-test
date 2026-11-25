@@ -87,6 +87,10 @@ CALL (start) {{
 """
 
 
+def path_match_with_pattern(start_label, end_label, pattern, a, b, c):
+    return _path_match_with_pattern(start_label, end_label, pattern, a, b, c)
+
+
 def regular1(
     start_label, end_label, pattern, a, b, c, property1, property2, threshold=0.0
 ):

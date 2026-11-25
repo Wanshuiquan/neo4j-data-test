@@ -1,0 +1,1216 @@
+{
+  "batch": "neo4j-evaluation/.millennium-query-refresh-full-100-v3",
+  "candidate_status": "candidate-not-confirmed-final",
+  "coverage": {
+    "allowed_import_logs": [
+      "neo4j-import-icij-leak-int.log",
+      "neo4j-import-icij-leak-real.log",
+      "neo4j-import-ldbc01-int.log",
+      "neo4j-import-ldbc01-real.log",
+      "neo4j-import-ldbc10-int.log",
+      "neo4j-import-ldbc10-real.log",
+      "neo4j-import-paradise-int.log",
+      "neo4j-import-paradise-real.log",
+      "neo4j-import-pokec-int.log",
+      "neo4j-import-pokec-real.log",
+      "neo4j-import-telecom-int.log",
+      "neo4j-import-telecom-real.log"
+    ],
+    "duplicate_phase_logs": [],
+    "expected_phase_logs": 5184,
+    "malformed_phase_logs": [],
+    "missing_phase_logs": [],
+    "observed_phase_logs": 5184,
+    "unexpected_phase_logs": [],
+    "unknown_phase_files": []
+  },
+  "group_summary": [
+    {
+      "dataset": "icij-leak",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 176,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7024,
+        "overflow": 0,
+        "timeout": 176,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 4,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7196,
+        "overflow": 0,
+        "timeout": 4,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 201,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6999,
+        "overflow": 0,
+        "timeout": 201,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 12,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7188,
+        "overflow": 0,
+        "timeout": 12,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "duckpgq",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 2184,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 5016,
+        "overflow": 0,
+        "timeout": 2184,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 363,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6837,
+        "overflow": 0,
+        "timeout": 363,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 1088,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6112,
+        "overflow": 0,
+        "timeout": 1088,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 545,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6655,
+        "overflow": 0,
+        "timeout": 545,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 2682,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 4518,
+        "overflow": 0,
+        "timeout": 2682,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 581,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6619,
+        "overflow": 0,
+        "timeout": 581,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 1638,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 5562,
+        "overflow": 0,
+        "timeout": 1638,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 850,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6350,
+        "overflow": 0,
+        "timeout": 850,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 2247,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 4953,
+        "overflow": 0,
+        "timeout": 2247,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 386,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6814,
+        "overflow": 0,
+        "timeout": 386,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 144,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7056,
+        "overflow": 0,
+        "timeout": 144,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 707,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6493,
+        "overflow": 0,
+        "timeout": 707,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "neo4j",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 0,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 7200,
+        "overflow": 0,
+        "timeout": 0,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 290,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6910,
+        "overflow": 0,
+        "timeout": 290,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 308,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6892,
+        "overflow": 0,
+        "timeout": 308,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 296,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6904,
+        "overflow": 0,
+        "timeout": 296,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "icij-leak",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 293,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6907,
+        "overflow": 0,
+        "timeout": 293,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 4627,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 2573,
+        "overflow": 0,
+        "timeout": 4627,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 1662,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 5538,
+        "overflow": 0,
+        "timeout": 1662,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 4385,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 2815,
+        "overflow": 0,
+        "timeout": 4385,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "ldbc01",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 2347,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 4853,
+        "overflow": 0,
+        "timeout": 2347,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 4906,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 2294,
+        "overflow": 0,
+        "timeout": 4906,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 1971,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 5229,
+        "overflow": 0,
+        "timeout": 1971,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 4899,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 2301,
+        "overflow": 0,
+        "timeout": 4899,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "ldbc10",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 2733,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 4467,
+        "overflow": 0,
+        "timeout": 2733,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 266,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6934,
+        "overflow": 0,
+        "timeout": 266,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 313,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6887,
+        "overflow": 0,
+        "timeout": 313,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 285,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6915,
+        "overflow": 0,
+        "timeout": 285,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "paradise",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 312,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6888,
+        "overflow": 0,
+        "timeout": 312,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 1697,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 5503,
+        "overflow": 0,
+        "timeout": 1697,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 919,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6281,
+        "overflow": 0,
+        "timeout": 919,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 680,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6520,
+        "overflow": 0,
+        "timeout": 680,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "pokec",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 1162,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 6038,
+        "overflow": 0,
+        "timeout": 1162,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 4391,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 2809,
+        "overflow": 0,
+        "timeout": 4391,
+        "unsupported": 0
+      },
+      "theory": "lia"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "int",
+      "non_ok": 1211,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 5989,
+        "overflow": 0,
+        "timeout": 1211,
+        "unsupported": 0
+      },
+      "theory": "nia"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 2410,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 4790,
+        "overflow": 0,
+        "timeout": 2410,
+        "unsupported": 0
+      },
+      "theory": "lra"
+    },
+    {
+      "dataset": "telecom",
+      "engine": "spanner",
+      "logical_queries": 7200,
+      "mode": "real",
+      "non_ok": 3189,
+      "phase_logs": 72,
+      "status_counts": {
+        "error": 0,
+        "ok": 4011,
+        "overflow": 0,
+        "timeout": 3189,
+        "unsupported": 0
+      },
+      "theory": "nra"
+    }
+  ],
+  "interpretation": {
+    "exit_code_zero": "process completion only; it is not query success",
+    "logical_queries_per_phase": 100,
+    "status_counts": "aggregated from each phase log JSON and cross-checked against benchmark_results.json",
+    "timeout_seconds": 10
+  },
+  "metadata": [
+    {
+      "bytes": 388,
+      "path": "neo4j-evaluation/.millennium-query-refresh-full-100-v3/protocol.json",
+      "sha256": "d498773c56e16c17d8e18aba9b45925717a32245dd9ac286062558661aa98ebd"
+    },
+    {
+      "bytes": 1221188,
+      "path": "neo4j-evaluation/.millennium-query-refresh-full-100-v3/status.tsv",
+      "sha256": "e595c07f08b07c825165af51750b832affe22055259e4d0dfb5a18a06d46fa37"
+    }
+  ],
+  "payload_validation_errors": [],
+  "protocol": {
+    "neo4j_stop_grace_seconds": 120,
+    "protocol": "restart-per-template-v2",
+    "query_profiles": "simple complex",
+    "query_workload_hash": "8cb103b7eb03a97714916117e0d52abfef1dec4256fab3aa034e69f4ebbcf430",
+    "restart_ready_timeout_seconds": 1800,
+    "sample_size": 100,
+    "seed": 0,
+    "skip_native_count_preflight": 1,
+    "spanner_max_hops": 100,
+    "spanner_stop_grace_seconds": 5400,
+    "timeout_seconds": 10
+  },
+  "protocol_validation_errors": [],
+  "records_with_non_100_counts": [],
+  "schema": "cpq.paper-results-audit/v1"
+}

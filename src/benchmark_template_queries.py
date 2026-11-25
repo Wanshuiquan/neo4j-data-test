@@ -129,6 +129,22 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Override dataset query timeout (seconds).",
     )
+    parser.add_argument(
+        "--lia",
+        action="store_true",
+        help="Use Linear Integer Arithmetic (LIA) query templates (integer-scaled arithmetic).",
+    )
+    parser.add_argument(
+        "--lra",
+        action="store_true",
+        help="Use Linear Rational Arithmetic (LRA) query templates (floating-point arithmetic).",
+    )
+    parser.add_argument(
+        "--template-group",
+        default="regular",
+        choices=["regular", "conditions", "all"],
+        help="Template family to benchmark: existing regular templates, new condition templates, or both.",
+    )
     parser.add_argument("--uri", default="bolt://localhost:7687", help="Neo4j Bolt URI.")
     parser.add_argument("--user", default="neo4j", help="Neo4j username.")
     parser.add_argument("--password", default="password", help="Neo4j password.")
@@ -255,6 +271,10 @@ def build_adapter(args: argparse.Namespace):
 
 def main() -> None:
     args = parse_args()
+    if args.lia and args.lra:
+        raise SystemExit("Choose only one arithmetic mode: --lia or --lra")
+
+    lia_mode = args.lia
     args.python_exec = str((ROOT_DIR / ".venv" / "bin" / "python").resolve())
 
     run_stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
@@ -270,6 +290,8 @@ def main() -> None:
         dataset = DATASETS[dataset_name]
         if args.query_timeout_seconds is not None:
             dataset = replace(dataset, query_timeout_seconds=args.query_timeout_seconds)
+        if lia_mode:
+            dataset = replace(dataset, name=dataset.name + "-integer")
         log(f"\n=== Processing dataset: {dataset.name} (engine={args.engine}) ===")
         if args.engine == "neo4j" and not args.skip_import:
             log("Importing dataset into Neo4j...")
@@ -280,9 +302,22 @@ def main() -> None:
             wait_for_neo4j(args.uri, args.user, args.password, args.database)
 
         log("Running benchmark queries...")
+        if lia_mode:
+            log("  (LIA mode: integer-scaled arithmetic)")
+        else:
+            log("  (LRA mode: floating-point arithmetic)")
+        if args.template_group != "regular":
+            log(f"  (template group: {args.template_group})")
         adapter = build_adapter(args)
         try:
-            dataset_results = run_dataset_benchmark(adapter, dataset, args.sample_size, log)
+            dataset_results = run_dataset_benchmark(
+                adapter,
+                dataset,
+                args.sample_size,
+                log,
+                lia=lia_mode,
+                template_group=args.template_group,
+            )
         except NotImplementedError as exc:
             raise SystemExit(
                 f"Engine '{args.engine}' is scaffolded but not fully implemented yet: {exc}"

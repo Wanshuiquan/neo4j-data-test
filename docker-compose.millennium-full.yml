@@ -1,0 +1,41 @@
+services:
+  neo4j:
+    image: neo4j:5.26-community
+    container_name: cpq-millennium-full-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/password
+      NEO4J_server_memory_heap_initial__size: 4G
+      NEO4J_server_memory_heap_max__size: 4G
+      NEO4J_server_memory_pagecache_size: 8G
+      NEO4J_dbms_memory_transaction_total_max: 0
+      NEO4J_server_directories_import: /import
+    ports:
+      - "17474:7474"
+      - "17687:7687"
+    volumes:
+      - ./neo4j/import:/import
+      - millennium_full_neo4j_data:/data
+      - millennium_full_neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "cypher-shell -u neo4j -p password 'RETURN 1;' >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  spanneromni:
+    image: us-docker.pkg.dev/spanner-omni/images/spanner-omni:2026.r2.1-beta
+    container_name: cpq-millennium-full-spanneromni
+    network_mode: host
+    command: ["start-single-server"]
+    volumes:
+      - millennium_full_spanner:/spanner
+    healthcheck:
+      test: ["CMD", "/google/spanner/bin/spanner", "databases", "list", "--deployment-endpoint=127.0.0.1:15000"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  millennium_full_neo4j_data:
+  millennium_full_neo4j_logs:
+  millennium_full_spanner:

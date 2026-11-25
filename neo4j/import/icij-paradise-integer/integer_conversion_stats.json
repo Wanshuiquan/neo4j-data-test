@@ -1,0 +1,56 @@
+{
+  "total_converted_values": 163414,
+  "nodes": {
+    "nodes_Address.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise/nodes_Address.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise-integer/nodes_Address.csv",
+      "total_rows": 59228,
+      "converted_values": 59228
+    },
+    "nodes_Entity.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise/nodes_Entity.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise-integer/nodes_Entity.csv",
+      "total_rows": 24957,
+      "converted_values": 24957
+    },
+    "nodes_Other.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise/nodes_Other.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise-integer/nodes_Other.csv",
+      "total_rows": 186,
+      "converted_values": 186
+    },
+    "nodes_Intermediary.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise/nodes_Intermediary.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise-integer/nodes_Intermediary.csv",
+      "total_rows": 2031,
+      "converted_values": 2031
+    },
+    "nodes_Officer.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise/nodes_Officer.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-paradise-integer/nodes_Officer.csv",
+      "total_rows": 77012,
+      "converted_values": 77012
+    }
+  },
+  "relationships": {
+    "relationships_REGISTERED_ADDRESS.csv": {
+      "copied": true
+    },
+    "relationships_OFFICER_OF.csv": {
+      "copied": true
+    },
+    "relationships_CONNECTED_TO.csv": {
+      "copied": true
+    },
+    "relationships_INTERMEDIARY_OF.csv": {
+      "copied": true
+    },
+    "relationships_SAME_NAME_AS.csv": {
+      "copied": true
+    },
+    "relationships_SAME_ID_AS.csv": {
+      "copied": true
+    }
+  },
+  "scale": 1
+}

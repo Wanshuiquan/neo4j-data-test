@@ -7,18 +7,63 @@ import itertools
 import json
 import os
 import re as _re
+import select
+import signal
 import subprocess
+import tempfile
+import threading
+import uuid
+import fcntl
+from contextlib import contextmanager
+import sys
+import importlib.machinery
+import importlib.util
 import time
 from pathlib import Path
 
-from neo4j import GraphDatabase, Query
-from neo4j.exceptions import Neo4jError
+# Increase CSV field size limit for datasets with very wide rows (e.g. telecom
+# with 1000+ integer columns).  Python default is 131072; 2 MiB is safe.
+csv.field_size_limit(2 * 1024 * 1024)
+
+# The repository has a top-level neo4j/ data directory and DuckPGQ-only
+# environments do not install the Neo4j driver. Load it only for Neo4jAdapter.
+GraphDatabase = Query = None
+Neo4jError = ServiceUnavailable = ()
 
 from benchmark_core import DatasetConfig, EngineAdapter, QueryResult
 
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_IMPORT_ROOT = ROOT_DIR / "neo4j" / "import"
+GRAPH_LOADER_MARKER_VERSION = 3
+
+
+def _load_neo4j_driver():
+    """Load installed neo4j while excluding this repository's data directory."""
+    search_path = []
+    for entry in sys.path:
+        candidate = Path(entry or os.getcwd()).resolve()
+        if candidate in {ROOT_DIR, ROOT_DIR / "src"}:
+            continue
+        search_path.append(entry)
+    spec = importlib.machinery.PathFinder.find_spec("neo4j", search_path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(
+            "Neo4jAdapter requires the 'neo4j' Python package; "
+            "DuckPGQ and GraphLite adapters do not require it"
+        )
+    module = importlib.util.module_from_spec(spec)
+    previous = sys.modules.get("neo4j")
+    sys.modules["neo4j"] = module
+    try:
+        spec.loader.exec_module(module)
+    except Exception:
+        if previous is None:
+            sys.modules.pop("neo4j", None)
+        else:
+            sys.modules["neo4j"] = previous
+        raise
+    return module, module.exceptions.Neo4jError, module.exceptions.ServiceUnavailable
 
 
 def _quote_ident(identifier: str) -> str:
@@ -180,7 +225,12 @@ def _rpq_to_path_types_regex(pattern_name: str, a: str, b: str, c: str) -> str:
     return f"^{inner}$"
 
 
-def _template_sql_where(template_name: str, threshold: float, engine: str) -> tuple[str, list]:
+def _template_sql_where(
+    template_name: str,
+    threshold: float,
+    engine: str,
+    end_prop_expr: str,
+) -> tuple[str, list]:
     """Return (WHERE fragment, extra params) for the given query template.
 
     engine: 'duckdb' uses boolean ok3/ok5 directly; 'sqlite' uses INTEGER 1/0.
@@ -204,6 +254,20 @@ def _template_sql_where(template_name: str, threshold: float, engine: str) -> tu
         )
     if template_name == "regular5":
         return f"w.ok5{bool_true}", []
+    if template_name == "condition_diff_from_first":
+        return "w.depth > 0 AND w.all_diff_start", []
+    if template_name == "condition_increasing":
+        return "w.depth > 0 AND w.strict_inc", []
+    if template_name == "condition_sum_below_threshold":
+        return "w.count_v > 0 AND w.sum_v <= ?", [threshold]
+    if template_name == "condition_parity_constant":
+        return "w.depth > 1 AND w.parity_ok AND w.odd_set AND w.even_set", []
+    if template_name == "condition_cycle_preserve_amount":
+        return (
+            f"w.depth > 0 AND w.node_id = ? AND w.start_v IS NOT NULL AND {end_prop_expr} IS NOT NULL "
+            f"AND {end_prop_expr} = w.start_v",
+            [],
+        )
     return "1=1", []
 
 
@@ -222,6 +286,146 @@ def _execute_with_duckdb_timeout(conn, sql: str, params: list[object], timeout_s
             raise TimeoutError(f"query exceeded timeout ({timeout_seconds}s)") from exc
     finally:
         executor.shutdown(wait=False, cancel_futures=True)
+
+
+def _process_rss_bytes(pid: int) -> int | None:
+    try:
+        for line in Path(f"/proc/{pid}/status").read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1]) * 1024
+    except (FileNotFoundError, ProcessLookupError, ValueError):
+        return None
+    return None
+
+
+def _kill_process_group(process: subprocess.Popen[str]) -> None:
+    if process.poll() is not None:
+        return
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def _execute_duckpgq_isolated(
+    database: str,
+    extension_directory: str,
+    sql: str,
+    timeout_seconds: float | None,
+    memory_limit_bytes: int,
+) -> QueryResult:
+    """Execute one native DuckPGQ statement in a disposable process.
+
+    DuckDB's connection interrupt does not guarantee that extension-owned
+    memory has been released before the caller continues. A process boundary
+    makes timeout cancellation and memory reclamation deterministic.
+    """
+    process = subprocess.Popen(
+        [sys.executable, str(Path(__file__).resolve()), "--duckpgq-query-worker",
+         database, extension_directory],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+        bufsize=1,
+    )
+    peak_rss = 0
+    stop_monitor = threading.Event()
+    memory_exceeded = threading.Event()
+
+    def monitor() -> None:
+        nonlocal peak_rss
+        while not stop_monitor.is_set() and process.poll() is None:
+            rss = _process_rss_bytes(process.pid)
+            if rss is not None:
+                peak_rss = max(peak_rss, rss)
+                if memory_limit_bytes > 0 and rss > memory_limit_bytes:
+                    memory_exceeded.set()
+                    _kill_process_group(process)
+                    return
+            stop_monitor.wait(0.05)
+
+    monitor_thread = threading.Thread(target=monitor, daemon=True)
+    monitor_thread.start()
+    started = time.perf_counter_ns()
+    try:
+        assert process.stdin is not None and process.stdout is not None
+        process.stdin.write(json.dumps({"sql": sql}))
+        process.stdin.close()
+        process.stdin = None
+
+        ready, _, _ = select.select([process.stdout], [], [], 60)
+        if not ready or process.stdout.readline().strip() != "__CPQ_DUCKPGQ_READY__":
+            _kill_process_group(process)
+            stdout, stderr = process.communicate()
+            return QueryResult(
+                round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "error",
+                f"DuckPGQ worker failed to initialize: {stderr or stdout}",
+                "isolated_query_process", "procfs", 0, 0, peak_rss or None,
+            )
+
+        query_started = time.perf_counter_ns()
+        try:
+            stdout, stderr = process.communicate(timeout=timeout_seconds)
+        except subprocess.TimeoutExpired:
+            _kill_process_group(process)
+            process.communicate()
+            duration_ms = 0.0 if timeout_seconds is None else round(timeout_seconds * 1000, 3)
+            return QueryResult(
+                duration_ms, 0, "timeout", f"query exceeded timeout ({timeout_seconds}s)",
+                "isolated_query_process", "procfs", 0, 0, peak_rss or None,
+            )
+
+        duration_ms = round((time.perf_counter_ns() - query_started) / 1_000_000, 3)
+        if memory_exceeded.is_set():
+            return QueryResult(
+                duration_ms, 0, "timeout",
+                f"query exceeded DuckPGQ memory safety limit ({memory_limit_bytes} bytes)",
+                "isolated_query_process", "procfs", 0, 0, peak_rss or None,
+            )
+        if process.returncode != 0:
+            return QueryResult(
+                duration_ms, 0, "error",
+                f"DuckPGQ worker exited {process.returncode}: {stderr or stdout}",
+                "isolated_query_process", "procfs", 0, 0, peak_rss or None,
+            )
+        lines = [line for line in stdout.splitlines() if line.strip()]
+        payload = json.loads(lines[-1])
+        return QueryResult(
+            float(payload["duration_ms"]), int(payload["record_count"]), "ok", "",
+            "isolated_query_process", "procfs", 0, 0, peak_rss or None,
+        )
+    except Exception as exc:
+        _kill_process_group(process)
+        try:
+            process.communicate(timeout=5)
+        except (subprocess.TimeoutExpired, ValueError):
+            pass
+        return QueryResult(
+            round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "error", str(exc),
+            "isolated_query_process", "procfs", 0, 0, peak_rss or None,
+        )
+    finally:
+        stop_monitor.set()
+        monitor_thread.join(timeout=1)
+
+
+def _duckpgq_query_worker(database: str, extension_directory: str) -> None:
+    import duckdb  # type: ignore
+
+    request = json.loads(sys.stdin.read())
+    connection = duckdb.connect(database)
+    connection.execute(
+        "SET extension_directory='" + str(Path(extension_directory).resolve()).replace("'", "''") + "'"
+    )
+    connection.execute("LOAD duckpgq")
+    print("__CPQ_DUCKPGQ_READY__", flush=True)
+    started = time.perf_counter_ns()
+    rows = connection.execute(request["sql"]).fetchall()
+    duration_ms = round((time.perf_counter_ns() - started) / 1_000_000, 3)
+    print(json.dumps({"duration_ms": duration_ms, "record_count": len(rows)}), flush=True)
+    connection.close()
 
 
 def _execute_with_sqlite_timeout(conn, sql: str, params: list[object], timeout_seconds: float | None):
@@ -243,19 +447,30 @@ def _execute_with_sqlite_timeout(conn, sql: str, params: list[object], timeout_s
 
 class Neo4jAdapter(EngineAdapter):
     engine_name = "neo4j"
+    memory_scope = "client_process"
 
     def __init__(self, uri: str, user: str, password: str, database: str):
+        global GraphDatabase, Query, Neo4jError, ServiceUnavailable
+        driver_module, Neo4jError, ServiceUnavailable = _load_neo4j_driver()
+        GraphDatabase = driver_module.GraphDatabase
+        Query = driver_module.Query
         self._database = database
         self._driver = GraphDatabase.driver(uri, auth=(user, password))
 
     def close(self) -> None:
         self._driver.close()
 
-    def sample_start_nodes(self, dataset: DatasetConfig, sample_size: int) -> list[str]:
-        query_text = f"MATCH (n:{dataset.start_label}) RETURN elementId(n) AS id ORDER BY rand() LIMIT $size"
+    def sample_start_nodes(self, dataset: DatasetConfig, sample_size: int, seed: int | None = None) -> list[str]:
+        query_text = f"MATCH (n:{dataset.start_label}) WHERE n.qm_id IS NOT NULL RETURN n.qm_id AS id ORDER BY n.qm_id"
         with self._driver.session(database=self._database) as session:
-            rows = session.run(query_text, size=sample_size)
-            return [record["id"] for record in rows]
+            pool = [str(record["id"]) for record in session.run(query_text)]
+        if len(pool) < sample_size:
+            raise ValueError(f"Need {sample_size} unique starting nodes, but only {len(pool)} are available")
+        import random
+        return random.Random(seed).sample(pool, sample_size)
+
+    def configure_compiled_workload(self, dataset, **kwargs):
+        self._compiled_dataset = dataset
 
     def execute_query(
         self,
@@ -265,8 +480,9 @@ class Neo4jAdapter(EngineAdapter):
         dataset: DatasetConfig,
         template_name: str,
         pattern_name: str,
+        lia: bool = False,
     ) -> QueryResult:
-        del dataset, template_name, pattern_name
+        del dataset, template_name, pattern_name, lia
         started = time.perf_counter_ns()
         status = "ok"
         error_message = ""
@@ -286,6 +502,19 @@ class Neo4jAdapter(EngineAdapter):
                 status = "timeout"
             else:
                 status = "error"
+        except ServiceUnavailable:
+            # Neo4j may have crashed; wait and retry once.
+            time.sleep(5)
+            try:
+                run_target = query_text
+                if timeout_seconds is not None:
+                    run_target = Query(query_text, timeout=timeout_seconds)
+                with self._driver.session(database=self._database) as session:
+                    records = list(session.run(run_target, start_id=start_id))
+                record_count = len(records)
+            except (Neo4jError, ServiceUnavailable) as exc2:
+                error_message = str(exc2)
+                status = "error"
 
         finished = time.perf_counter_ns()
         return QueryResult(
@@ -295,9 +524,27 @@ class Neo4jAdapter(EngineAdapter):
             error=error_message,
         )
 
+    def execute_compiled_query(
+        self, query_text, start_id, timeout_seconds, dataset=None,
+        template_name="", pattern_name="", **kwargs,
+    ) -> QueryResult:
+        """Run a prepared Cypher alternative using the existing driver."""
+        del dataset, template_name, pattern_name, kwargs
+        started = time.perf_counter_ns()
+        try:
+            target = Query(query_text, timeout=timeout_seconds) if timeout_seconds is not None else query_text
+            with self._driver.session(database=self._database) as session:
+                count = len(list(session.run(target, start_id=start_id)))
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), count, "ok", "")
+        except (Neo4jError, ServiceUnavailable) as exc:
+            message = str(exc)
+            status = "timeout" if any(word in message.upper() for word in ("TIMEOUT", "TERMINATED")) else "error"
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, status, message)
+
 
 class GraphliteAdapter(EngineAdapter):
     engine_name = "graphlite"
+    memory_scope = "client_process_backend_unavailable"
 
     def __init__(
         self,
@@ -317,11 +564,14 @@ class GraphliteAdapter(EngineAdapter):
         self._graphlite_image = graphlite_image
         self._user = user
         self._password = password
-        self._batch_size = max(1, int(graphlite_batch_size))
+        self._batch_size = min(25, max(1, int(graphlite_batch_size)))
         self._dataset_loaded: set[str] = set()
         self._dataset_db_dirs: dict[str, Path] = {}
         self._dataset_graph_paths: dict[str, str] = {}
         self._dataset_start_ids: dict[str, list[str]] = {}
+        self._compiled_graph_paths: dict[str, str] = {}
+        self._compiled_assets: dict[str, str] = {}
+        self._validated_compiled_assets: dict[str, tuple] = {}
 
     def _scaffold_duration(self, query_text: str, start_id: str) -> float:
         digest = hashlib.sha256(f"graphlite|{start_id}|{query_text}".encode("utf-8")).digest()
@@ -340,6 +590,141 @@ class GraphliteAdapter(EngineAdapter):
         )
         return ranked_ids[:sample_size]
 
+    @staticmethod
+    def _canonical_asset_dataset(asset_name: str) -> str:
+        base = asset_name.removesuffix("-integer")
+        return {"soc-pokec": "pokec", "icij-paradise": "paradise"}.get(base, base)
+
+    def _asset_provenance(self, asset_dir: Path, manifest_path: Path) -> dict[str, object]:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        files = []
+        for group in ("nodes", "relationships"):
+            for info in manifest.get(group, {}).values():
+                filename = info.get("file")
+                if filename:
+                    path = asset_dir / filename
+                    if not path.is_file():
+                        raise FileNotFoundError(f"Missing GraphLite asset file: {path}")
+                    files.append((filename, hashlib.sha256(path.read_bytes()).hexdigest()))
+        file_hashes = dict(sorted(files))
+        aggregate = hashlib.sha256(json.dumps(file_hashes, sort_keys=True).encode()).hexdigest()
+        return {
+            "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+            "csv_file_hashes": file_hashes,
+            "csv_files_sha256": aggregate,
+        }
+
+    def _compiled_marker_fingerprint(self, dataset: DatasetConfig) -> tuple:
+        asset_name = self._compiled_assets.get(dataset.name)
+        if not asset_name:
+            raise ValueError(f"GraphLite compiled asset is not configured for {dataset.name}")
+        marker_path = self._graphlite_root / ".graphlite_loaded"
+        data = marker_path.read_bytes()
+        stat = marker_path.stat()
+        manifest_path = self._import_root / asset_name / "manifest.json"
+        manifest_hash = hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        marker = json.loads(data)
+        return (asset_name, marker.get("marker_version"), marker.get("manifest_sha256"), marker.get("csv_files_sha256"), marker.get("graph_path"), stat.st_mtime_ns, hashlib.sha256(data).hexdigest(), manifest_hash)
+
+    def _ensure_compiled_validated(self, dataset: DatasetConfig) -> None:
+        fingerprint = self._compiled_marker_fingerprint(dataset)
+        if self._validated_compiled_assets.get(dataset.name) != fingerprint:
+            self._validate_compiled_asset(dataset)
+
+    def _validate_compiled_asset(self, dataset: DatasetConfig) -> dict[str, object]:
+        asset_name = self._compiled_assets.get(dataset.name)
+        if not asset_name:
+            raise ValueError(f"GraphLite compiled asset is not configured for {dataset.name}")
+        asset_dir = self._import_root / asset_name
+        manifest_path = asset_dir / "manifest.json"
+        if not manifest_path.is_file():
+            raise FileNotFoundError(f"Missing GraphLite asset manifest: {manifest_path}")
+        provenance = self._asset_provenance(asset_dir, manifest_path)
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        marker_path = self._graphlite_root / ".graphlite_loaded"
+        try:
+            marker = json.loads(marker_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, TypeError) as exc:
+            raise ValueError(f"Missing or corrupt GraphLite marker: {marker_path}") from exc
+        legacy = dataset.name != "ldbc10" and set(marker) == {"dataset"}
+        current = legacy and marker.get("dataset") == asset_name
+        required = {"dataset", "marker_version", "asset_name", "manifest_sha256", "csv_files_sha256", "graph_path", "edge_policy", "source_node_rows", "duplicate_nodes_skipped", "source_edge_rows", "dangling_edges_skipped", "inserted_nodes", "inserted_edges", "node_label_counts", "edge_type_counts", "property_counts"}
+        current = current or (
+            set(marker) == required
+            and marker.get("dataset") == asset_name
+            and marker.get("asset_name") == asset_name
+            and marker.get("manifest_sha256") == provenance["manifest_sha256"]
+            and marker.get("csv_files_sha256") == provenance["csv_files_sha256"]
+            and marker.get("graph_path") == self._dataset_graph_paths[dataset.name]
+        )
+        if legacy:
+            self._validated_compiled_assets[dataset.name] = self._compiled_marker_fingerprint(dataset)
+            return marker
+        required_properties = {dataset.id_property}
+        if dataset.second_property:
+            required_properties.add(dataset.second_property)
+        property_counts = marker.get("property_counts") if isinstance(marker, dict) else None
+        if not isinstance(property_counts, dict) or set(property_counts) != required_properties:
+            current = False
+        else:
+            inserted_nodes = marker.get("inserted_nodes")
+            if not isinstance(inserted_nodes, int) or isinstance(inserted_nodes, bool) or inserted_nodes < 0:
+                current = False
+            else:
+                for prop, count in property_counts.items():
+                    if not isinstance(count, int) or isinstance(count, bool) or count < 0 or count > inserted_nodes:
+                        current = False
+                # Source properties may be sparse; counts are validated as
+                # nonnegative bounded values and compared to native counts.
+        if dataset.name == "ldbc10":
+            current = current and marker.get("marker_version") == GRAPH_LOADER_MARKER_VERSION and marker.get("edge_policy") == "skip_missing_endpoint"
+        else:
+            current = current and marker.get("edge_policy") == "strict"
+        if not current:
+            raise ValueError(f"GraphLite marker does not match compiled asset {asset_name}")
+        if set(marker) != {"dataset"}:
+            self._validate_native_marker(dataset, marker)
+            self._validated_compiled_assets[dataset.name] = self._compiled_marker_fingerprint(dataset)
+        return marker
+
+    def configure_compiled_workload(self, dataset, *, graph_path: str | None = None, **kwargs):
+        if not self._graphlite_root.is_dir():
+            raise ValueError(f"GraphLite root does not exist: {self._graphlite_root}")
+        if not graph_path or not _re.fullmatch(r'/[A-Za-z0-9_/-]+', graph_path):
+            raise ValueError("GraphLite graph_path must be an absolute path")
+        asset_name = self._graphlite_root.name
+        asset_dir = self._import_root / asset_name
+        manifest_path = asset_dir / "manifest.json"
+        if not manifest_path.is_file():
+            raise ValueError(f"GraphLite compiled asset {asset_name!r} has no matching manifest")
+        expected_dataset = self._canonical_asset_dataset(asset_name)
+        if expected_dataset != dataset.name:
+            raise ValueError(f"GraphLite asset {asset_name!r} does not match dataset {dataset.name!r}")
+        self._compiled_assets[dataset.name] = asset_name
+        self._dataset_db_dirs[dataset.name] = self._graphlite_root
+        self._dataset_graph_paths[dataset.name] = graph_path
+        self._compiled_graph_paths[dataset.name] = graph_path
+        self._compiled_configured = True
+        try:
+            self._validate_compiled_asset(dataset)
+        except ValueError:
+            # LDBC10 old/incomplete markers are rebuilt in-place.  Other
+            # datasets retain legacy marker compatibility and fail validation.
+            marker_path = self._graphlite_root / ".graphlite_loaded"
+            marker = None
+            try:
+                marker = json.loads(marker_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError, TypeError):
+                pass
+            if dataset.name != "ldbc10":
+                if marker is not None and set(marker) == {"dataset"} and marker.get("dataset") == asset_name:
+                    return
+                raise ValueError(f"GraphLite marker is missing or mismatched for {asset_name}")
+            self._ensure_dataset_loaded(dataset, asset_dir=asset_dir, db_dir=self._graphlite_root, graph_path=graph_path, asset_name=asset_name)
+
+    def sample_compiled_start_nodes(self, dataset, sample_size, seed=None):
+        raise ValueError("GraphLite requires explicit --start-ids or --start-ids-file for compiled workloads")
+
     def execute_query(
         self,
         query_text: str,
@@ -348,9 +733,10 @@ class GraphliteAdapter(EngineAdapter):
         dataset: DatasetConfig,
         template_name: str,
         pattern_name: str,
+        lia: bool = False,
     ) -> QueryResult:
         if self._allow_scaffold:
-            del timeout_seconds, dataset, template_name, pattern_name
+            del timeout_seconds, dataset, template_name, pattern_name, lia
             return QueryResult(
                 duration_ms=self._scaffold_duration(query_text, start_id),
                 record_count=1,
@@ -369,7 +755,7 @@ class GraphliteAdapter(EngineAdapter):
 
             for sequence_batch in _chunked(sequences, 24):
                 remaining = None if deadline is None else max(0.05, deadline - time.perf_counter())
-                gql_query = self._build_union_query(dataset, start_id, template_name, sequence_batch)
+                gql_query = self._build_union_query(dataset, start_id, template_name, sequence_batch, lia=lia)
                 output = self._run_gql_script(
                     db_dir,
                     f"SESSION SET GRAPH {graph_path};\n{gql_query};\n",
@@ -398,32 +784,153 @@ class GraphliteAdapter(EngineAdapter):
         except (FileNotFoundError, ValueError, RuntimeError, TypeError, OSError) as exc:
             return QueryResult(duration_ms=0.0, record_count=0, status="error", error=str(exc))
 
+    def execute_compiled_case(
+        self, alternatives, start_id, timeout_seconds, dataset=None,
+        template_name="", pattern_name="",
+    ) -> QueryResult:
+        """Submit compiled alternatives as one GQL UNION ALL existence query."""
+        del start_id, template_name, pattern_name
+        if dataset is None:
+            return QueryResult(0.0, 0, "error", "dataset is required for GraphLite")
+        if self._allow_scaffold:
+            return QueryResult(self._scaffold_duration("\n".join(alternatives), ""), 1, "ok", "")
+        self._ensure_compiled_validated(dataset)
+        started = time.perf_counter_ns()
+        try:
+            query_parts = []
+            for alternative in alternatives:
+                query = str(alternative).strip()
+                while query.endswith(";"):
+                    query = query[:-1].rstrip()
+                if not query or ";" in query:
+                    raise ValueError("compiled GQL alternative contains an unsafe semicolon")
+                query_parts.append(f"({query})")
+            if not query_parts:
+                return QueryResult(0.0, 0, "unsupported", "No compiled GQL alternatives")
+            union_query = "\nUNION ALL\n".join(query_parts) + "\nLIMIT 1"
+            output = self._run_gql_script(
+                self._dataset_db_dirs[dataset.name],
+                f"SESSION SET GRAPH {self._dataset_graph_paths[dataset.name]};\n{union_query};\n",
+                timeout_seconds,
+            )
+            count = self._parse_row_count(output)
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), count, "ok", "")
+        except subprocess.TimeoutExpired as exc:
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "timeout", str(exc))
+        except (FileNotFoundError, ValueError, RuntimeError, TypeError, OSError) as exc:
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "error", str(exc))
+
+    def execute_compiled_query(
+        self, query_text, start_id, timeout_seconds, dataset=None,
+        template_name="", pattern_name="", **kwargs,
+    ) -> QueryResult:
+        """Run one prepared GQL query; no finite expansion is done here."""
+        del start_id, template_name, pattern_name, kwargs
+        if dataset is None:
+            return QueryResult(0.0, 0, "error", "dataset is required for GraphLite")
+        if self._allow_scaffold:
+            return QueryResult(self._scaffold_duration(query_text, ""), 1, "ok", "")
+        self._ensure_compiled_validated(dataset)
+        started = time.perf_counter_ns()
+        try:
+            output = self._run_gql_script(
+                self._dataset_db_dirs[dataset.name],
+                f"SESSION SET GRAPH {self._dataset_graph_paths[dataset.name]};\n{query_text};\n",
+                timeout_seconds,
+            )
+            count = self._parse_row_count(output)
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), count, "ok", "")
+        except subprocess.TimeoutExpired as exc:
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "timeout", str(exc))
+        except (FileNotFoundError, ValueError, RuntimeError, TypeError, OSError) as exc:
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "error", str(exc))
+
     def close(self) -> None:
         return None
 
-    def _ensure_dataset_loaded(self, dataset: DatasetConfig) -> None:
-        if dataset.name in self._dataset_loaded:
+    def _ensure_dataset_loaded(
+        self, dataset: DatasetConfig, *, asset_dir: Path | None = None,
+        db_dir: Path | None = None, graph_path: str | None = None,
+        asset_name: str | None = None,
+    ) -> None:
+        # Compiled rebuilds are assembled beside the target and swapped only
+        # after the complete loader (including its marker) succeeds.
+        if asset_dir is not None and db_dir is not None and db_dir == self._graphlite_root:
+            target = self._graphlite_root
+            staging = Path(tempfile.mkdtemp(prefix=f".{target.name}.staging-", dir=str(target.parent)))
+            lock_path = target.parent / f".{target.name}.rebuild.lock"
+            with lock_path.open("a+") as lock_handle:
+                fcntl.flock(lock_handle.fileno(), fcntl.LOCK_EX)
+                backup = target.parent / f"{target.name}.backup-{time.strftime('%Y%m%dT%H%M%S')}-{os.getpid()}-{uuid.uuid4().hex[:10]}"
+                moved = False
+                try:
+                    self._load_dataset_into(dataset, asset_dir=asset_dir, db_dir=staging,
+                                            graph_path=graph_path, asset_name=asset_name)
+                    if target.exists():
+                        os.replace(target, backup)
+                        moved = True
+                    try:
+                        os.replace(staging, target)
+                    except Exception:
+                        if moved and not target.exists() and backup.exists():
+                            os.replace(backup, target)
+                        raise
+                    self._dataset_db_dirs[dataset.name] = target
+                finally:
+                    fcntl.flock(lock_handle.fileno(), fcntl.LOCK_UN)
             return
-        dataset_dir = self._import_root / dataset.name
+        self._load_dataset_into(dataset, asset_dir=asset_dir, db_dir=db_dir,
+                                graph_path=graph_path, asset_name=asset_name)
+
+    def _load_dataset_into(
+        self, dataset: DatasetConfig, *, asset_dir: Path | None = None,
+        db_dir: Path | None = None, graph_path: str | None = None,
+        asset_name: str | None = None,
+    ) -> None:
+        if dataset.name in self._dataset_loaded and asset_dir is None:
+            return
+        dataset_dir = asset_dir or (self._import_root / dataset.name)
         manifest_path = dataset_dir / "manifest.json"
         if not manifest_path.exists():
             raise FileNotFoundError(f"Missing manifest file for dataset '{dataset.name}': {manifest_path}")
 
-        db_dir = self._graphlite_root / dataset.name
+        db_dir = db_dir or (self._graphlite_root / dataset.name)
         graph_name = _graphlite_graph_name(dataset.name)
-        graph_path = f"/benchmark/{graph_name}"
+        graph_path = graph_path or f"/benchmark/{graph_name}"
+        asset_name = asset_name or dataset.name
         marker_path = db_dir / ".graphlite_loaded"
 
         self._dataset_db_dirs[dataset.name] = db_dir
         self._dataset_graph_paths[dataset.name] = graph_path
 
-        if marker_path.exists():
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            self._dataset_start_ids[dataset.name] = self._collect_start_ids(dataset, dataset_dir, manifest)
-            self._dataset_loaded.add(dataset.name)
-            return
-
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        asset_provenance = self._asset_provenance(dataset_dir, manifest_path)
+        manifest_sha256 = asset_provenance["manifest_sha256"]
+        marker = None
+        if marker_path.exists():
+            try:
+                marker = json.loads(marker_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError, TypeError):
+                marker = None
+            # Existing markers for unrelated datasets remain compatible.  An
+            # LDBC10 marker must carry the edge-policy/count provenance so an
+            # old build cannot silently retain dangling edges.
+            marker_current = marker is not None and (
+                dataset.name != "ldbc10" and asset_dir is None
+                or (
+                    marker.get("marker_version") == GRAPH_LOADER_MARKER_VERSION
+                    and marker.get("asset_name") == asset_name
+                    and marker.get("manifest_sha256") == manifest_sha256
+                    and marker.get("csv_files_sha256") == asset_provenance["csv_files_sha256"]
+                    and marker.get("edge_policy") == ("skip_missing_endpoint" if dataset.name == "ldbc10" else "strict")
+                    and marker.get("graph_path") == graph_path
+                )
+            )
+            if marker_current:
+                self._dataset_start_ids[dataset.name] = self._collect_start_ids(dataset, dataset_dir, manifest)
+                self._dataset_loaded.add(dataset.name)
+                return
+
         db_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(db_dir, 0o777)
 
@@ -454,52 +961,77 @@ class GraphliteAdapter(EngineAdapter):
         )
 
         start_ids: list[str] = []
+        loaded_node_ids: set[str] | None = set() if dataset.name == "ldbc10" else None
         inserted_nodes = 0
+        source_node_rows = 0
+        duplicate_nodes_skipped = 0
+        seen_node_ids: set[str] = set()
+        node_label_counts: dict[str, int] = {}
+        property_counts: dict[str, int] = {}
+        submitted_records = 0
+        last_heartbeat = time.monotonic()
+        transaction_limit = max(1, int(os.environ.get("GRAPHLITE_TRANSACTION_BATCHES", "1000")))
         for node_info in manifest.get("nodes", {}).values():
             file_path = dataset_dir / node_info["file"]
             if not file_path.exists():
                 continue
             label = node_info["label"]
-            properties = [
-                prop for prop in node_info.get("properties", []) if prop["name"] == dataset.id_property
-            ]
+            required_properties = {dataset.id_property}
+            if dataset.second_property:
+                required_properties.add(dataset.second_property)
+            properties = [prop for prop in node_info.get("properties", []) if prop["name"] in required_properties]
             with file_path.open("r", encoding="utf-8", newline="") as handle:
                 reader = csv.DictReader(handle)
                 batch: list[str] = []
-                for row in reader:
-                    qm_id = row.get("qm_id")
-                    if not qm_id:
-                        continue
-                    if label.lower() == dataset.start_label.lower():
-                        start_ids.append(str(qm_id))
-                    property_entries = [f"qm_id: {_gql_string_literal(str(qm_id))}"]
-                    for prop in properties:
-                        gql_value = _gql_value(row.get(prop["name"]), prop.get("type"))
-                        if gql_value is None:
+                with self._gql_stream(db_dir, f"{file_path.name}:nodes") as send:
+                    send(f"SESSION SET GRAPH {graph_path};\n", f"{file_path.name}:nodes:session")
+                    tx_batches = 0
+                    send("BEGIN;\n", f"{file_path.name}:nodes:begin")
+                    for row in reader:
+                        qm_id = row.get("qm_id")
+                        if not qm_id:
                             continue
-                        property_entries.append(f"{_gql_property_name(prop['name'])}: {gql_value}")
-                    batch.append(
-                        f"(:{_gql_identifier(label)} {{{', '.join(property_entries)}}})"
-                    )
-                    if len(batch) >= self._batch_size:
-                        self._insert_node_batch(db_dir, graph_path, batch)
-                        inserted_nodes += len(batch)
-                        if inserted_nodes % 50000 == 0:
-                            print(
-                                f"Graphlite load progress [{dataset.name}]: inserted {inserted_nodes} nodes",
-                                flush=True,
-                            )
-                        batch.clear()
-                if batch:
-                    self._insert_node_batch(db_dir, graph_path, batch)
-                    inserted_nodes += len(batch)
-                    if inserted_nodes % 50000 == 0:
-                        print(
-                            f"Graphlite load progress [{dataset.name}]: inserted {inserted_nodes} nodes",
-                            flush=True,
-                        )
+                        source_node_rows += 1
+                        qm_id = str(qm_id)
+                        if qm_id in seen_node_ids:
+                            if dataset.name != "ldbc10":
+                                raise ValueError(f"duplicate GraphLite node ID: {qm_id}")
+                            duplicate_nodes_skipped += 1
+                            continue
+                        seen_node_ids.add(qm_id)
+                        if loaded_node_ids is not None:
+                            loaded_node_ids.add(qm_id)
+                        if label.lower() == dataset.start_label.lower():
+                            start_ids.append(qm_id)
+                        property_entries = [f"qm_id: {_gql_string_literal(qm_id)}"]
+                        for prop in properties:
+                            gql_value = _gql_value(row.get(prop["name"]), prop.get("type"))
+                            if gql_value is not None:
+                                property_entries.append(f"{_gql_property_name(prop['name'])}: {gql_value}")
+                                property_counts[prop["name"]] = property_counts.get(prop["name"], 0) + 1
+                        batch.append(f"(:{_gql_identifier(label)} {{{', '.join(property_entries)}}})")
+                        node_label_counts[label] = node_label_counts.get(label, 0) + 1
+                        if len(batch) >= self._batch_size:
+                            batch_start = submitted_records
+                            send(self._node_batch_script(graph_path, batch, include_session=False), f"{file_path.name}:nodes:{batch_start}-{batch_start + len(batch) - 1}")
+                            inserted_nodes += len(batch); submitted_records += len(batch); tx_batches += 1
+                            if tx_batches >= transaction_limit:
+                                send("COMMIT;\n", f"{file_path.name}:nodes:commit"); tx_batches = 0
+                                send("BEGIN;\n", f"{file_path.name}:nodes:begin")
+                            if submitted_records % 50000 == 0 or time.monotonic() - last_heartbeat >= 60:
+                                print(f"Graphlite load submitted [{dataset.name}] file={file_path.name} kind=nodes batch={batch_start} records={submitted_records}", flush=True); last_heartbeat = time.monotonic()
+                            batch.clear()
+                    if batch:
+                        batch_start = submitted_records
+                        send(self._node_batch_script(graph_path, batch, include_session=False), f"{file_path.name}:nodes:{batch_start}-{batch_start + len(batch) - 1}")
+                        inserted_nodes += len(batch); submitted_records += len(batch); tx_batches += 1
+                    if tx_batches:
+                        send("COMMIT;\n", f"{file_path.name}:nodes:commit")
 
         inserted_edges = 0
+        edge_type_counts: dict[str, int] = {}
+        source_edge_rows = 0
+        dangling_edges_skipped = 0
         for rel_info in manifest.get("relationships", {}).values():
             file_path = dataset_dir / rel_info["file"]
             if not file_path.exists():
@@ -508,31 +1040,72 @@ class GraphliteAdapter(EngineAdapter):
             with file_path.open("r", encoding="utf-8", newline="") as handle:
                 reader = csv.DictReader(handle)
                 batch_pairs: list[tuple[str, str]] = []
-                for row in reader:
-                    from_qm = row.get("from_qm_id")
-                    to_qm = row.get("to_qm_id")
-                    if not from_qm or not to_qm:
-                        continue
-                    batch_pairs.append((str(from_qm), str(to_qm)))
-                    if len(batch_pairs) >= self._batch_size:
-                        self._insert_edge_batch(db_dir, graph_path, rel_type, batch_pairs)
-                        inserted_edges += len(batch_pairs)
-                        if inserted_edges % 50000 == 0:
-                            print(
-                                f"Graphlite load progress [{dataset.name}]: inserted {inserted_edges} edges",
-                                flush=True,
-                            )
-                        batch_pairs.clear()
-                if batch_pairs:
-                    self._insert_edge_batch(db_dir, graph_path, rel_type, batch_pairs)
-                    inserted_edges += len(batch_pairs)
-                    if inserted_edges % 50000 == 0:
-                        print(
-                            f"Graphlite load progress [{dataset.name}]: inserted {inserted_edges} edges",
-                            flush=True,
-                        )
+                with self._gql_stream(db_dir, f"{file_path.name}:edges") as send:
+                    send(f"SESSION SET GRAPH {graph_path};\n", f"{file_path.name}:edges:session")
+                    tx_batches = 0
+                    send("BEGIN;\n", f"{file_path.name}:edges:begin")
+                    for row in reader:
+                        from_qm, to_qm = row.get("from_qm_id"), row.get("to_qm_id")
+                        if not from_qm or not to_qm:
+                            continue
+                        source_edge_rows += 1
+                        from_qm, to_qm = str(from_qm), str(to_qm)
+                        if loaded_node_ids is not None and (from_qm not in loaded_node_ids or to_qm not in loaded_node_ids):
+                            dangling_edges_skipped += 1
+                            continue
+                        batch_pairs.append((from_qm, to_qm))
+                        edge_type_counts[rel_type] = edge_type_counts.get(rel_type, 0) + 1
+                        if len(batch_pairs) >= self._batch_size:
+                            batch_start = submitted_records
+                            send(self._edge_batch_script(graph_path, rel_type, batch_pairs, include_session=False), f"{file_path.name}:edges:{batch_start}-{batch_start + len(batch_pairs) - 1}")
+                            inserted_edges += len(batch_pairs); submitted_records += len(batch_pairs); tx_batches += 1
+                            if tx_batches >= transaction_limit:
+                                send("COMMIT;\n", f"{file_path.name}:edges:commit"); tx_batches = 0
+                                send("BEGIN;\n", f"{file_path.name}:edges:begin")
+                            if submitted_records % 50000 == 0 or time.monotonic() - last_heartbeat >= 60:
+                                print(f"Graphlite load submitted [{dataset.name}] file={file_path.name} kind=edges batch={batch_start} records={submitted_records}", flush=True); last_heartbeat = time.monotonic()
+                            batch_pairs.clear()
+                    if batch_pairs:
+                        batch_start = submitted_records
+                        send(self._edge_batch_script(graph_path, rel_type, batch_pairs, include_session=False), f"{file_path.name}:edges:{batch_start}-{batch_start + len(batch_pairs) - 1}")
+                        inserted_edges += len(batch_pairs); submitted_records += len(batch_pairs)
 
-        marker_path.write_text(json.dumps({"dataset": dataset.name}), encoding="utf-8")
+        expected_metrics = {"metric_total_nodes": inserted_nodes, "metric_total_edges": inserted_edges}
+        expected_metrics.update({f"metric_label_{i}": count for i, count in enumerate(node_label_counts.values())})
+        expected_metrics.update({f"metric_type_{i}": count for i, count in enumerate(edge_type_counts.values())})
+        expected_metrics.update({f"metric_property_{i}": count for i, count in enumerate(property_counts.values())})
+        metric_script = f"SESSION SET GRAPH {graph_path};\nMATCH (n) RETURN count(n) AS metric_total_nodes;\nMATCH ()-[r]->() RETURN count(r) AS metric_total_edges;\n"
+        for i, label in enumerate(node_label_counts):
+            metric_script += f"MATCH (n:{_gql_identifier(label)}) RETURN count(n) AS metric_label_{i};\n"
+        for i, rel_type in enumerate(edge_type_counts):
+            metric_script += f"MATCH ()-[r:{_gql_identifier(rel_type)}]->() RETURN count(r) AS metric_type_{i};\n"
+        for i, prop in enumerate(property_counts):
+            metric_script += f"MATCH (n) WHERE n.{_gql_property_name(prop)} IS NOT NULL RETURN count(n) AS metric_property_{i};\n"
+        observed = self._parse_native_metrics(self._run_gql_script(db_dir, metric_script, None), set(expected_metrics))
+        if observed != expected_metrics:
+            raise ValueError(f"GraphLite native count mismatch: expected {expected_metrics}, got {observed}")
+
+        marker_data = {
+            "dataset": asset_name,
+            "asset_name": asset_name,
+            "marker_version": GRAPH_LOADER_MARKER_VERSION,
+            "manifest_sha256": manifest_sha256,
+            "csv_files_sha256": asset_provenance["csv_files_sha256"],
+            "edge_policy": "skip_missing_endpoint" if dataset.name == "ldbc10" else "strict",
+            "source_node_rows": source_node_rows,
+            "duplicate_nodes_skipped": duplicate_nodes_skipped,
+            "source_edge_rows": source_edge_rows,
+            "dangling_edges_skipped": dangling_edges_skipped,
+            "inserted_nodes": inserted_nodes,
+            "inserted_edges": inserted_edges,
+            "node_label_counts": node_label_counts,
+            "edge_type_counts": edge_type_counts,
+            "property_counts": property_counts,
+            "graph_path": graph_path,
+        }
+        marker_tmp = marker_path.with_name(marker_path.name + f".tmp-{os.getpid()}-{time.time_ns()}")
+        marker_tmp.write_text(json.dumps(marker_data, sort_keys=True), encoding="utf-8")
+        os.replace(marker_tmp, marker_path)
         print(
             (
                 f"Graphlite load completed [{dataset.name}]: "
@@ -592,6 +1165,101 @@ class GraphliteAdapter(EngineAdapter):
             detail = stderr or stdout or str(exc)
             raise RuntimeError(detail) from exc
 
+    @contextmanager
+    def _gql_stream(self, db_dir: Path, context: str = ""):
+        """Run one GraphLite CLI process while batches are streamed to stdin."""
+        command = ["docker", "run", "--rm", "-i", "-v", f"{db_dir.resolve()}:/db", self._graphlite_image,
+                   "graphlite", "gql", "--path", "/db", "-u", self._user, "-p", self._password]
+        stdout_file = tempfile.TemporaryFile(mode="w+")
+        stderr_file = tempfile.TemporaryFile(mode="w+")
+        process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=stdout_file,
+                                   stderr=stderr_file, text=True)
+        try:
+            def send(script: str, diagnostic_context: str = context) -> None:
+                if process.poll() is not None:
+                    stdout_file.seek(0); stderr_file.seek(0)
+                    detail = (stderr_file.read() + "\n" + stdout_file.read())[-4000:]
+                    raise RuntimeError(f"GraphLite stream exited before send ({diagnostic_context}): {detail}")
+                if process.stdin is None:
+                    raise RuntimeError(f"GraphLite stream stdin unavailable ({diagnostic_context})")
+                write_error = []
+                def write_payload():
+                    try:
+                        process.stdin.write(script)
+                        process.stdin.flush()
+                    except (BrokenPipeError, OSError) as exc:
+                        write_error.append(exc)
+                writer = threading.Thread(target=write_payload, daemon=True)
+                writer.start()
+                writer.join(float(os.environ.get("GRAPH_LITE_IMPORT_WRITE_TIMEOUT_SECONDS", "600")))
+                if writer.is_alive():
+                    process.kill()
+                    process.wait()
+                    if process.stdin is not None:
+                        try: process.stdin.close()
+                        except OSError: pass
+                    writer.join(1.0)
+                    raise RuntimeError(f"GraphLite stream write timeout ({diagnostic_context})")
+                if write_error:
+                    stdout_file.seek(0); stderr_file.seek(0)
+                    detail = (stderr_file.read() + "\n" + stdout_file.read())[-4000:]
+                    raise RuntimeError(f"GraphLite stream broken pipe ({diagnostic_context}): {detail}") from write_error[0]
+                if process.poll() is not None:
+                    raise RuntimeError(f"GraphLite stream exited after send ({diagnostic_context})")
+            yield send
+            if process.stdin is not None:
+                process.stdin.close()
+            code = process.wait()
+            stdout_file.seek(0); stderr_file.seek(0)
+            stderr = stderr_file.read()
+            stdout = stdout_file.read()
+            diagnostics = (stderr + "\n" + stdout).strip()
+            if code != 0 or _re.search(r"\b(error|panic|fatal)\b", diagnostics, _re.IGNORECASE):
+                detail = diagnostics[-4000:] if diagnostics else f"GraphLite CLI exited with {code}"
+                raise RuntimeError(detail)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            stdout_file.close(); stderr_file.close()
+
+    def _validate_native_marker(self, dataset: DatasetConfig, marker: dict) -> None:
+        expected = {"metric_total_nodes": marker["inserted_nodes"], "metric_total_edges": marker["inserted_edges"]}
+        labels = marker["node_label_counts"]
+        types = marker["edge_type_counts"]
+        props = marker["property_counts"]
+        script = f"SESSION SET GRAPH {self._dataset_graph_paths[dataset.name]};\nMATCH (n) RETURN count(n) AS metric_total_nodes;\nMATCH ()-[r]->() RETURN count(r) AS metric_total_edges;\n"
+        for i, label in enumerate(labels):
+            expected[f"metric_label_{i}"] = labels[label]
+            script += f"MATCH (n:{_gql_identifier(label)}) RETURN count(n) AS metric_label_{i};\n"
+        for i, rel_type in enumerate(types):
+            expected[f"metric_type_{i}"] = types[rel_type]
+            script += f"MATCH ()-[r:{_gql_identifier(rel_type)}]->() RETURN count(r) AS metric_type_{i};\n"
+        for i, prop in enumerate(props):
+            expected[f"metric_property_{i}"] = props[prop]
+            script += f"MATCH (n) WHERE n.{_gql_property_name(prop)} IS NOT NULL RETURN count(n) AS metric_property_{i};\n"
+        observed = self._parse_native_metrics(self._run_gql_script(self._dataset_db_dirs[dataset.name], script, None), set(expected))
+        if observed != expected:
+            raise ValueError(f"GraphLite native marker mismatch: expected {expected}, got {observed}")
+
+    @staticmethod
+    def _parse_native_metrics(output: str, expected: set[str]) -> dict[str, int]:
+        headers = set(_re.findall(r"│\s*(metric_[A-Za-z0-9_]+)\s*│", output))
+        unknown = headers - expected
+        missing = expected - headers
+        if unknown or missing:
+            raise ValueError(f"GraphLite native metrics missing/unknown: missing={sorted(missing)}, unknown={sorted(unknown)}")
+        observed = {}
+        for metric in expected:
+            match = _re.search(rf"│\s*{_re.escape(metric)}\s*│.*?\n[^\n]*\n│\s*(\d+)\s*│", output)
+            if not match:
+                raise ValueError(f"GraphLite native metric has no unique value: {metric}")
+            value = int(match.group(1))
+            if value < 0:
+                raise ValueError(f"GraphLite native metric is negative: {metric}")
+            observed[metric] = value
+        return observed
+
     def _run_gql_script(self, db_dir: Path, script: str, timeout_seconds: float | None) -> str:
         result = self._run_graphlite_command(
             db_dir,
@@ -599,10 +1267,27 @@ class GraphliteAdapter(EngineAdapter):
             timeout_seconds,
             input_text=script,
         )
-        return result.stdout
+        output = result.stdout
+        diagnostics = (result.stderr or "") + "\n" + output
+        if _re.search(r"(?:parse error|lexererror|\bfatal\b|\berror\s*:)", diagnostics, _re.IGNORECASE):
+            raise RuntimeError(diagnostics[-4000:].strip())
+        return output
+
+    def _node_batch_script(self, graph_path: str, batch: list[str], include_session: bool = True) -> str:
+        prefix = f"SESSION SET GRAPH {graph_path};\n" if include_session else ""
+        return prefix + "INSERT\n  " + ",\n  ".join(batch) + ";\n"
+
+    def _edge_batch_script(self, graph_path: str, rel_type: str, batch_pairs: list[tuple[str, str]], include_session: bool = True) -> str:
+        match_terms, insert_terms = [], []
+        for index, (from_qm, to_qm) in enumerate(batch_pairs):
+            src, dst = f"s{index}", f"t{index}"
+            match_terms.extend([f"({src} {{qm_id: {_gql_string_literal(from_qm)}}})", f"({dst} {{qm_id: {_gql_string_literal(to_qm)}}})"])
+            insert_terms.append(f"({src})-[:{_gql_identifier(rel_type)}]->({dst})")
+        prefix = f"SESSION SET GRAPH {graph_path};\n" if include_session else ""
+        return prefix + f"MATCH {', '.join(match_terms)}\nINSERT {', '.join(insert_terms)};\n"
 
     def _insert_node_batch(self, db_dir: Path, graph_path: str, batch: list[str]) -> None:
-        script = f"SESSION SET GRAPH {graph_path};\nINSERT\n  " + ",\n  ".join(batch) + ";\n"
+        script = self._node_batch_script(graph_path, batch)
         self._run_gql_script(db_dir, script, None)
 
     def _insert_edge_batch(
@@ -612,6 +1297,8 @@ class GraphliteAdapter(EngineAdapter):
         rel_type: str,
         batch_pairs: list[tuple[str, str]],
     ) -> None:
+        # Callers filter LDBC10 missing endpoints before batching, so a single
+        # combined MATCH is safe and keeps GQL scalable for large CSV files.
         match_terms: list[str] = []
         insert_terms: list[str] = []
         for index, (from_qm, to_qm) in enumerate(batch_pairs):
@@ -633,9 +1320,10 @@ class GraphliteAdapter(EngineAdapter):
         start_id: str,
         template_name: str,
         sequences: list[list[str]],
+        lia: bool = False,
     ) -> str:
         parts = [
-            self._build_exact_sequence_query(dataset, start_id, template_name, sequence)
+            self._build_exact_sequence_query(dataset, start_id, template_name, sequence, lia=lia)
             for sequence in sequences
         ]
         return "\nUNION ALL\n".join(f"({part})" for part in parts) + "\nLIMIT 1"
@@ -646,9 +1334,10 @@ class GraphliteAdapter(EngineAdapter):
         start_id: str,
         template_name: str,
         sequence: list[str],
+        lia: bool = False,
     ) -> str:
         if not sequence:
-            return self._build_zero_hop_query(dataset, start_id, template_name)
+            return self._build_zero_hop_query(dataset, start_id, template_name, lia=lia)
 
         node_vars = ["s"] + [f"n{index}" for index in range(1, len(sequence))] + ["e"]
         pattern = f"(s:{_gql_identifier(dataset.start_label)} {{qm_id: {_gql_string_literal(start_id)}}})"
@@ -666,12 +1355,12 @@ class GraphliteAdapter(EngineAdapter):
             for left, right in itertools.combinations(node_vars, 2)
         ]
         where_clauses.extend(
-            self._template_where_clauses(template_name, node_vars, dataset.id_property, dataset.threshold)
+            self._template_where_clauses(template_name, node_vars, dataset.id_property, dataset.threshold, lia=lia)
         )
         where_sql = "\nWHERE " + "\n  AND ".join(where_clauses) if where_clauses else ""
         return f"MATCH {pattern}{where_sql}\nRETURN 1 AS hit\nLIMIT 1"
 
-    def _build_zero_hop_query(self, dataset: DatasetConfig, start_id: str, template_name: str) -> str:
+    def _build_zero_hop_query(self, dataset: DatasetConfig, start_id: str, template_name: str, lia: bool = False) -> str:
         start_label = _gql_identifier(dataset.start_label)
         end_label = _gql_identifier(dataset.end_label)
         pattern = f"(s:{start_label} {{qm_id: {_gql_string_literal(start_id)}}})"
@@ -683,6 +1372,7 @@ class GraphliteAdapter(EngineAdapter):
             ["s"],
             dataset.id_property,
             dataset.threshold,
+            lia=lia,
         )
         where_sql = "\nWHERE " + "\n  AND ".join(where_clauses) if where_clauses else ""
         return f"MATCH {pattern}{where_sql}\nRETURN 1 AS hit\nLIMIT 1"
@@ -693,21 +1383,32 @@ class GraphliteAdapter(EngineAdapter):
         node_vars: list[str],
         property_name: str,
         threshold: float,
+        lia: bool = False,
     ) -> list[str]:
+        LIA_SCALE = 10
         refs = [f"{var}.{_gql_property_name(property_name)}" for var in node_vars]
         non_null = [f"{ref} IS NOT NULL" for ref in refs]
         start_ref = refs[0]
+
 
         if template_name == "regular1":
             return ["(" + " OR ".join(non_null) + ")"]
         if template_name == "regular2":
             conditions = list(non_null)
+            t = threshold * LIA_SCALE if lia else threshold
             conditions.extend(
-                f"abs({left} - {right}) <= {threshold}"
+                f"abs({left} - {right}) <= {t}"
                 for left, right in itertools.combinations(refs, 2)
             )
             return conditions
         if template_name == "regular3":
+            if lia:
+                lia_threshold = threshold * LIA_SCALE
+                return list(non_null) + [
+                    f"{LIA_SCALE} * {ref} >= 5 * {start_ref}" for ref in refs[1:]
+                ] + [
+                    f"{LIA_SCALE} * abs({start_ref} - {ref}) <= {lia_threshold}" for ref in refs[1:]
+                ]
             return list(non_null) + [
                 f"{ref} >= 0.5 * {start_ref}" for ref in refs[1:]
             ] + [
@@ -715,13 +1416,46 @@ class GraphliteAdapter(EngineAdapter):
             ]
         if template_name == "regular4":
             avg_expr = "(" + " + ".join(refs) + f") / {len(refs)}"
+            t = threshold * LIA_SCALE if lia else threshold
             return list(non_null) + [
-                f"abs({ref} - ({avg_expr})) <= {threshold}" for ref in refs
+                f"abs({ref} - ({avg_expr})) <= {t}" for ref in refs
             ]
         if template_name == "regular5":
+            t = threshold * LIA_SCALE if lia else threshold
             return list(non_null) + [
-                f"abs({start_ref} - {ref}) + abs({start_ref} - {ref}) <= {threshold}"
+                f"abs({start_ref} - {ref}) + abs({start_ref} - {ref}) <= {t}"
                 for ref in refs[1:]
+            ]
+        if template_name == "condition_diff_from_first":
+            if len(refs) <= 1:
+                return ["FALSE"]
+            return list(non_null) + [f"{ref} <> {start_ref}" for ref in refs[1:]]
+        if template_name == "condition_increasing":
+            if len(refs) <= 1:
+                return ["FALSE"]
+            return list(non_null) + [f"{refs[i]} > {refs[i - 1]}" for i in range(1, len(refs))]
+        if template_name == "condition_sum_below_threshold":
+            t = threshold * LIA_SCALE if lia else threshold
+            return list(non_null) + [f"({' + '.join(refs)}) <= {t}"]
+        if template_name == "condition_parity_constant":
+            targets = refs[1:]
+            if len(targets) < 2:
+                return ["FALSE"]
+            odd_targets = targets[0::2]
+            even_targets = targets[1::2]
+            conditions = [f"{ref} IS NOT NULL" for ref in targets]
+            conditions.extend(f"{ref} = {odd_targets[0]}" for ref in odd_targets[1:])
+            conditions.extend(f"{ref} = {even_targets[0]}" for ref in even_targets[1:])
+            conditions.append(f"{odd_targets[0]} <> {even_targets[0]}")
+            return conditions
+        if template_name == "condition_cycle_preserve_amount":
+            if len(refs) <= 1:
+                return ["FALSE"]
+            return [
+                f"{node_vars[-1]} = {node_vars[0]}",
+                f"{refs[0]} IS NOT NULL",
+                f"{refs[-1]} IS NOT NULL",
+                f"{refs[-1]} = {refs[0]}",
             ]
         return []
 
@@ -736,6 +1470,7 @@ class GraphliteAdapter(EngineAdapter):
 
 class DuckPgqAdapter(EngineAdapter):
     engine_name = "duckpgq"
+    memory_scope = "embedded_engine_process"
 
     def __init__(
         self,
@@ -750,6 +1485,13 @@ class DuckPgqAdapter(EngineAdapter):
         self._dataset_tables: dict[str, tuple[str, str]] = {}
         self._dataset_numeric_cols: dict[str, set[str]] = {}
         self._active_dataset: str | None = None
+        self._compiled_metadata = None
+        self._compiled_mode = False
+        self._duckdb_path = str(duckdb_path)
+        self._extension_directory: str | None = None
+        self._query_memory_limit_bytes = int(
+            os.environ.get("DUCKPGQ_QUERY_MEMORY_LIMIT_BYTES", str(12 * 1024**3))
+        )
 
         try:
             import duckdb  # type: ignore
@@ -765,17 +1507,69 @@ class DuckPgqAdapter(EngineAdapter):
         self._duckdb = duckdb
         self._conn = duckdb.connect(duckdb_path)
 
+    def configure_compiled_workload(self, dataset, *, metadata=None, extension_directory=None, property_graph_ddl=None, **kwargs):
+        self._compiled_mode = True
+        if metadata is None and self._conn is not None:
+            try:
+                metadata = dict(self._conn.execute('SELECT key, value FROM cpq_metadata').fetchall())
+            except Exception:
+                metadata = None
+        self._compiled_metadata = metadata or {}
+        if self._conn is None:
+            raise ValueError("DuckDB connection is not initialized")
+        tables = {row[0] for row in self._conn.execute("SHOW TABLES").fetchall()}
+        if not {"cpq_nodes", "cpq_edges"} <= tables:
+            raise ValueError("Missing normalized cpq_nodes/cpq_edges tables")
+        if extension_directory:
+            self._extension_directory = str(Path(extension_directory).resolve())
+            self._conn.execute("SET extension_directory='" + self._extension_directory.replace("'", "''") + "'")
+        if property_graph_ddl:
+            version = tuple(int(part) for part in self._duckdb.__version__.split('.')[:2])
+            if version >= (1, 5):
+                raise ValueError('This DuckPGQ workload requires DuckDB 1.4.4; DuckDB 1.5.x may crash while loading duckpgq')
+            self._conn.execute('LOAD duckpgq')
+            try:
+                self._conn.execute(property_graph_ddl)
+            except Exception as exc:
+                if "already exists" not in str(exc).lower():
+                    raise
+                description = self._conn.execute('DESCRIBE PROPERTY GRAPH cpq_graph').fetchall()
+                expected = {
+                    'cpq_nodes': ('cpq_graph', 'cpq_nodes', 'cpq_nodes', True,
+                                  None, None, None, None, None, None),
+                    'cpq_edges': ('cpq_graph', 'cpq_edges', 'cpq_edges', False,
+                                  'cpq_nodes', ['id'], ['src'], 'cpq_nodes', ['id'], ['dst']),
+                }
+                valid = len(description) == 2 and all(
+                    row[1] in expected and tuple(row[:10]) == expected[row[1]]
+                    and row[10] is None and row[11] is None
+                    and row[12] in (None, '') and row[13] in (None, '', 'main')
+                    for row in description
+                )
+                if not valid:
+                    raise ValueError('Existing cpq_graph has an incompatible schema; refusing to replace it') from exc
+
     def _scaffold_duration(self, query_text: str, start_id: str) -> float:
         digest = hashlib.sha256(f"duckpgq|{start_id}|{query_text}".encode("utf-8")).digest()
         value = int.from_bytes(digest[:4], byteorder="big")
         return round(1.5 + (value % 10000) / 900.0, 3)
 
-    def sample_start_nodes(self, dataset: DatasetConfig, sample_size: int) -> list[str]:
+    def sample_start_nodes(self, dataset: DatasetConfig, sample_size: int, seed: int | None = None) -> list[str]:
         if self._allow_scaffold:
             return [f"dp_{dataset.name}_{i}" for i in range(sample_size)]
         if self._conn is None:
             raise NotImplementedError("DuckPGQ connection is not initialized")
 
+        if self._compiled_mode:
+            rows = self._conn.execute(
+                "SELECT qm_id FROM cpq_nodes WHERE strpos(labels, ?) > 0 ORDER BY qm_id",
+                ["|" + dataset.start_label + "|"]
+            ).fetchall()
+            pool = [str(row[0]) for row in rows]
+            if len(pool) < sample_size:
+                raise ValueError(f"Need {sample_size} unique starting nodes, but only {len(pool)} are available")
+            import random
+            return random.Random(seed).sample(pool, sample_size)
         self._ensure_dataset_loaded(dataset)
         self._active_dataset = dataset.name
         nodes_table, _ = self._dataset_tables[dataset.name]
@@ -794,6 +1588,7 @@ class DuckPgqAdapter(EngineAdapter):
         dataset: DatasetConfig,
         template_name: str,
         pattern_name: str,
+        lia: bool = False,
     ) -> QueryResult:
         del query_text
         if self._allow_scaffold:
@@ -815,8 +1610,11 @@ class DuckPgqAdapter(EngineAdapter):
             prop2_col = _quote_ident(dataset.id_property)
             max_depth = _max_depth_for_pattern(pattern_name)
             path_regex = _rpq_to_path_types_regex(pattern_name, dataset.a, dataset.b, dataset.c)
+            LIA_S = 10
+            lia_threshold = dataset.threshold * LIA_S if lia else dataset.threshold
+            end_prop_expr = f"n_end.{prop1_col}"
             template_filter_sql, template_extra_params = _template_sql_where(
-                template_name, dataset.threshold, "duckdb"
+                template_name, lia_threshold, "duckdb", end_prop_expr
             )
 
             start_row = self._conn.execute(
@@ -833,16 +1631,32 @@ class DuckPgqAdapter(EngineAdapter):
             start_min = float(start_p1) if start_p1 is not None else None
             start_max = float(start_p1) if start_p1 is not None else None
 
+            if lia:
+                half_col_expr = f"{LIA_S} * n.{prop1_col} >= 5 * ?::DOUBLE"
+                threshold_col_expr = f"{LIA_S} * abs(?::DOUBLE - n.{prop2_col}) <= ?::DOUBLE"
+            else:
+                half_col_expr = f"n.{prop1_col} >= 0.5 * ?::DOUBLE"
+                threshold_col_expr = f"abs(?::DOUBLE - n.{prop2_col}) <= ?::DOUBLE"
+
             sql = f"""
 WITH RECURSIVE walk AS (
     SELECT
         ?::VARCHAR AS node_id,
         0::INTEGER AS depth,
         ''::VARCHAR AS path_types,
+        ?::DOUBLE AS start_v,
+        ?::DOUBLE AS prev_v,
         ?::DOUBLE AS max_v,
         ?::DOUBLE AS min_v,
         ?::DOUBLE AS sum_v,
         ?::INTEGER AS count_v,
+        TRUE AS all_diff_start,
+        TRUE AS strict_inc,
+        NULL::DOUBLE AS odd_value,
+        FALSE AS odd_set,
+        NULL::DOUBLE AS even_value,
+        FALSE AS even_set,
+        TRUE AS parity_ok,
         TRUE AS ok3,
         TRUE AS ok5
     UNION ALL
@@ -850,6 +1664,8 @@ WITH RECURSIVE walk AS (
         e.to_id,
         w.depth + 1,
         CASE WHEN w.path_types = '' THEN e.rel_type ELSE w.path_types || ',' || e.rel_type END,
+        w.start_v,
+        CASE WHEN n.{prop1_col} IS NULL THEN w.prev_v ELSE n.{prop1_col} END,
         CASE
             WHEN n.{prop1_col} IS NULL THEN w.max_v
             WHEN w.max_v IS NULL THEN n.{prop1_col}
@@ -862,13 +1678,47 @@ WITH RECURSIVE walk AS (
         END,
         w.sum_v + COALESCE(n.{prop1_col}, 0.0),
         w.count_v + CASE WHEN n.{prop1_col} IS NULL THEN 0 ELSE 1 END,
+        w.all_diff_start
+            AND n.{prop1_col} IS NOT NULL
+            AND w.start_v IS NOT NULL
+            AND n.{prop1_col} <> w.start_v,
+        w.strict_inc
+            AND n.{prop1_col} IS NOT NULL
+            AND w.prev_v IS NOT NULL
+            AND n.{prop1_col} > w.prev_v,
+        CASE
+            WHEN ((w.depth + 1) % 2) = 1 AND n.{prop1_col} IS NOT NULL AND NOT w.odd_set THEN n.{prop1_col}
+            ELSE w.odd_value
+        END,
+        CASE
+            WHEN ((w.depth + 1) % 2) = 1 THEN (w.odd_set OR n.{prop1_col} IS NOT NULL)
+            ELSE w.odd_set
+        END,
+        CASE
+            WHEN ((w.depth + 1) % 2) = 0 AND n.{prop1_col} IS NOT NULL AND NOT w.even_set THEN n.{prop1_col}
+            ELSE w.even_value
+        END,
+        CASE
+            WHEN ((w.depth + 1) % 2) = 0 THEN (w.even_set OR n.{prop1_col} IS NOT NULL)
+            ELSE w.even_set
+        END,
+        w.parity_ok
+            AND n.{prop1_col} IS NOT NULL
+            AND CASE
+                WHEN ((w.depth + 1) % 2) = 1 THEN
+                    (NOT w.odd_set OR n.{prop1_col} = w.odd_value)
+                    AND (NOT w.even_set OR n.{prop1_col} <> w.even_value)
+                ELSE
+                    (NOT w.even_set OR n.{prop1_col} = w.even_value)
+                    AND (NOT w.odd_set OR n.{prop1_col} <> w.odd_value)
+            END,
         w.ok3 AND (
             n.{prop1_col} IS NOT NULL
             AND n.{prop2_col} IS NOT NULL
             AND (?::DOUBLE IS NOT NULL)
             AND (?::DOUBLE IS NOT NULL)
-            AND n.{prop1_col} >= 0.5 * ?::DOUBLE
-            AND abs(?::DOUBLE - n.{prop2_col}) <= ?::DOUBLE
+            AND {half_col_expr}
+            AND {threshold_col_expr}
         ),
         w.ok5 AND (
             n.{prop1_col} IS NOT NULL
@@ -894,6 +1744,8 @@ LIMIT 1
 
             params = [
                 start_id,
+                start_p1,
+                start_p1,
                 start_max,
                 start_min,
                 start_sum,
@@ -902,18 +1754,19 @@ LIMIT 1
                 start_p2,
                 start_p1,
                 start_p2,
-                dataset.threshold,
+                lia_threshold,
                 start_p1,
                 start_p2,
                 start_p1,
                 start_p2,
-                dataset.threshold,
+                lia_threshold,
                 max_depth,
                 dataset.a,
                 dataset.b,
                 dataset.c,
                 dataset.end_label,
                 path_regex,
+                *([start_id] if template_name == "condition_cycle_preserve_amount" else []),
                 *template_extra_params,
             ]
 
@@ -938,6 +1791,40 @@ LIMIT 1
             getattr(self._duckdb, "Error", RuntimeError),
         ) as exc:
             return QueryResult(duration_ms=0.0, record_count=0, status="error", error=str(exc))
+
+    def execute_compiled_query(
+        self, query_text, start_id, timeout_seconds, dataset=None,
+        template_name="", pattern_name="", **kwargs,
+    ) -> QueryResult:
+        """Execute a prepared SQL/SQL-PGQ alternative on the live connection."""
+        del start_id, dataset, template_name, pattern_name, kwargs
+        if self._allow_scaffold:
+            return QueryResult(self._scaffold_duration(query_text, ""), 1, "ok", "")
+        if (
+            self._compiled_mode
+            and self._duckdb_path != ":memory:"
+            and self._extension_directory is not None
+        ):
+            if self._conn is not None:
+                self._conn.close()
+                self._conn = None
+            return _execute_duckpgq_isolated(
+                self._duckdb_path,
+                self._extension_directory,
+                query_text,
+                timeout_seconds,
+                self._query_memory_limit_bytes,
+            )
+        if self._conn is None:
+            return QueryResult(0.0, 0, "error", "DuckDB connection is not initialized")
+        started = time.perf_counter_ns()
+        try:
+            rows = _execute_with_duckdb_timeout(self._conn, query_text, [], timeout_seconds)
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), len(rows), "ok", "")
+        except TimeoutError as exc:
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "timeout", str(exc))
+        except Exception as exc:
+            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "error", str(exc))
 
     def close(self) -> None:
         if self._conn is not None:
@@ -995,7 +1882,7 @@ LIMIT 1
             csv_path = str(file_path).replace("'", "''")
             sql = (
                 f"INSERT INTO {nodes_table} ({insert_sql}) "
-                f"SELECT {select_sql} FROM read_csv_auto('{csv_path}', header=true, all_varchar=true)"
+                f"SELECT {select_sql} FROM read_csv_auto('{csv_path}', header=true, all_varchar=true, parallel=false, ignore_errors=true)"
             )
             self._conn.execute(sql)
 
@@ -1008,7 +1895,7 @@ LIMIT 1
             sql = (
                 f"INSERT INTO {edges_table} (from_id, to_id, rel_type) "
                 f"SELECT from_qm_id, to_qm_id, '{rel_type}' "
-                f"FROM read_csv_auto('{csv_path}', header=true, all_varchar=true)"
+                f"FROM read_csv_auto('{csv_path}', header=true, all_varchar=true, parallel=false, ignore_errors=true)"
             )
             self._conn.execute(sql)
 
@@ -1018,3 +1905,10 @@ LIMIT 1
         self._conn.execute(f"CREATE INDEX idx_{edges_table}_rel ON {edges_table}(rel_type)")
 
         self._dataset_tables[dataset.name] = (nodes_table, edges_table)
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "--duckpgq-query-worker":
+        _duckpgq_query_worker(sys.argv[2], sys.argv[3])
+    else:
+        raise SystemExit("engine_adapters.py is an internal module")

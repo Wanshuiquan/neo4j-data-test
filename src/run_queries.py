@@ -2,6 +2,7 @@ import argparse
 import ast
 import csv
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -13,8 +14,15 @@ from neo4j import GraphDatabase
 from neo4j.exceptions import Neo4jError
 
 
-DEFAULT_QUERY_ROOT = Path("/home/heyang-li/research/MillenniumDB/evaluation/script")
-DEFAULT_RESULTS_DIR = Path(__file__).resolve().parents[1] / "results"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MILLENNIUM_ROOT = Path(os.environ.get("MILLENNIUM_ROOT", str(PROJECT_ROOT.parent / "MillenniumDB")))
+DEFAULT_QUERY_ROOT = Path(
+    os.environ.get(
+        "MILLENNIUM_QUERY_ROOT",
+        str(MILLENNIUM_ROOT / "evaluation" / "script"),
+    )
+)
+DEFAULT_RESULTS_DIR = PROJECT_ROOT / "results"
 SUPPORTED_QUERY_SUFFIXES = {".cypher", ".cql"}
 CYPHER_LIKE_PATTERN = re.compile(
     r"\b(MATCH|CALL|RETURN|CREATE|MERGE|UNWIND|WITH|LOAD\s+CSV|PROFILE|EXPLAIN)\b",

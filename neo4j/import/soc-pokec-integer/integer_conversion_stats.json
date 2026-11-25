@@ -1,0 +1,23 @@
+{
+  "total_converted_values": 6530886,
+  "nodes": {
+    "nodes_people.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/soc-pokec/nodes_people.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/soc-pokec-integer/nodes_people.csv",
+      "total_rows": 1632803,
+      "converted_values": 6530886
+    }
+  },
+  "relationships": {
+    "relationships_Favorite.csv": {
+      "copied": true
+    },
+    "relationships_Follow.csv": {
+      "copied": true
+    },
+    "relationships_FollowAnonymously.csv": {
+      "copied": true
+    }
+  },
+  "scale": 1
+}

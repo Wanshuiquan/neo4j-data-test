@@ -1,21 +1,30 @@
 import argparse
 import csv
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 
-DEFAULT_INPUT_DIR = Path("/home/heyang-li/research/MillenniumDB/evaluation/data")
-DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parents[1] / "neo4j" / "import"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MILLENNIUM_ROOT = Path(os.environ.get("MILLENNIUM_ROOT", str(PROJECT_ROOT.parent / "MillenniumDB")))
+DEFAULT_INPUT_DIR = Path(
+    os.environ.get(
+        "MILLENNIUM_DATA_ROOT",
+        str(MILLENNIUM_ROOT / "evaluation" / "data"),
+    )
+)
+DEFAULT_OUTPUT_DIR = PROJECT_ROOT / "neo4j" / "import"
 DEFAULT_TX_BATCH_SIZE = 200
 
 NODE_PATTERN = re.compile(r"^(N\d+):([^\s]+)(?:\s+(.*))?$")
-EDGE_PATTERN = re.compile(r"^(N\d+)\s*->\s*(N\d+):\s*([^\s]+)(?:\s+(.*))?$")
+EDGE_PATTERN = re.compile(r"^(N\d+)\s*->\s*(N\d+)\s*:\s*([^\s]+)(?:\s+(.*))?$")
 SAFE_IDENTIFIER_PATTERN = re.compile(r"[^0-9A-Za-z_]")
 INTEGER_PATTERN = re.compile(r"^-?\d+$")
 FLOAT_PATTERN = re.compile(r"^-?(?:\d+\.\d+|\d+\.\d*|\.\d+)$")
 NEXT_KEY_PATTERN = re.compile(r"\s+[^\s:]+:")
+RECORD_PREFIX_PATTERN = re.compile(r"^(?:N\d+:[^\s]+|N\d+\s*->\s*N\d+\s*:)")
 
 
 @dataclass
@@ -153,7 +162,62 @@ def write_csv(file_path: Path, fieldnames: list[str], rows: list[dict[str, str]]
             writer.writerow({field: row.get(field, "") for field in fieldnames})
 
 
-def parse_qm_line(line: str, qm_file: Path, line_number: int) -> tuple[str, str, dict[str, str], dict[str, str], dict[str, str], str | None, str | None]:
+def _quotes_unclosed(text: str) -> bool:
+    """Return whether text ends inside a quote, honoring backslash parity."""
+    in_quote = False
+    backslashes = 0
+    for char in text:
+        if char == "\\":
+            backslashes += 1
+            continue
+        if char == '"' and backslashes % 2 == 0:
+            in_quote = not in_quote
+        backslashes = 0
+    return in_quote
+
+
+def iter_qm_records(qm_file: Path):
+    """Yield ``(logical_record, start_line, end_line)`` from physical QM lines.
+
+    A record may span physical lines only while a quoted property is open.  A
+    continuation is never classified by its first character (it may begin
+    with ``N123``), and physical fragments are normalized with one space.
+    """
+    parts: list[str] = []
+    start_line: int | None = None
+    end_line = 0
+    with qm_file.open(encoding="utf-8") as handle:
+        for physical_line, raw_line in enumerate(handle, 1):
+            end_line = physical_line
+            fragment = raw_line.rstrip("\r\n")
+            if not fragment.strip():
+                if not parts:
+                    continue
+                # Blank physical lines inside a quoted record are separators,
+                # not records; keep the logical value normalized.
+                continue
+            if start_line is None:
+                start_line = physical_line
+            parts.append(fragment.strip())
+            logical = " ".join(parts)
+            if _quotes_unclosed(logical):
+                continue
+            if not RECORD_PREFIX_PATTERN.match(logical):
+                raise ValueError(
+                    f"Unsupported QM syntax in {qm_file} at physical lines "
+                    f"{start_line}-{physical_line}: {logical}"
+                )
+            yield logical, start_line, physical_line
+            parts = []
+            start_line = None
+    if parts and start_line is not None:
+        raise ValueError(
+            f"Unterminated quoted QM record in {qm_file} at physical lines "
+            f"{start_line}-{end_line}"
+        )
+
+
+def parse_qm_line(line: str, qm_file: Path, line_number: int | str) -> tuple[str, str, dict[str, str], dict[str, str], dict[str, str], str | None, str | None]:
     """Parse one QM record and return a normalized tuple for nodes/relationships."""
     node_match = NODE_PATTERN.match(line)
     if node_match:
@@ -175,27 +239,23 @@ def collect_schema(qm_file: Path, memory_monitor: MemoryMonitor) -> tuple[dict[s
     node_tables: dict[str, EntityTable] = {}
     edge_tables: dict[str, EntityTable] = {}
 
-    with qm_file.open("r", encoding="utf-8") as handle:
-        for line_number, raw_line in enumerate(handle, start=1):
-            if line_number % 100_000 == 0:
-                memory_monitor.sample(f"schema pass line {line_number} of {qm_file.name}")
+    for line, start_line, end_line in iter_qm_records(qm_file):
+        if end_line % 100_000 == 0:
+            memory_monitor.sample(f"schema pass line {end_line} of {qm_file.name}")
 
-            line = raw_line.strip()
-            if not line:
-                continue
+        line_number = start_line if start_line == end_line else f"{start_line}-{end_line}"
+        kind, type_name, _, property_types, property_names, _, _ = parse_qm_line(
+            line, qm_file, line_number
+        )
 
-            kind, type_name, _, property_types, property_names, _, _ = parse_qm_line(
-                line, qm_file, line_number
-            )
-
-            if kind == "node":
-                label_key = sanitize_identifier(type_name)
-                table = node_tables.setdefault(label_key, EntityTable(name=label_key, original_name=type_name))
-                table.register_row(property_types, property_names)
-            else:
-                rel_key = sanitize_identifier(type_name)
-                table = edge_tables.setdefault(rel_key, EntityTable(name=rel_key, original_name=type_name))
-                table.register_row(property_types, property_names)
+        if kind == "node":
+            label_key = sanitize_identifier(type_name)
+            table = node_tables.setdefault(label_key, EntityTable(name=label_key, original_name=type_name))
+            table.register_row(property_types, property_names)
+        else:
+            rel_key = sanitize_identifier(type_name)
+            table = edge_tables.setdefault(rel_key, EntityTable(name=rel_key, original_name=type_name))
+            table.register_row(property_types, property_names)
 
     memory_monitor.sample(f"schema pass end for {qm_file.name}")
     return node_tables, edge_tables
@@ -232,24 +292,20 @@ def stream_rows_to_csv(
             writer.writeheader()
             edge_writers[key] = writer
 
-        with qm_file.open("r", encoding="utf-8") as handle:
-            for line_number, raw_line in enumerate(handle, start=1):
-                if line_number % 100_000 == 0:
-                    memory_monitor.sample(f"csv pass line {line_number} of {qm_file.name}")
+        for line, start_line, end_line in iter_qm_records(qm_file):
+            if end_line % 100_000 == 0:
+                memory_monitor.sample(f"csv pass line {end_line} of {qm_file.name}")
 
-                line = raw_line.strip()
-                if not line:
-                    continue
+            line_number = start_line if start_line == end_line else f"{start_line}-{end_line}"
+            kind, type_name, properties, _, _, qm_id, _ = parse_qm_line(line, qm_file, line_number)
 
-                kind, type_name, properties, _, _, qm_id, _ = parse_qm_line(line, qm_file, line_number)
-
-                if kind == "node":
-                    key = sanitize_identifier(type_name)
-                    row = {"qm_id": qm_id, **properties}
-                    node_writers[key].writerow(row)
-                else:
-                    key = sanitize_identifier(type_name)
-                    edge_writers[key].writerow(properties)
+            if kind == "node":
+                key = sanitize_identifier(type_name)
+                row = {"qm_id": qm_id, **properties}
+                node_writers[key].writerow(row)
+            else:
+                key = sanitize_identifier(type_name)
+                edge_writers[key].writerow(properties)
 
         memory_monitor.sample(f"csv pass end for {qm_file.name}")
     finally:

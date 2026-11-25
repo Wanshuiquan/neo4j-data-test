@@ -1,0 +1,63 @@
+{
+  "dataset": "soc-pokec-integer",
+  "nodes": {
+    "people": {
+      "label": "people",
+      "file": "nodes_people.csv",
+      "properties": [
+        {
+          "name": "public",
+          "original_name": "public",
+          "type": "integer"
+        },
+        {
+          "name": "completion_percentage",
+          "original_name": "completion_percentage",
+          "type": "integer"
+        },
+        {
+          "name": "gender",
+          "original_name": "gender",
+          "type": "integer"
+        },
+        {
+          "name": "region",
+          "original_name": "region",
+          "type": "string"
+        },
+        {
+          "name": "AGE",
+          "original_name": "AGE",
+          "type": "integer"
+        },
+        {
+          "name": "last_login",
+          "original_name": "last_login",
+          "type": "string"
+        },
+        {
+          "name": "registration",
+          "original_name": "registration",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "relationships": {
+    "Favorite": {
+      "type": "Favorite",
+      "file": "relationships_Favorite.csv",
+      "properties": []
+    },
+    "Follow": {
+      "type": "Follow",
+      "file": "relationships_Follow.csv",
+      "properties": []
+    },
+    "FollowAnonymously": {
+      "type": "FollowAnonymously",
+      "file": "relationships_FollowAnonymously.csv",
+      "properties": []
+    }
+  }
+}

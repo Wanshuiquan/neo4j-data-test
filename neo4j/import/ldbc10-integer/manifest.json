@@ -1,0 +1,366 @@
+{
+  "dataset": "ldbc10-integer",
+  "nodes": {
+    "Forum": {
+      "label": "Forum",
+      "file": "nodes_Forum.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "creationDate",
+          "original_name": "creationDate",
+          "type": "integer"
+        },
+        {
+          "name": "title",
+          "original_name": "title",
+          "type": "string"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        }
+      ]
+    },
+    "Message": {
+      "label": "Message",
+      "file": "nodes_Message.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "content",
+          "original_name": "content",
+          "type": "string"
+        },
+        {
+          "name": "length",
+          "original_name": "length",
+          "type": "integer"
+        },
+        {
+          "name": "locationIP",
+          "original_name": "locationIP",
+          "type": "string"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        },
+        {
+          "name": "browserUsed",
+          "original_name": "browserUsed",
+          "type": "string"
+        },
+        {
+          "name": "creationDate",
+          "original_name": "creationDate",
+          "type": "integer"
+        }
+      ]
+    },
+    "Organisation": {
+      "label": "Organisation",
+      "file": "nodes_Organisation.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        }
+      ]
+    },
+    "Person": {
+      "label": "Person",
+      "file": "nodes_Person.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "locationIP",
+          "original_name": "locationIP",
+          "type": "string"
+        },
+        {
+          "name": "browserUsed",
+          "original_name": "browserUsed",
+          "type": "string"
+        },
+        {
+          "name": "creationDate",
+          "original_name": "creationDate",
+          "type": "integer"
+        },
+        {
+          "name": "speaks",
+          "original_name": "speaks",
+          "type": "string"
+        },
+        {
+          "name": "email",
+          "original_name": "email",
+          "type": "string"
+        },
+        {
+          "name": "firstName",
+          "original_name": "firstName",
+          "type": "string"
+        },
+        {
+          "name": "lastName",
+          "original_name": "lastName",
+          "type": "string"
+        },
+        {
+          "name": "birthday",
+          "original_name": "birthday",
+          "type": "integer"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        },
+        {
+          "name": "gender",
+          "original_name": "gender",
+          "type": "string"
+        }
+      ]
+    },
+    "Place": {
+      "label": "Place",
+      "file": "nodes_Place.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        }
+      ]
+    },
+    "Post": {
+      "label": "Post",
+      "file": "nodes_Post.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "content",
+          "original_name": "content",
+          "type": "string"
+        },
+        {
+          "name": "locationIP",
+          "original_name": "locationIP",
+          "type": "string"
+        },
+        {
+          "name": "language",
+          "original_name": "language",
+          "type": "string"
+        },
+        {
+          "name": "browserUsed",
+          "original_name": "browserUsed",
+          "type": "string"
+        },
+        {
+          "name": "creationDate",
+          "original_name": "creationDate",
+          "type": "integer"
+        },
+        {
+          "name": "length",
+          "original_name": "length",
+          "type": "integer"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        },
+        {
+          "name": "imageFile",
+          "original_name": "imageFile",
+          "type": "string"
+        }
+      ]
+    },
+    "Tag": {
+      "label": "Tag",
+      "file": "nodes_Tag.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        }
+      ]
+    },
+    "TagClass": {
+      "label": "TagClass",
+      "file": "nodes_TagClass.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        }
+      ]
+    },
+    "University": {
+      "label": "University",
+      "file": "nodes_University.csv",
+      "properties": [
+        {
+          "name": "id",
+          "original_name": "id",
+          "type": "integer"
+        },
+        {
+          "name": "name",
+          "original_name": "name",
+          "type": "string"
+        },
+        {
+          "name": "uid",
+          "original_name": "uid",
+          "type": "integer"
+        }
+      ]
+    }
+  },
+  "relationships": {
+    "CONTAINER_OF": {
+      "type": "CONTAINER_OF",
+      "file": "relationships_CONTAINER_OF.csv",
+      "properties": []
+    },
+    "HAS_CREATOR": {
+      "type": "HAS_CREATOR",
+      "file": "relationships_HAS_CREATOR.csv",
+      "properties": []
+    },
+    "HAS_INTEREST": {
+      "type": "HAS_INTEREST",
+      "file": "relationships_HAS_INTEREST.csv",
+      "properties": []
+    },
+    "HAS_MEMBER": {
+      "type": "HAS_MEMBER",
+      "file": "relationships_HAS_MEMBER.csv",
+      "properties": []
+    },
+    "HAS_MODERATOR": {
+      "type": "HAS_MODERATOR",
+      "file": "relationships_HAS_MODERATOR.csv",
+      "properties": []
+    },
+    "HAS_TAG": {
+      "type": "HAS_TAG",
+      "file": "relationships_HAS_TAG.csv",
+      "properties": []
+    },
+    "HAS_TYPE": {
+      "type": "HAS_TYPE",
+      "file": "relationships_HAS_TYPE.csv",
+      "properties": []
+    },
+    "IS_LOCATED_IN": {
+      "type": "IS_LOCATED_IN",
+      "file": "relationships_IS_LOCATED_IN.csv",
+      "properties": []
+    },
+    "IS_PART_OF": {
+      "type": "IS_PART_OF",
+      "file": "relationships_IS_PART_OF.csv",
+      "properties": []
+    },
+    "IS_SUBCLASS_OF": {
+      "type": "IS_SUBCLASS_OF",
+      "file": "relationships_IS_SUBCLASS_OF.csv",
+      "properties": []
+    },
+    "KNOWS": {
+      "type": "KNOWS",
+      "file": "relationships_KNOWS.csv",
+      "properties": []
+    },
+    "LIKES": {
+      "type": "LIKES",
+      "file": "relationships_LIKES.csv",
+      "properties": []
+    },
+    "REPLY_OF": {
+      "type": "REPLY_OF",
+      "file": "relationships_REPLY_OF.csv",
+      "properties": []
+    },
+    "STUDY_AT": {
+      "type": "STUDY_AT",
+      "file": "relationships_STUDY_AT.csv",
+      "properties": []
+    },
+    "WORK_AT": {
+      "type": "WORK_AT",
+      "file": "relationships_WORK_AT.csv",
+      "properties": []
+    }
+  }
+}

@@ -1,3 +1,28 @@
+# Local experiment batches: publish only explicitly audited release manifests.
+/.millennium-*/
+/.duckpgq-ext-*/
+/logs/
+/copilot-history/
+/.pytest_cache/
+/.mypy_cache/
+/.ruff_cache/
+*.orig
+*.rej
+run.lock
+
+# Databases and generated data remain local, including future batch layouts.
+*.duckdb
+*.duckdb.*
+*.db
+*.db-wal
+*.db-shm
+*.wal
+/neo4j/data/
+/neo4j/logs/
+/neo4j/import/**/*.csv
+
+# Ignore rules do not delete, back up, or untrack existing files.
+
 # Python
 __pycache__/
 *.py[cod]

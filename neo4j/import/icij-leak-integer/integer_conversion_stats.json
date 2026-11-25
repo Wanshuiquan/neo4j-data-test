@@ -1,0 +1,86 @@
+{
+  "total_converted_values": 2410920,
+  "nodes": {
+    "nodes_Entity.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak/nodes_Entity.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak-integer/nodes_Entity.csv",
+      "total_rows": 785124,
+      "converted_values": 1287578
+    },
+    "nodes_Address.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak/nodes_Address.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak-integer/nodes_Address.csv",
+      "total_rows": 374955,
+      "converted_values": 374955
+    },
+    "nodes_Intermediary.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak/nodes_Intermediary.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak-integer/nodes_Intermediary.csv",
+      "total_rows": 24606,
+      "converted_values": 24606
+    },
+    "nodes_Officer.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak/nodes_Officer.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak-integer/nodes_Officer.csv",
+      "total_rows": 719723,
+      "converted_values": 719723
+    },
+    "nodes_Intermediary_Officer.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak/nodes_Intermediary_Officer.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak-integer/nodes_Intermediary_Officer.csv",
+      "total_rows": 1139,
+      "converted_values": 1139
+    },
+    "nodes_Other.csv": {
+      "source": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak/nodes_Other.csv",
+      "output": "/home/heyang-li/research/neo4j-evaluation/neo4j/import/icij-leak-integer/nodes_Other.csv",
+      "total_rows": 2919,
+      "converted_values": 2919
+    }
+  },
+  "relationships": {
+    "relationships_registered_address.csv": {
+      "copied": true
+    },
+    "relationships_officer_of.csv": {
+      "copied": true
+    },
+    "relationships_intermediary_of.csv": {
+      "copied": true
+    },
+    "relationships_underlying.csv": {
+      "copied": true
+    },
+    "relationships_similar.csv": {
+      "copied": true
+    },
+    "relationships_same_as.csv": {
+      "copied": true
+    },
+    "relationships_same_name_as.csv": {
+      "copied": true
+    },
+    "relationships_same_id_as.csv": {
+      "copied": true
+    },
+    "relationships_connected_to.csv": {
+      "copied": true
+    },
+    "relationships_same_address_as.csv": {
+      "copied": true
+    },
+    "relationships_same_company_as.csv": {
+      "copied": true
+    },
+    "relationships_same_intermediary_as.csv": {
+      "copied": true
+    },
+    "relationships_similar_company_as.csv": {
+      "copied": true
+    },
+    "relationships_probably_same_officer_as.csv": {
+      "copied": true
+    }
+  },
+  "scale": 1
+}

@@ -1,5 +1,29 @@
 # Benchmarking List Processing with MillenniumDB datasets and queries
 
+This repository is organized around three reproducible workflows:
+
+1. **Smoke validation:** run the formal Pokec 10-start gate with
+   `DATASET_ORDER=pokec SAMPLE_SIZE=10` using
+   [`scripts/run_millennium_full.sh`](scripts/run_millennium_full.sh).
+2. **Full experiment:** run the six-dataset, three-engine, D1--D12,
+   12-template, two-profile workload with 100 starts per group in a new
+   `RUN_ROOT`.
+3. **Paper-result audit:** audit one selected batch, then inspect the
+   publication allowlist and staged blobs.
+
+The complete commands and source/data provenance rules are in
+[`docs/reproducibility.md`](docs/reproducibility.md). The paper-result audit is
+documented in [`docs/result-audit.md`](docs/result-audit.md), the table/figure
+provenance map in [`docs/paper-data-map.md`](docs/paper-data-map.md), and the
+third-party dependency record in [`THIRD_PARTY.md`](THIRD_PARTY.md).
+
+Set `MILLENNIUM_ROOT` to the sibling MillenniumDB checkout before using the
+source workload examples:
+
+```bash
+export MILLENNIUM_ROOT="${MILLENNIUM_ROOT:-../MillenniumDB}"
+```
+
 This repository contains a practical comparison workflow for loading MillenniumDB `.qm` datasets into Neo4j and benchmarking Cypher, GQL and SQL/PGQ queries.
 
 # DATASETS
@@ -24,14 +48,17 @@ Datasets used for benchmark experiments are available on Zenodo:
 
 ## Important limitation
 
-The workload files in `/home/heyang-li/research/MillenniumDB/evaluation/script` are MillenniumDB-specific Python modules and query strings, not Cypher. They cannot be sent directly to Neo4j without translation. The benchmark runner will detect those files and record them as skipped rather than pretending to execute them.
+The workload files in `${MILLENNIUM_ROOT}/evaluation/script` are MillenniumDB-specific Python modules and query strings, not Cypher. They cannot be sent directly to Neo4j without translation. The benchmark runner will detect those files and record them as skipped rather than pretending to execute them.
 
 ## Setup
 
 1. Install Python dependencies.
 
 ```bash
-python3 -m pip install -r requirements.txt
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+# Optional test dependency:
+.venv/bin/python -m pip install pytest
 ```
 
 1. Start Neo4j.
@@ -134,7 +161,24 @@ Results are written to `neo4j-results/by-engine/<engine>/...` as both CSV and JS
 
 ## Benchmark template workload across engines
 
-Use the template benchmark runner to execute the fixed 5 templates x 12 patterns workload.
+Use the template benchmark runner to execute workload families over 12 path patterns.
+
+- `--template-group regular`: original 5 templates
+- `--template-group conditions`: new condition group
+- `--template-group all`: both groups
+
+The new `conditions` group includes:
+
+- all values different than the first one
+- increasing values along the path
+- sum of all values below threshold
+- odd/even edge-position values constant by parity and different across parity
+- cycle path that starts/ends at the same node and preserves the amount
+
+Arithmetic mode:
+
+- default (or `--lra`): floating-point LRA
+- `--lia`: integer-scaled LIA (uses `*-integer` datasets)
 
 Neo4j:
 
@@ -142,13 +186,37 @@ Neo4j:
 python3 src/benchmark_template_queries.py --engine neo4j --datasets ldbc01 --sample-size 100
 ```
 
-Graphlite (separate entrypoint):
+Neo4j, new condition group in LRA:
+
+```bash
+python3 src/benchmark_template_queries.py --engine neo4j --template-group conditions --lra --datasets ldbc01 --sample-size 100
+```
+
+Neo4j, new condition group in LIA:
+
+```bash
+python3 src/benchmark_template_queries.py --engine neo4j --template-group conditions --lia --datasets ldbc01 --sample-size 100
+```
+
+Legacy GraphLite (separate entrypoint; not an active baseline):
 
 ```bash
 python3 src/benchmark_graphlite_queries.py --datasets ldbc01 --sample-size 100 --skip-import
 ```
 
-Optional scaffold mode (synthetic timings):
+Legacy GraphLite, new condition group in LRA:
+
+```bash
+python3 src/benchmark_graphlite_queries.py --template-group conditions --lra --datasets ldbc01 --sample-size 100 --skip-import
+```
+
+Legacy GraphLite, new condition group in LIA:
+
+```bash
+python3 src/benchmark_graphlite_queries.py --template-group conditions --lia --datasets ldbc01 --sample-size 100 --skip-import
+```
+
+Legacy GraphLite optional scaffold mode (synthetic timings):
 
 ```bash
 python3 src/benchmark_graphlite_queries.py --datasets ldbc01 --sample-size 100 --skip-import --allow-scaffold
@@ -158,6 +226,18 @@ DuckPGQ (separate entrypoint):
 
 ```bash
 python3 src/benchmark_duckpgq_queries.py --datasets ldbc01 --sample-size 100 --skip-import
+```
+
+DuckPGQ, new condition group in LRA:
+
+```bash
+python3 src/benchmark_duckpgq_queries.py --template-group conditions --lra --datasets ldbc01 --sample-size 100 --skip-import
+```
+
+DuckPGQ, new condition group in LIA:
+
+```bash
+python3 src/benchmark_duckpgq_queries.py --template-group conditions --lia --datasets ldbc01 --sample-size 100 --skip-import
 ```
 
 Optional scaffold mode (synthetic timings, useful when `duckdb` is not installed):
@@ -192,12 +272,215 @@ By default this treats each dataset as an undirected graph over all node types a
 
 For smaller datasets the script computes the exact diameter of the largest connected component. For larger datasets it switches to a bounded `networkit` range computation and records the lower/upper bound in the output.
 
-## Running against the MillenniumDB script directory
+## Release and publication checks
 
-You can point the runner at `/home/heyang-li/research/MillenniumDB/evaluation/script`, but expect it to skip the existing workload because those files are not Cypher:
+Keep the repository in three publication groups:
+
+- code and environment: `src/`, `tests/`, the full launcher, dependencies, and Compose files;
+- reproduction and metadata: `README.md`, `docs/`, import manifests, and download/checksum instructions;
+- paper provenance: the selected result archive, audit report, protocol/status files, and table/figure mapping.
+
+Do not use `git add .`: generated databases, CSV inputs, caches, historical
+batches, logs, and local development records remain outside the normal commit.
+The inventory is read-only by default:
 
 ```bash
-python3 src/run_queries.py --query-root /home/heyang-li/research/MillenniumDB/evaluation/script
+python3 scripts/publication_inventory.py
+python3 scripts/publication_inventory.py --check-staged
+```
+
+`--check-staged` checks staged blobs only. An empty index is reported as empty
+and is not a release approval. Audit a selected candidate batch before using
+its numbers in a paper:
+
+```bash
+python3 scripts/audit_paper_results.py \
+  --batch .millennium-query-refresh-full-100-v3 \
+  --json-out release/paper-results-audit.json \
+  --markdown-out release/paper-results-audit.md
+```
+
+The candidate batch is not final merely because its phase processes exited
+with code zero; inspect the audit counters and raw logs.
+
+## Running against the MillenniumDB script directory
+
+You can point the runner at `${MILLENNIUM_ROOT}/evaluation/script`, but expect it to skip the existing workload because those files are not Cypher:
+
+```bash
+python3 src/run_queries.py --query-root ${MILLENNIUM_ROOT}/evaluation/script
 ```
 
 To compare Neo4j with MillenniumDB on the same workload, you still need translated Cypher equivalents of the MillenniumDB queries.
+
+## MillenniumDB D1-D12 benchmark
+
+`src/benchmark_millennium_queries.py` is a thin runner/exporter for the source
+`regular01`--`regular12` workload. It reuses `benchmark_core.py` and the existing
+Neo4j, Spanner Omni and DuckPGQ adapters. Queries are unbounded by default;
+`--max-depth 0..8` explicitly selects finite branch expansion for tests.
+The runner preserves source/register semantics and
+writes one manifest plus executable branch file per arithmetic/constraint /
+template/profile combination. `all --query-profile both` produces 288
+combinations (24 constraint/profile groups × 12 regular templates).
+
+| Arithmetic | Constraints | Queries per dataset/profile |
+| --- | --- | ---: |
+| LRA | D1–D3 | 36 |
+| LIA | D4–D6 | 36 |
+| NRA | D7–D9 | 36 |
+| NIA | D10–D12 | 36 |
+
+The source configuration is loaded from the sibling MillenniumDB repository's
+`evaluation/query_suite.py`. Both `simple` and `complex` profiles are run by
+default when `--query-profile both` is selected; profile is part of the result
+directory and aggregation key. It supplies all six datasets'
+labels, edge types, two attribute names and thresholds. This workload does
+not use the older `regular`/`conditions` templates above.
+
+`--export-dir` is export-only and never connects to an engine. Without
+`--export-dir`, the runner executes the generated branches and records
+status, duration and existence hits. Neo4j accepts `--uri`, `--user`,
+`--password`, and `--database`; Spanner Omni accepts `--spanner-endpoint`, `--spanner-project`, `--spanner-instance`, `--spanner-database`, and `--spanner-container`; DuckDB/DuckPGQ accept `--duckdb-path` and
+`--extension-directory`. `--timeout-seconds` bounds each query and `--seed`
+makes sampling deterministic. `--allow-unverified-data` is required for a
+test graph without matching metadata.
+
+Export example:
+
+```bash
+python3 src/benchmark_millennium_queries.py --engine neo4j --arith all \
+  --query-profile both --datasets ldbc01 --export-dir millennium-export
+python3 src/benchmark_millennium_queries.py --engine duckpgq --arith lia \
+  --datasets telecom --export-dir millennium-export-pgq
+```
+
+Set artifact paths through environment variables so commands do not depend on this machine's `/tmp` layout:
+
+```bash
+export CPQ_TMP="${CPQ_TMP:-/tmp/cpq}"
+export DUCKPGQ_PYTHON="${DUCKPGQ_PYTHON:-python3}"
+export DUCKPGQ_EXTENSION_DIR="${DUCKPGQ_EXTENSION_DIR:-}"
+```
+
+Prepare an isolated normalized database first:
+
+```bash
+python3 src/prepare_millennium_duckdb.py --dataset ldbc01 --arith lra \
+  --qm ../MillenniumDB/evaluation/data/ldbc01.qm \
+  --database ${CPQ_TMP}/ldbc01-lra.duckdb
+```
+
+Prepare a Spanner Omni import bundle from the normalized database:
+
+```bash
+.venv/bin/python src/prepare_spanner_omni_import.py \
+  --database ${CPQ_TMP}/ldbc01-lra.duckdb \
+  --output ${CPQ_TMP}/spanner-bundle \
+  --numeric-mode REAL --dataset ldbc01 \
+  --target-database cpq_ldbc01_real \
+  --file-prefix file:///spanner/import/ldbc01_real
+```
+
+After copying the bundle into the Omni container at `/spanner/import/ldbc01_real`, create the database/schema and run native CSV import:
+
+```bash
+docker exec cpq-millennium-full-spanneromni /google/spanner/bin/spanner databases create cpq_ldbc01_real --deployment-endpoint=127.0.0.1:15000
+.venv/bin/python src/apply_spanner_omni_schema.py --schema ${CPQ_TMP}/spanner-bundle/schema.sql --database cpq_ldbc01_real --endpoint 127.0.0.1:15000 --project default --instance default
+docker exec cpq-millennium-full-spanneromni /google/spanner/bin/spanner databases import cpq_ldbc01_real --url=file:///spanner/import/ldbc01_real --format=csv --deployment-endpoint=127.0.0.1:15000
+```
+
+The full launcher performs these steps, validates native totals and label/kind group counts, and writes a reusable provenance marker only after validation succeeds.
+
+Run a small LRA workload on the prepared graph:
+
+```bash
+.venv/bin/python src/benchmark_millennium_queries.py --engine neo4j \
+  --datasets ldbc01 --arith lra --sample-size 1 \
+  --data-metadata ${CPQ_TMP}/neo4j-metadata.json --results-dir ${CPQ_TMP}/results-neo4j
+
+.venv/bin/python src/benchmark_millennium_queries.py --engine spanner \
+  --datasets ldbc01 --arith lra --max-depth 3 --start-ids N0 \
+  --spanner-database cpq_ldbc01_real \
+  --spanner-container cpq-millennium-full-spanneromni \
+  --spanner-metadata ${CPQ_TMP}/spanner-bundle/metadata.json \
+  --results-dir ${CPQ_TMP}/results-spanner
+```
+
+The Spanner Omni command above is an explicitly finite smoke test, not an
+unbounded comparison. For cross-engine comparisons, use identical path modes
+and the same real start IDs via `--start-ids`
+or `--start-ids-file` (a JSON list). `N0` above is illustrative and must exist
+with the source starting label. Spanner Omni requires explicit starts; Neo4j
+and DuckDB can sample, with replacement, from a sorted candidate pool.
+
+`cypher` targets Neo4j, `spanner` targets Spanner Omni, `sql` targets normalized
+DuckDB tables, and `sqlpgq` uses native `GRAPH_TABLE` syntax. DuckPGQ was
+verified with **DuckDB 1.4.4**; the installed extension crashed on DuckDB
+1.5.1. Use a separate compatible environment, as described in the
+[DuckDB graph-query guide](https://duckdb.org/docs/current/guides/sql_features/graph_queries).
+The historical test used a separate DuckPGQ interpreter and extension directory; set `DUCKPGQ_PYTHON` and `DUCKPGQ_EXTENSION_DIR` to your compatible local paths. These are local test artifacts, not bundled dependencies.
+
+```bash
+${DUCKPGQ_PYTHON} src/benchmark_millennium_queries.py \
+  --engine duckpgq --datasets ldbc01 --arith lra --sample-size 1 \
+  --duckdb-path ${CPQ_TMP}/ldbc01-lra.duckdb \
+  --extension-directory ${DUCKPGQ_EXTENSION_DIR} --results-dir ${CPQ_TMP}/results-pgq
+```
+
+Integer telecom inputs must be prepared from the source `.qm` with scale
+1000; legacy x10 `*-integer` bundles are not interchangeable.
+`prepare_millennium_duckdb.py` performs no numeric conversion: supply the
+exact REAL or already converted INT QM used by the source experiment.
+The source integer converter scales decimal literals, not existing integer
+literals. The runner checks dataset, numeric mode and scale metadata;
+REAL and INT experiments therefore use separate prepared data. `--arith all`
+is convenient for export; executing both numeric modes on one synthetic
+fixture requires the explicit `--allow-unverified-data` flag.
+
+The default path mode is unbounded (`max_depth: null`, `path_mode: unbounded`
+in metadata). Neo4j uses segmented `MATCH` clauses with `*0..` /
+`*1..` and preserves formula slots; SQL uses recursive fixed-point `UNION`
+state. Native SQL/PGQ first materializes single-hop `GRAPH_TABLE` adjacency
+into the session temporary table `temp.main.cpq_millennium_adjacency`, then
+runs SQL recursion over that table (the materialization time is included in
+the query). The tested DuckPGQ 1.4.4 build segfaults when `GRAPH_TABLE` is
+nested inside recursive `WITH`, even with `AS MATERIALIZED`, so it is intentionally two
+statements. These are not native unbounded path-arithmetic operators.
+Spanner Omni cannot currently express the complete unbounded arithmetic workload:
+its quantified path syntax and several horizontal array aggregations are limited.
+The runner therefore uses an explicit finite approximation for Spanner only: when
+`--max-depth` is omitted, `--spanner-max-hops` defaults to `100` and generated
+quantifiers use `{1,100}`. Results are labeled
+`requested_path_mode=unbounded`, `path_mode=bounded_approximation`, and
+`max_depth=100`; they must not be interpreted as faithful unbounded results.
+Set `--spanner-max-hops N` (where `1 <= N <= 100`) to another positive cap. Neo4j and DuckPGQ retain
+their original unbounded semantics. Omni may still reject generated predicates
+such as lambda-based horizontal aggregations; those are recorded as parser/runtime
+errors rather than silently converted.
+
+For finite tests, `--max-depth` is an explicit truncation boundary. Free source
+parameters are eliminated by interval/intersection constraints over the
+finite branch, not assigned arbitrary constants. `--register-semantics
+source` reproduces the source executor's REAL register int64 truncation;
+`intended` retains floating-point values. Both modes and all hits are reported
+as existence tests with `LIMIT 1`.
+
+Timing is end-to-end logical-query execution until the first witness, including
+Spanner Omni CLI startup for each executed branch. JSON/CSV record `max_depth`,
+`path_mode`, register semantics,
+arithmetic, profile, start ID, hit, status, elapsed time and executed branch
+count. They also record process RSS before/after/peak with an explicit scope:
+`client_process` for Neo4j, `client_process_backend_unavailable` for Spanner Omni,
+and `embedded_engine_process` for DuckDB/DuckPGQ. These are not Neo4j server or
+Spanner Omni container memory measurements. A branch error/timeout remains an
+error/timeout, never a negative hit.
+
+Reproducible local checks:
+
+```bash
+.venv/bin/python -m pytest -q tests/test_millennium_pipeline.py tests/test_millennium_runner.py tests/test_millennium_semantics.py tests/test_millennium_unbounded.py
+```
+
+See [the migration review](docs/millennium-translation-review.md) for source
+semantics, counterexamples and engine validation results.
