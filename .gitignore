@@ -10,6 +10,7 @@
 *.rej
 run.lock
 
+runs/*
 # Databases and generated data remain local, including future batch layouts.
 *.duckdb
 *.duckdb.*
