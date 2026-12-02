@@ -1,6 +1,7 @@
 # Local experiment batches: publish only explicitly audited release manifests.
 /.millennium-*/
 /.duckpgq-ext-*/
+/release/duckpgq-drop-protocol-*/
 /logs/
 /copilot-history/
 /.pytest_cache/
@@ -28,6 +29,8 @@ runs/*
 __pycache__/
 *.py[cod]
 .venv/
+.venv*/
+.DS_Store
 
 # Local artifacts
 .graphlite/

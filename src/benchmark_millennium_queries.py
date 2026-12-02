@@ -17,15 +17,16 @@ from benchmark_core import DatasetConfig, QueryCase, run_query_cases, summarize_
 from engine_adapters import DuckPgqAdapter, Neo4jAdapter
 from spanner_omni_adapter import SpannerOmniAdapter
 from millennium_queries import ALIASES, FAMILIES, PROPERTY_GRAPH_DDL, SOURCE, UnsupportedUnboundedError, branches, source_specs
+from remp.benchmark import build_source_remp, compile_benchmark_remp
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ("pokec", "ldbc01", "ldbc10", "icij-leak", "paradise", "telecom")
 
 
-@lru_cache(maxsize=1)
-def workload_fingerprint() -> str:
+@lru_cache(maxsize=4)
+def workload_fingerprint(translator: str = "legacy") -> str:
     """Hash all authoritative source and translation inputs in stable order."""
-    paths = (
+    paths: list[Path] = [
         SOURCE,
         Path(__file__).with_name("millennium_queries.py"),
         Path(__file__).with_name("millennium_unbounded_cypher.py"),
@@ -33,7 +34,13 @@ def workload_fingerprint() -> str:
         Path(__file__).with_name("millennium_unbounded_spanner.py"),
         Path(__file__),
         ROOT / "scripts" / "run_millennium_full.sh",
-    )
+    ]
+    if translator == "remp":
+        remp_dir = Path(__file__).with_name("remp")
+        paths.extend(
+            remp_dir / name
+            for name in ("ast.py", "parser.py", "automaton.py", "qe.py", "gql_iso.py", "benchmark.py")
+        )
     digest = hashlib.sha256()
     for path in paths:
         path = path.resolve()
@@ -162,16 +169,38 @@ def export_work(args, specs, dialect: str) -> int:
         approximation = args.engine == 'spanner' and args.max_depth is None
         effective_depth = _spanner_max_hops(args) if approximation else args.max_depth
         depth = 'unbounded' if args.max_depth is None and not approximation else str(effective_depth)
-        key = f"{_safe(dataset)}-{fam}-{constraint}-regular{template:02d}-{prof}-depth{depth}-{args.register_semantics}"
+        translator = getattr(args, "translator", "legacy")
+        register_semantics = getattr(args, "register_semantics", None) or "intended"
+        key = f"{_safe(dataset)}-{fam}-{constraint}-regular{template:02d}-{prof}-depth{depth}-{register_semantics}"
         start_id = args.start_ids[0] if args.start_ids else 'N0'
+        source_sha256 = None
+        equivalence_class = None
+        numeric_contract = None
         error = ''
         try:
-            paths = branches(spec, constraint, template, dialect=dialect, max_depth=args.max_depth,
-                             profile=prof, register_semantics=args.register_semantics, start_id=start_id, spanner_max_hops=_spanner_max_hops(args))
+            if translator == "remp":
+                if args.max_depth is not None:
+                    raise ValueError("--translator remp only supports unbounded mode (omit --max-depth)")
+                mql_source = build_source_remp(spec, constraint, template, profile=prof, start_node=start_id)
+                tr = compile_benchmark_remp(
+                    mql_source,
+                    dialect,
+                    spec=spec,
+                    start_id=start_id,
+                    spanner_max_hops=_spanner_max_hops(args),
+                    register_semantics=register_semantics,
+                )
+                source_sha256 = tr.source_sha256
+                equivalence_class = tr.equivalence_class
+                numeric_contract = tr.numeric_contract
+                paths = [tr.setup_sql + "\n" + q for q in tr.queries] if tr.setup_sql else list(tr.queries)
+            else:
+                paths = branches(spec, constraint, template, dialect=dialect, max_depth=args.max_depth,
+                                 profile=prof, register_semantics=register_semantics, start_id=start_id, spanner_max_hops=_spanner_max_hops(args))
         except UnsupportedUnboundedError as exc:
             paths, error = [], str(exc)
             args.unsupported_exports += 1
-        ext = {"cypher": "cypher", "gql": "gql", "sql": "sql", "sqlpgq": "sqlpgq"}[dialect]
+        ext = {"cypher": "cypher", "gql": "gql", "spanner": "gql", "sql": "sql", "sqlpgq": "sqlpgq"}[dialect]
         query_path = out / f"{key}.{ext}"
         if query_path.exists() or (out / f"{key}.json").exists():
             raise FileExistsError(f'Refusing to overwrite export: {query_path}')
@@ -181,15 +210,20 @@ def export_work(args, specs, dialect: str) -> int:
             "dataset": dataset, "source_dataset": spec.name, "arithmetic": fam,
             "constraint": constraint, "template": f"regular{template:02d}",
             "profile": prof, "dialect": dialect, "max_depth": args.max_depth,
-            "register_semantics": args.register_semantics, "branch_count": len(paths),
+            "register_semantics": register_semantics, "branch_count": len(paths),
             "query_file": None if error else query_path.name,
             "status": 'unsupported' if error else 'ready', "error": error,
             "requested_path_mode": 'unbounded' if args.max_depth is None else 'bounded',
             "path_mode": 'bounded_approximation' if approximation else ('unbounded' if args.max_depth is None else 'bounded'),
             "max_depth": effective_depth,
             "start_id": start_id, "execution": "Execute supported query alternatives until one returns a hit",
-            "query_workload_fingerprint": workload_fingerprint(),
+            "query_workload_fingerprint": workload_fingerprint(translator),
         }
+        if translator == "remp":
+            manifest["translator"] = "remp"
+            manifest["source_sha256"] = source_sha256
+            manifest["equivalence_class"] = equivalence_class
+            manifest["numeric_contract"] = numeric_contract
         (out / f"{key}.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         count += 1
     return count
@@ -222,23 +256,44 @@ def execute_work(args, specs, dialect):
                 queries = []
                 approximation = args.engine == 'spanner' and args.max_depth is None
                 effective_depth = _spanner_max_hops(args) if approximation else args.max_depth
+                translator = getattr(args, "translator", "legacy")
+                register_semantics = getattr(args, "register_semantics", None) or "intended"
                 metadata = {'engine': args.engine, 'dialect': dialect, 'dataset': dataset,
                             'arithmetic': fam, 'profile': prof, 'constraint': constraint,
                             'template': f'regular{template:02d}', 'pattern': f'regular{template:02d}', 'max_depth': effective_depth,
                             'requested_path_mode': 'unbounded' if args.max_depth is None else 'bounded',
                             'path_mode': 'bounded_approximation' if approximation else ('unbounded' if args.max_depth is None else 'bounded'),
                             'timeout_seconds': args.timeout_seconds,
-                            'register_semantics': args.register_semantics,
+                            'register_semantics': register_semantics,
                             'data_verified': bool(getattr(adapter, '_compiled_metadata', None)),
                             'sampling_seed': args.seed,
                             'sampling_method': sampling_method,
                             'sampling_pool_size': pool_size,
                             'execution_protocol': getattr(args, 'execution_protocol', 'legacy'),
-                            'query_workload_fingerprint': workload_fingerprint()}
+                            'query_workload_fingerprint': workload_fingerprint(translator)}
                 try:
                     branch_start_id = None if args.engine == "spanner" else start_id
-                    queries = branches(spec, constraint, template, dialect=dialect, start_id=branch_start_id,
-                                       max_depth=args.max_depth, profile=prof, register_semantics=args.register_semantics, spanner_max_hops=_spanner_max_hops(args))
+                    if translator == "remp":
+                        if args.max_depth is not None:
+                            raise ValueError("--translator remp only supports unbounded mode (omit --max-depth)")
+                        start_node = "?from" if branch_start_id is None else branch_start_id
+                        mql_source = build_source_remp(spec, constraint, template, profile=prof, start_node=start_node)
+                        tr = compile_benchmark_remp(
+                            mql_source,
+                            dialect,
+                            spec=spec,
+                            start_id=branch_start_id,
+                            spanner_max_hops=_spanner_max_hops(args),
+                            register_semantics=register_semantics,
+                        )
+                        queries = [tr.setup_sql + "\n" + q for q in tr.queries] if tr.setup_sql else list(tr.queries)
+                        metadata["translator"] = "remp"
+                        metadata["source_sha256"] = tr.source_sha256
+                        metadata["equivalence_class"] = tr.equivalence_class
+                        metadata["numeric_contract"] = tr.numeric_contract
+                    else:
+                        queries = branches(spec, constraint, template, dialect=dialect, start_id=branch_start_id,
+                                           max_depth=args.max_depth, profile=prof, register_semantics=register_semantics, spanner_max_hops=_spanner_max_hops(args))
                 except UnsupportedUnboundedError as exc:
                     metadata['_status'] = 'unsupported'
                     metadata['_error'] = str(exc)
@@ -279,7 +334,10 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--constraint", choices=[f"D{i}" for i in range(1, 13)], help="Run one constraint group")
     p.add_argument("--template", type=int, choices=range(1, 13), help="Run one regular template group")
     p.add_argument("--start-ids", nargs="*", default=[])
-    p.add_argument("--register-semantics", choices=["source", "intended"], default="source")
+    p.add_argument("--register-semantics", choices=["source", "intended"], default="intended",
+                   help="Register semantics: 'intended' (default, matches MillenniumDB double LRA registers) or 'source' (opt-in legacy integer truncation)")
+    p.add_argument("--translator", choices=["remp", "legacy"], default="legacy",
+                   help="Query translator: 'legacy' (millennium_queries) or 'remp' (unified source-REMP compiler)")
     p.add_argument("--export-dir", type=Path)
     p.add_argument("--results-dir", type=Path, default=ROOT / "millennium-results")
     p.add_argument("--duckdb-path")

@@ -372,9 +372,11 @@ def test_full_launcher_accepts_timeout_rejects_error_and_mismatched_timeout(tmp_
             for row in candidate:
                 row["timeout_seconds"] = expected_timeout
         result_file.write_text(json.dumps(candidate))
+        venv_python = ROOT / ".venv" / "bin" / "python"
+        project_python = str(venv_python if venv_python.exists() else Path(sys.executable))
         env = dict(os.environ, SAMPLE_SIZE="1", SAMPLE_SEED="0",
                    QUERY_TIMEOUT_SECONDS="10", QUERY_WORKLOAD_HASH=workload_fingerprint(),
-                   PROJECT_PYTHON=str(ROOT / ".venv" / "bin" / "python"))
+                   PROJECT_PYTHON=project_python)
         completed = subprocess.run(
             ["bash", "-c", extracted + "\nresult_is_complete \"$1\" duckpgq ldbc01 lia",
              "bash", str(result_dir)], env=env,

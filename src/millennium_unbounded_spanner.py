@@ -109,14 +109,16 @@ def _constraint(spec, constraint, *, template=None, profile="complex", register_
             checked_min = "ARRAY_MIN(ARRAY_TRANSFORM(ARRAY_FILTER(v, (z,i) -> i >= 2), z -> z.x))"
             base.append(f"(ARRAY_LENGTH(v) <= 2 OR {lo}+{gap} <= {checked_min})")
     elif constraint == "D4":
-        # The interval for the common integer x is [L,U], where L is the
-        # largest adjacent delta (at least one) and U is bounded by R and
-        # half the final displacement. Simple deliberately has no monotonic
-        # predicate; complex adds non-decreasing adjacent values.
+        # Exact integer parameter elimination (fixes C1):
+        # L = max(1, max_i |a_i - a_{i-1}|) must satisfy:
+        #   1 <= R, L <= R, 2 * L <= |a_n - a_0|, and per-node start drift |a_i - a_0| <= R.
+        # Simple deliberately has no monotonic predicate; complex adds non-decreasing adjacent values.
         delta = f"ABS(z.x-IF(i=0, {start_x}, v[SAFE_OFFSET(i-1)].x))"
-        base += [f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> {delta} > {rr})) = 0",
-                 f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> {delta} >= 1)) > 0",
-                 f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> {delta} > ABS(ARRAY_LAST(v).x-{start_x})/2)) = 0"]
+        base += [f"1 <= {rr}",
+                 f"ARRAY_LENGTH(ARRAY_FILTER(v, z -> ABS(z.x-{start_x}) > {rr})) = 0",
+                 f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> {delta} > {rr})) = 0",
+                 f"2 <= ABS(ARRAY_LAST(v).x-{start_x})",
+                 f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> 2 * {delta} > ABS(ARRAY_LAST(v).x-{start_x}))) = 0"]
         if profile == "complex":
             base.append(f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> z.x < IF(i=0, {start_x}, v[SAFE_OFFSET(i-1)].x))) = 0")
     elif constraint == "D5":
@@ -161,13 +163,44 @@ def _constraint(spec, constraint, *, template=None, profile="complex", register_
     else:
         raise ValueError(f"Unknown constraint: {constraint}")
     if profile == "complex" and constraint in ("D7", "D8", "D9", "D10", "D12"):
-        base.append(f"v[OFFSET(0)].x >= {start_x}")
-        base.append("ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> i >= 1 AND z.x < v[SAFE_OFFSET(i-1)].x)) = 0")
-        base.append(f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> z.x-{start_x} > {rr})) = 0")
-        if constraint in ("D7", "D8", "D12"):
-            base.append(f"v[OFFSET(0)].y >= {start_y}")
-            base.append("ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> i >= 1 AND z.y < v[SAFE_OFFSET(i-1)].y)) = 0")
-            base.append(f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> z.y-{start_y} > {rr})) = 0")
+        # Track syntactic slot registers M_0..M_3 (fixes C2):
+        # Slot j updates M_j <- current and checks M_j >= M_{j-1} and M_j - M_0 <= R.
+        # Repeating the same slot compares against M_{j-1}, NOT the previous hop's M_j.
+        fields = (("x", start_x), ("y", start_y)) if constraint in ("D7", "D8", "D12") else (("x", start_x),)
+        a_kind, b_kind, c_kind = (_kind(spec, idx) for idx in (1, 2, 3))
+        for fld, s0 in fields:
+            base.append(f"v[OFFSET(0)].{fld} >= {s0}")
+            if template in (2, 5, 6) or template is None:
+                base.append(f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> i >= 1 AND z.{fld} < {s0})) = 0")
+            elif template in (1, 10):
+                base.append(f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> i >= 1 AND z.{fld} < v[OFFSET(0)].{fld})) = 0")
+            elif template == 4:
+                base.append(f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> i < ARRAY_LENGTH(v) - 1 AND z.{fld} < {s0})) = 0")
+                base.append(f"ARRAY_LAST(v).{fld} >= IF(ARRAY_LENGTH(v) = 1, {s0}, v[SAFE_OFFSET(ARRAY_LENGTH(v)-2)].{fld})")
+            elif template == 11:
+                base.append(
+                    f"ARRAY_LENGTH(ARRAY_FILTER(GENERATE_ARRAY(1, ARRAY_LENGTH(v) - 1), i -> "
+                    f"v[SAFE_OFFSET(i)].{fld} < IF(ARRAY_FIRST(e).kind = {a_kind}, v[OFFSET(0)].{fld}, {s0}))) = 0"
+                )
+            elif template == 12:
+                base.append(
+                    f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> "
+                    f"(i = 1 AND z.{fld} < v[OFFSET(0)].{fld}) OR "
+                    f"(i >= 2 AND z.{fld} < v[SAFE_OFFSET(1)].{fld}))) = 0"
+                )
+            elif template in (3, 8):
+                base.append(f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> i >= 1 AND z.{fld} < v[SAFE_OFFSET(i-1)].{fld})) = 0")
+            elif template in (7, 9):
+                base.append(
+                    f"ARRAY_LENGTH(ARRAY_FILTER(GENERATE_ARRAY(1, ARRAY_LENGTH(v) - 1), i -> "
+                    f"v[SAFE_OFFSET(i)].{fld} < IF("
+                    f"(e[SAFE_OFFSET(i)].kind = {b_kind} AND e[SAFE_OFFSET(i-1)].kind = {a_kind}) OR "
+                    f"(e[SAFE_OFFSET(i)].kind = {c_kind} AND e[SAFE_OFFSET(i-1)].kind = {b_kind}), "
+                    f"v[SAFE_OFFSET(i-1)].{fld}, {s0}))) = 0"
+                )
+            else:
+                raise ValueError(f"Unknown template: {template}")
+            base.append(f"ARRAY_LENGTH(ARRAY_FILTER(v, (z,i) -> z.{fld}-{s0} > {rr})) = 0")
     return " AND ".join(base)
 
 def _zero_hop(spec, constraint):
@@ -204,5 +237,8 @@ def unbounded_spanner(spec, constraint, template, *, start_id=None, profile="com
         + where + ")\nRETURN 1 AS hit\nLIMIT 1"
     ]
     if template in (2, 5, 7, 11) and constraint not in ("D4", "D6"):
-        queries.append(_zero_hop(spec, constraint))
+        zero_q = _zero_hop(spec, constraint)
+        if start_id is not None:
+            zero_q = zero_q.replace("@start_id", literal(str(start_id)))
+        queries.append(zero_q)
     return queries

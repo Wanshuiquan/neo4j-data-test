@@ -1,0 +1,26 @@
+{
+  "generator": {
+    "argv": ["/absolute/path/to/python", "/absolute/path/to/generator_adapter.py"],
+    "timeout": 120
+  },
+  "targets": {
+    "gql": {
+      "executor": {
+        "argv": ["/absolute/path/to/python", "/absolute/path/to/gql_executor.py"],
+        "timeout": 60
+      }
+    },
+    "cypher": {
+      "executor": {
+        "argv": ["/absolute/path/to/python", "/absolute/path/to/cypher_executor.py"],
+        "timeout": 60
+      }
+    },
+    "sqlpgq": {
+      "executor": {
+        "argv": ["/absolute/path/to/venv/bin/python", "/absolute/path/to/neo4j-evaluation/test/agree/native_sql.py", "--protocol"],
+        "timeout": 60
+      }
+    }
+  }
+}

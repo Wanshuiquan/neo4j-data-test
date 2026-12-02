@@ -152,12 +152,15 @@ def predicates(spec, constraint: str, steps: tuple[Step, ...],
     # or floating bundles. Dataset scale is additionally checked by the runner.
     if integer:
         terms += [f'{x} = floor({x})' for x in xs]
-    need_all_y = constraint in ('D1', 'D2', 'D7', 'D8', 'D12')
-    need_start_y = constraint in ('D10',) or need_all_y
-    # Simple D9 assigns only attr1 at the start, not attr2.
-    y_indices = list(range(len(ys))) if need_all_y else ([0] if need_start_y else [])
-    if constraint == 'D9' and profile == 'simple':
-        y_indices = list(range(1, len(ys)))
+    need_start_y = (
+        constraint in ('D1', 'D2', 'D5', 'D7', 'D9', 'D12')
+        or (constraint == 'D8' and profile == 'complex')
+    )
+    need_step_y = constraint in ('D1', 'D2', 'D5', 'D7', 'D8', 'D12')
+    y_indices = (
+        ([0] if need_start_y and ys else [])
+        + (list(range(1, len(ys))) if need_step_y else [])
+    )
     terms += [f'{ys[i]} IS NOT NULL' for i in y_indices]
     if integer:
         terms += [f'{ys[i]} = floor({ys[i]})' for i in y_indices]
@@ -213,8 +216,10 @@ def predicates(spec, constraint: str, steps: tuple[Step, ...],
             deltas.append(f'abs({current} - {previous})')
         if xs[1:]:
             endpoint = reg(xs[-1])
-            # x must dominate every step and satisfy 2*x <= endpoint gap.
+            # x must be at least 1, dominate every step, and satisfy
+            # 1 <= x <= span and 2 * x <= endpoint gap.
             # Since all D4 values are integral, eliminating x is exact.
+            terms += [f'1 <= {span}', f'2 <= abs({endpoint} - {base})']
             terms += [f'2 * {delta} <= abs({endpoint} - {base})'
                       for delta in deltas]
     elif constraint == 'D5':
@@ -361,7 +366,7 @@ def sql_branch(spec, constraint, steps, *, start_id=None, dialect='sql',
     labels = [spec.node_labels[0]] + [spec.node_labels[s.edge] for s in steps]
     start = '?' if start_id is None else literal(str(start_id))
     if dialect == 'sqlpgq':
-        pattern = '(n0)' + ''.join(f'-[e{i}]->(n{i})' for i in range(1, n))
+        pattern = '(n0:cpq_nodes)' + ''.join(f'-[e{i}:cpq_edges]->(n{i}:cpq_nodes)' for i in range(1, n))
         columns = ['n0.qm_id AS start_qm_id']
         for i in range(n):
             columns += [f'n{i}.x AS x{i}', f'n{i}.y AS y{i}', f'n{i}.labels AS labels{i}']

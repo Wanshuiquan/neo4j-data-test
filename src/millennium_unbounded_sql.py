@@ -53,9 +53,11 @@ def unbounded_sql(spec, constraint, template, *, start_id=None, dialect='sql',
     if integer:
         start_guard.append('n.x = trunc(n.x)')
         step_guard.append('n.x = trunc(n.x)')
-    both_y = constraint in ('D1', 'D2', 'D7', 'D8', 'D12')
-    start_y = both_y or constraint in ('D9', 'D10')
-    step_y = both_y or constraint == 'D9'
+    start_y = (
+        constraint in ('D1', 'D2', 'D5', 'D7', 'D9', 'D12')
+        or (constraint == 'D8' and profile == 'complex')
+    )
+    step_y = constraint in ('D1', 'D2', 'D5', 'D7', 'D8', 'D12')
     if start_y:
         start_guard.append('n.y IS NOT NULL')
         if integer:
@@ -134,8 +136,10 @@ def unbounded_sql(spec, constraint, template, *, start_id=None, dialect='sql',
         state('dhi', f'least({span}, ({x} - {y}) + {span})',
               f'least(w.dhi, ({x} - {y}) + {span})')
         state('dlast', f'({x} - {y})', f'({x} - {y})')
-        step_guard += [f'abs(({x} - {y}) - w.dprev) <= {scalar}',
-                       f'abs(({x} - {y}) - w.d0) <= {span}']
+        step_guard += [
+            f'abs(({x} - {y}) - w.dprev) <= {scalar}',
+            f'{updated["dlo"]} <= {updated["dhi"]}',
+        ]
         if profile == 'complex':
             step_guard.append(f'({x} - {y}) >= w.d0')
     elif constraint == 'D6':

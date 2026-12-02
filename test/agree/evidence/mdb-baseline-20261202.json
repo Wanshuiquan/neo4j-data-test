@@ -1,0 +1,2995 @@
+{
+  "description": "Actual native MDB baseline. No generator/target engines configured; no target-language agreement has been established.",
+  "client_date": "2026-12-02",
+  "mdb_binary": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/build/Release/bin/mdb",
+  "mdb_sha256": "482a49dc5efcebc2d35f95fde0e71d2a86d156993467abe5d1f500fcac108d1d",
+  "summary": {
+    "graph_count": 9,
+    "query_file_count": 82,
+    "graph_query_count": 106,
+    "source_status": {
+      "ok": 106
+    },
+    "fixture_disagreements": 3,
+    "comparison_count": 318,
+    "comparison_status": {
+      "missing_translation": 318
+    },
+    "all_targets_agree": false
+  },
+  "sources": [
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case1.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "60071e80a6a389142d37c212e422af6c75336050ab4a2019e7e583d5aac653f8",
+      "case_id": "data_test_lia/data_test_int/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case10.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "60e9780b83571d2849eaba7a1ecc12357cef9f29597b4350297de47abcd2fdb4",
+      "case_id": "data_test_lia/data_test_int/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case10.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "x",
+          "y",
+          "p"
+        ],
+        "rows": [
+          [
+            "P5",
+            "P3",
+            "33"
+          ]
+        ],
+        "raw": "x,y,p\nP5,P3,33\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case11.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "583345fb58fca190f042e1b2eaea7c3bd6064b885edc5fd1fa2c94e3c522697c",
+      "case_id": "data_test_lia/data_test_int/queries/case11",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case11.mql",
+      "status": "ok",
+      "row_count": 6,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case12.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "a2362d1ee9d206ab25bf8e661b89039a97dbdda3247eb23dd5fcaa7389737817",
+      "case_id": "data_test_lia/data_test_int/queries/case12",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case12.mql",
+      "status": "ok",
+      "row_count": 2,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]",
+            "P1"
+          ],
+          [
+            "[(P3)<-[:friend]-(P5)]",
+            "P5"
+          ]
+        ],
+        "raw": "e,y\n[(P3)<-[:friend]-(P1)],P1\n[(P3)<-[:friend]-(P5)],P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case13.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "9d45fa44a35bf83a020913001ecc5504c7d329e32eae3a9321104d6314addb55",
+      "case_id": "data_test_lia/data_test_int/queries/case13",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case13.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P3)<-[:friend]-(P1)]\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case14.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "dc88cb830efb908436356474df85e20eb59a28cb7a106c7dac6cef0a80e9d24c",
+      "case_id": "data_test_lia/data_test_int/queries/case14",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case14.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]",
+            "7",
+            "8"
+          ]
+        ],
+        "raw": "e,p,q\n[(P3)<-[:friend]-(P1)],7,8\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case2.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "7684995ae2636b6fdbf8a6bfc009b84336870dceea44e98a8c6b53cac7e8828c",
+      "case_id": "data_test_lia/data_test_int/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case3.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "fe5ede693d6e7396dd14ec32b7393ec0d0e10444296101c84e4e7158f8b764a4",
+      "case_id": "data_test_lia/data_test_int/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case4.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "f559164f43ea69a9c64ef5cb8d170b4cb12bd469ac64c148a0f73aaf8def71fe",
+      "case_id": "data_test_lia/data_test_int/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "56"
+          ]
+        ],
+        "raw": "e,p\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],56\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case5.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "79d6cc641a7f1ad0ff5579727a4276902a3740c7d505cb5ab6921ef576f0583e",
+      "case_id": "data_test_lia/data_test_int/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case6.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "93b6848a2760eddd43b1d0cd9ef8ead9f42a0200ebc496e517ceef36fe6f6642",
+      "case_id": "data_test_lia/data_test_int/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case7.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "6912b0d29bf172f60d7474444bdc129cbc74ab5103dd361205f2d4a3050dc944",
+      "case_id": "data_test_lia/data_test_int/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case7.mql",
+      "status": "ok",
+      "row_count": 2,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P6",
+            "P4"
+          ]
+        ],
+        "raw": "x,y\nP1,P2\nP6,P4\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case8.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "fb36af243205a674e89d1724dc69acb5ed60c568465b430fec4aacecc46ec691",
+      "case_id": "data_test_lia/data_test_int/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case8.mql",
+      "status": "ok",
+      "row_count": 2,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P4",
+            "P5"
+          ]
+        ],
+        "raw": "x,y\nP1,P2\nP4,P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_int.qm",
+      "query_id": "data_test_lia/queries/case9.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "c01b45eaca74e0d37bfda120315b67754ca87b035924089c97824fe2fb0430b1",
+      "case_id": "data_test_lia/data_test_int/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P4",
+            "P5"
+          ]
+        ],
+        "raw": "x,y\nP4,P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case1.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "60071e80a6a389142d37c212e422af6c75336050ab4a2019e7e583d5aac653f8",
+      "case_id": "data_test_lia/data_test_lia/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case10.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "60e9780b83571d2849eaba7a1ecc12357cef9f29597b4350297de47abcd2fdb4",
+      "case_id": "data_test_lia/data_test_lia/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case10.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": false,
+      "actual": {
+        "columns": [
+          "x",
+          "y",
+          "p"
+        ],
+        "rows": [
+          [
+            "P5",
+            "P3",
+            "33"
+          ]
+        ],
+        "raw": "x,y,p\nP5,P3,33\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case11.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "583345fb58fca190f042e1b2eaea7c3bd6064b885edc5fd1fa2c94e3c522697c",
+      "case_id": "data_test_lia/data_test_lia/queries/case11",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case11.mql",
+      "status": "ok",
+      "row_count": 6,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case12.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "a2362d1ee9d206ab25bf8e661b89039a97dbdda3247eb23dd5fcaa7389737817",
+      "case_id": "data_test_lia/data_test_lia/queries/case12",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case12.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]",
+            "P1"
+          ],
+          [
+            "[(P3)<-[:friend]-(P5)]",
+            "P5"
+          ]
+        ],
+        "raw": "e,y\n[(P3)<-[:friend]-(P1)],P1\n[(P3)<-[:friend]-(P5)],P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case13.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "9d45fa44a35bf83a020913001ecc5504c7d329e32eae3a9321104d6314addb55",
+      "case_id": "data_test_lia/data_test_lia/queries/case13",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case13.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P3)<-[:friend]-(P1)]\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case14.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "dc88cb830efb908436356474df85e20eb59a28cb7a106c7dac6cef0a80e9d24c",
+      "case_id": "data_test_lia/data_test_lia/queries/case14",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case14.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]",
+            "7",
+            "8"
+          ]
+        ],
+        "raw": "e,p,q\n[(P3)<-[:friend]-(P1)],7,8\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case2.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "7684995ae2636b6fdbf8a6bfc009b84336870dceea44e98a8c6b53cac7e8828c",
+      "case_id": "data_test_lia/data_test_lia/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case3.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "fe5ede693d6e7396dd14ec32b7393ec0d0e10444296101c84e4e7158f8b764a4",
+      "case_id": "data_test_lia/data_test_lia/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case4.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "f559164f43ea69a9c64ef5cb8d170b4cb12bd469ac64c148a0f73aaf8def71fe",
+      "case_id": "data_test_lia/data_test_lia/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "56"
+          ]
+        ],
+        "raw": "e,p\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],56\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case5.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "79d6cc641a7f1ad0ff5579727a4276902a3740c7d505cb5ab6921ef576f0583e",
+      "case_id": "data_test_lia/data_test_lia/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case6.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "93b6848a2760eddd43b1d0cd9ef8ead9f42a0200ebc496e517ceef36fe6f6642",
+      "case_id": "data_test_lia/data_test_lia/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case7.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "6912b0d29bf172f60d7474444bdc129cbc74ab5103dd361205f2d4a3050dc944",
+      "case_id": "data_test_lia/data_test_lia/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case7.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": false,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P6",
+            "P4"
+          ]
+        ],
+        "raw": "x,y\nP1,P2\nP6,P4\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case8.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "fb36af243205a674e89d1724dc69acb5ed60c568465b430fec4aacecc46ec691",
+      "case_id": "data_test_lia/data_test_lia/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case8.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": false,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P4",
+            "P5"
+          ]
+        ],
+        "raw": "x,y\nP1,P2\nP4,P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia",
+      "graph_id": "data_test_lia/data_test_lia.qm",
+      "query_id": "data_test_lia/queries/case9.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "c01b45eaca74e0d37bfda120315b67754ca87b035924089c97824fe2fb0430b1",
+      "case_id": "data_test_lia/data_test_lia/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P4",
+            "P5"
+          ]
+        ],
+        "raw": "x,y\nP4,P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case1.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "d80bb3c3920c354a8b5f978db54b913936bb4508e6165c4561c6c76c18f37cd7",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case10.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "0935b9895bc71f658bcfe11f70c38ee5cf62ddcbbffb4fb560f849d56a262a2f",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case10.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y",
+          "p"
+        ],
+        "rows": [
+          [
+            "P5",
+            "P3",
+            "33"
+          ],
+          [
+            "P5",
+            "P6",
+            "33"
+          ]
+        ],
+        "raw": "x,y,p\nP5,P3,33\nP5,P6,33\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case11.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "6927ba28271a9f39364bdba781ad607885b7c9217fd6b9c6b1cbec3e619e7ae6",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case11",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case11.mql",
+      "status": "ok",
+      "row_count": 6,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case12.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "cd6b59d2f24f4d5cdcc8df3297221ffc3febb9bc1614f6752aa61d10b072a45f",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case12",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case12.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]",
+            "P1"
+          ],
+          [
+            "[(P3)<-[:friend]-(P5)]",
+            "P5"
+          ]
+        ],
+        "raw": "e,y\n[(P3)<-[:friend]-(P1)],P1\n[(P3)<-[:friend]-(P5)],P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case13.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "a6bb5304d853f1c20bd5c09bf7cd6de7a5cf77afac37f55d0a55a66a7cc9d67a",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case13",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case13.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P3)<-[:friend]-(P1)]\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case14.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "91b0fde912221e9efa3b1c23998d6e1f9da73d43a254cb405e5b26a5d60030b2",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case14",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case14.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]",
+            "7",
+            "8"
+          ]
+        ],
+        "raw": "e,p,q\n[(P3)<-[:friend]-(P1)],7,8\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case2.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "2b8e61cde46e02a723df69adc1acb2cc046c6aff47976168d779dd3b537b2ea1",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case3.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "472daf9950763fd762ad8c24c4f0ac978f563ecadb1108a84685f828db6058b3",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case4.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "ca328391036d5c6d8e516cf5f50baeefeb210cd556a67d64c8355b258944b998",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "56"
+          ]
+        ],
+        "raw": "e,p\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],56\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case5.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "9a2b864efc5e26e948c29c886ea2d17d95559d4ac55069a4befd57e1b62bc47b",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case6.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "1f26905e9e23118d901c2ad036feffa29f1891370e60d56beb0b15d470404437",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case7.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "860dd8335b5bb9ad1a5ac99c1bb3dff0a177d5ab9de39f847e5644c38ad1033b",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case7.mql",
+      "status": "ok",
+      "row_count": 4,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P1",
+            "P3"
+          ],
+          [
+            "P1",
+            "P4"
+          ],
+          [
+            "P6",
+            "P4"
+          ]
+        ],
+        "raw": "x,y\nP1,P2\nP1,P3\nP1,P4\nP6,P4\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case8.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "e69dad76e0d635c93c5960a3ab2e6e7c3c3319c34800805f8a0e0954a3efbd4a",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case8.mql",
+      "status": "ok",
+      "row_count": 4,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P1",
+            "P3"
+          ],
+          [
+            "P1",
+            "P4"
+          ],
+          [
+            "P4",
+            "P5"
+          ]
+        ],
+        "raw": "x,y\nP1,P2\nP1,P3\nP1,P4\nP4,P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_heavy",
+      "graph_id": "data_test_lia_heavy/data_test_lia_heavy.qm",
+      "query_id": "data_test_lia_heavy/queries/case9.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "fd5dac6653155d7cb78d6f4f810484c6c63135d4a46a3ca1bfbc9a2b692b5a18",
+      "case_id": "data_test_lia_heavy/data_test_lia_heavy/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_heavy/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P4",
+            "P5"
+          ]
+        ],
+        "raw": "x,y\nP4,P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case1.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "36266e68919643a132020a2c802d49bb42fe1221520911b49efde1e92bd9bd0a",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case10.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "ff1b24e0d980f23dd37b3fef52a9663dbb0feb1f1f244c98a20cc64d75f51eeb",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case10.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y",
+          "p"
+        ],
+        "rows": [
+          [
+            "P5",
+            "P3",
+            "33"
+          ],
+          [
+            "P5",
+            "P6",
+            "33"
+          ]
+        ],
+        "raw": "x,y,p\nP5,P3,33\nP5,P6,33\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case11.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "696e9f0cca4222664d77970f096181cac8fb755bc7d5d7d2875ec5e8adecb3cf",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case11",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case11.mql",
+      "status": "ok",
+      "row_count": 6,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case12.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "9142be5b58e284e662319da0263e974e5f181c50efc8c6ca488ea846620fa892",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case12",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case12.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]",
+            "P1"
+          ],
+          [
+            "[(P3)<-[:friend]-(P5)]",
+            "P5"
+          ]
+        ],
+        "raw": "e,y\n[(P3)<-[:friend]-(P1)],P1\n[(P3)<-[:friend]-(P5)],P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case13.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "128aef012eb215b638670b310ce666d6e6b19abc7abb3451b18e710a5544adcc",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case13",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case13.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P3)<-[:friend]-(P1)]\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case14.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "dfdd088581c0997550abcaf73998722ab4aa3001a50de46e8c68b7c7909310d6",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case14",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case14.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P3)<-[:friend]-(P1)]",
+            "7",
+            "8"
+          ]
+        ],
+        "raw": "e,p,q\n[(P3)<-[:friend]-(P1)],7,8\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case2.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "2f8ebf1a6679cf0974e9a1404877c6574e13c60ccf358b621f2b79edf949805e",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case3.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "93437bf572a9f2a7cfb40a6a0c63e6dbe731288a3c172cf06275abdb501a97e1",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case4.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "73b9287d9da12b7625d1a19bbc1e2a1b8c814427648ccde0678cf562d615d5e0",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "56"
+          ]
+        ],
+        "raw": "e,p\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],56\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case5.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "788abb6095985dfa2659504f3804b0417c876921580831de14726bd1bc56d8e5",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case6.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "6f05c67790348e9837fc41063909753096f6c5e09761acb829250bb9c7094e5a",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case7.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "f5edb8f628ef682eee767386164026d5d057e13ead7be4523b96ffaf6bc13e0e",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case7.mql",
+      "status": "ok",
+      "row_count": 4,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P1",
+            "P3"
+          ],
+          [
+            "P1",
+            "P4"
+          ],
+          [
+            "P6",
+            "P4"
+          ]
+        ],
+        "raw": "x,y\nP1,P2\nP1,P3\nP1,P4\nP6,P4\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case8.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "ad7fb9c0219852293955cb497f5066c39e7cc194d23be2c49553fd63f3213b6a",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case8.mql",
+      "status": "ok",
+      "row_count": 4,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P1",
+            "P2"
+          ],
+          [
+            "P1",
+            "P3"
+          ],
+          [
+            "P1",
+            "P4"
+          ],
+          [
+            "P4",
+            "P5"
+          ]
+        ],
+        "raw": "x,y\nP1,P2\nP1,P3\nP1,P4\nP4,P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lia_light",
+      "graph_id": "data_test_lia_light/data_test_lia_light.qm",
+      "query_id": "data_test_lia_light/queries/case9.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "78cb70141c75f7a7fab712fe438f51dae313e9c99833d070d6f547090904386e",
+      "case_id": "data_test_lia_light/data_test_lia_light/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lia_light/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "y"
+        ],
+        "rows": [
+          [
+            "P4",
+            "P5"
+          ]
+        ],
+        "raw": "x,y\nP4,P5\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case1.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "d7a51988ac3b790379992994e41f32fad264c27d12e6248302f469a645120ad0",
+      "case_id": "data_test_lra/data_test/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case10.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "1d6390863392b7c9bb2743d52d105856ebcc2fd58b8b248521af3c49e9558afd",
+      "case_id": "data_test_lra/data_test/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case10.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "13"
+          ]
+        ],
+        "raw": "e,p\n[(P2)<-[:friend]-(P1)],13\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case2.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "c247717b9ab12be866924177144b16799b75c6d34becb9c33b0ccb165c8e6316",
+      "case_id": "data_test_lra/data_test/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case3.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "4cebe3b4f238b748a765e42d187394280549cfc3ecd4fd8371e6cc6ef155fbf3",
+      "case_id": "data_test_lra/data_test/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case4.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "d99b2a0b051d76325cfb4f9f983f7e27b72690372b4edb6df66f3e4c4fd2d1b8",
+      "case_id": "data_test_lra/data_test/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "56"
+          ]
+        ],
+        "raw": "e,p\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],56\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case5.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "89254dd8d41492de6596aceaaffb3b9086aa6b08b8286dc557c445b9e686371b",
+      "case_id": "data_test_lra/data_test/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case6.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "024caa4ef3759147095a9fc0534448da911ed91cff6810a608866fad304b5a0f",
+      "case_id": "data_test_lra/data_test/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case7.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "7309fb77e233869e38053bf5132434c188503af7493c7865989920fa479e7722",
+      "case_id": "data_test_lra/data_test/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case7.mql",
+      "status": "ok",
+      "row_count": 6,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case8.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "0e8bbbd1671f2125eaf164e68c96d1cd796a5552c3ad4408c367c11ad28d9ac5",
+      "case_id": "data_test_lra/data_test/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case8.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,y\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test.qm",
+      "query_id": "data_test_lra/queries/case9.mql",
+      "graph_role": "extra_graph",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "249aaeacb43e980e2db87b81ecb2d3303b137b5b701da6782210a74e232249fa",
+      "case_id": "data_test_lra/data_test/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P2)<-[:friend]-(P1)]\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case1.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "d7a51988ac3b790379992994e41f32fad264c27d12e6248302f469a645120ad0",
+      "case_id": "data_test_lra/data_test_lra/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case10.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "1d6390863392b7c9bb2743d52d105856ebcc2fd58b8b248521af3c49e9558afd",
+      "case_id": "data_test_lra/data_test_lra/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case10.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "13"
+          ]
+        ],
+        "raw": "e,p\n[(P2)<-[:friend]-(P1)],13\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case2.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "c247717b9ab12be866924177144b16799b75c6d34becb9c33b0ccb165c8e6316",
+      "case_id": "data_test_lra/data_test_lra/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case3.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "4cebe3b4f238b748a765e42d187394280549cfc3ecd4fd8371e6cc6ef155fbf3",
+      "case_id": "data_test_lra/data_test_lra/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case4.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "d99b2a0b051d76325cfb4f9f983f7e27b72690372b4edb6df66f3e4c4fd2d1b8",
+      "case_id": "data_test_lra/data_test_lra/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "56"
+          ]
+        ],
+        "raw": "e,p\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],56\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case5.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "89254dd8d41492de6596aceaaffb3b9086aa6b08b8286dc557c445b9e686371b",
+      "case_id": "data_test_lra/data_test_lra/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case6.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "024caa4ef3759147095a9fc0534448da911ed91cff6810a608866fad304b5a0f",
+      "case_id": "data_test_lra/data_test_lra/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case7.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "7309fb77e233869e38053bf5132434c188503af7493c7865989920fa479e7722",
+      "case_id": "data_test_lra/data_test_lra/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case7.mql",
+      "status": "ok",
+      "row_count": 6,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case8.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "0e8bbbd1671f2125eaf164e68c96d1cd796a5552c3ad4408c367c11ad28d9ac5",
+      "case_id": "data_test_lra/data_test_lra/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case8.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,y\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra",
+      "graph_id": "data_test_lra/data_test_lra.qm",
+      "query_id": "data_test_lra/queries/case9.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "249aaeacb43e980e2db87b81ecb2d3303b137b5b701da6782210a74e232249fa",
+      "case_id": "data_test_lra/data_test_lra/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P2)<-[:friend]-(P1)]\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case1.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "42f0173162cd99df4df936df944836aa67efae77a0c52ca93c84bbca0ceeb270",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case10.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "a666278d8232af0c05a05772869315da60e3381decf226c31cdc6ec44e2cbfd7",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case10.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "13"
+          ]
+        ],
+        "raw": "e,p\n[(P2)<-[:friend]-(P1)],13\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case2.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "a5ad3387295b7c77b60813897d7959b548ef0f205e74d33ef156072065a1e482",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case3.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "ccc4284905fe404665265a4e0c9a11299098e9e7bc6da2f9ce48e4c47c0a47a7",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case4.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "2b0fc52fe8ce2df2042c47f6ef639a3c0e6930086554cec9a4ff9b4b5f70a49c",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "56"
+          ]
+        ],
+        "raw": "e,p\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],56\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case5.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "6875e9930e747ffab172fe0eab7465c6ab5617f157c3a4df43c3a28c03567902",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case6.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "d1ab4323d6adff9fa4f37352005be4206dbbfe59543c86ff7457d4571cc4454a",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case7.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "0aaaa87e7e33f9483fd90653e8a975f7388ca3eaeb5a4033a63a58cdf6afaddd",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case7.mql",
+      "status": "ok",
+      "row_count": 6,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case8.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "bac12677291d79dba85b8e7e2c8b46b236f7a560eae7edb8e194e0963f24c4a2",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case8.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,y\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_heavy",
+      "graph_id": "data_test_lra_heavy/data_test_lra_heavy.qm",
+      "query_id": "data_test_lra_heavy/queries/case9.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "36c47744c5cd6b9fad70a4291f43fcc4a56fc898dff174a2ea254fd5de7daca5",
+      "case_id": "data_test_lra_heavy/data_test_lra_heavy/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_heavy/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P2)<-[:friend]-(P1)]\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case1.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "c79da278b9fa56c854b938eaf186affa1f2d55f654face9ecaee4ffdd1889741",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case10.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "3c5492e362ed6422fffee8441d9f8a90c0161d522dbb9e72b0434589483d96e8",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case10.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "13"
+          ]
+        ],
+        "raw": "e,p\n[(P2)<-[:friend]-(P1)],13\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case2.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "5c0cf9e49db2a397cb1d402959bc09b82d732aaf995db5eb8b0e626146a99cdd",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case3.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "2e7e884e6faa33213931df55fe69a7243a8da32a534da47385069857a808795f",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case4.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "d497ca17aae72184d7f0c040971a8538d035344166b26a8396729560bd48cf59",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "56"
+          ]
+        ],
+        "raw": "e,p\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],56\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case5.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "5e26b4d9affd3d7a407c194faa4e8356582108d138772919ce18a02abdc104e9",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case6.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "91250143dd16f94b817b0c1b7aeb57021df21b2b6b152d5366a10c4fba1bda3a",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case7.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "560e830f163a9b87e5679e5b68407d7a07c105e57377c5b71647065116e4e436",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case7.mql",
+      "status": "ok",
+      "row_count": 6,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case8.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "e99245aff80a1367d141932257721848ff30466cce5a4f0d9469e09cf3dbfb5b",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case8.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,y\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_lra_light",
+      "graph_id": "data_test_lra_light/data_test_lra_light.qm",
+      "query_id": "data_test_lra_light/queries/case9.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "ea2e5d6b03d0c3ce7cb9c66e3a2387ee0487fe8bd66e19189d244db704b93e1d",
+      "case_id": "data_test_lra_light/data_test_lra_light/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_lra_light/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P2)<-[:friend]-(P1)]\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case1.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "c79da278b9fa56c854b938eaf186affa1f2d55f654face9ecaee4ffdd1889741",
+      "case_id": "data_test_naive/data_test_naive/queries/case1",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case1.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "n"
+        ],
+        "rows": [
+          [
+            "V2"
+          ]
+        ],
+        "raw": "n\nV2\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case10.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "3c5492e362ed6422fffee8441d9f8a90c0161d522dbb9e72b0434589483d96e8",
+      "case_id": "data_test_naive/data_test_naive/queries/case10",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case10.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "13"
+          ]
+        ],
+        "raw": "e,p\n[(P2)<-[:friend]-(P1)],13\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case2.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "5c0cf9e49db2a397cb1d402959bc09b82d732aaf995db5eb8b0e626146a99cdd",
+      "case_id": "data_test_naive/data_test_naive/queries/case2",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case2.mql",
+      "status": "ok",
+      "row_count": 2,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P1",
+            "V1"
+          ],
+          [
+            "P2",
+            "V1"
+          ]
+        ],
+        "raw": "x,n\nP1,V1\nP2,V1\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case3.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "0501a2cbe79ea1ad24fcd323e4c2a33aca082a1145b354be42faa0fa4dad1dc5",
+      "case_id": "data_test_naive/data_test_naive/queries/case3",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case3.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x",
+          "n"
+        ],
+        "rows": [
+          [
+            "P3",
+            "V2"
+          ]
+        ],
+        "raw": "x,n\nP3,V2\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case4.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "2d5b72bc621e4cb3fcfab57d1f9e7a2029070307fb09351621d1a63de5155b43",
+      "case_id": "data_test_naive/data_test_naive/queries/case4",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case4.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "p"
+        ],
+        "rows": [
+          [
+            "56"
+          ]
+        ],
+        "raw": "p\n56\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case5.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "bc8e49b70094ac6efd69034d159d2dd7f890793d6f983c28f1cd9f9405624d0b",
+      "case_id": "data_test_naive/data_test_naive/queries/case5",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case5.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "p",
+          "q"
+        ],
+        "rows": [
+          [
+            "[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)]",
+            "10",
+            "56"
+          ]
+        ],
+        "raw": "e,p,q\n[(P1)-[:friend]->(P4)-[:friend]->(P5)-[:friend]->(P6)],10,56\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case6.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "bb5d8e1e77d60bc612efb059f7d3d6865e09a3b27b32687d35de2afec9a1e84b",
+      "case_id": "data_test_naive/data_test_naive/queries/case6",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case6.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "to"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,to\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case7.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "560e830f163a9b87e5679e5b68407d7a07c105e57377c5b71647065116e4e436",
+      "case_id": "data_test_naive/data_test_naive/queries/case7",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case7.mql",
+      "status": "ok",
+      "row_count": 6,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "x"
+        ],
+        "rows": [
+          [
+            "P1"
+          ],
+          [
+            "P2"
+          ],
+          [
+            "P3"
+          ],
+          [
+            "P4"
+          ],
+          [
+            "P5"
+          ],
+          [
+            "P6"
+          ]
+        ],
+        "raw": "x\nP1\nP2\nP3\nP4\nP5\nP6\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case8.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "e99245aff80a1367d141932257721848ff30466cce5a4f0d9469e09cf3dbfb5b",
+      "case_id": "data_test_naive/data_test_naive/queries/case8",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case8.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e",
+          "y"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]",
+            "P1"
+          ]
+        ],
+        "raw": "e,y\n[(P2)<-[:friend]-(P1)],P1\n"
+      }
+    },
+    {
+      "suite": "data_test_naive",
+      "graph_id": "data_test_naive/data_test_naive.qm",
+      "query_id": "data_test_naive/queries/case9.mql",
+      "graph_role": "primary",
+      "graph_sha256": "793a5b974639b1b631051bafe92a5a7256a995a0c8ee4472c766a8d185c05e74",
+      "query_sha256": "ea2e5d6b03d0c3ce7cb9c66e3a2387ee0487fe8bd66e19189d244db704b93e1d",
+      "case_id": "data_test_naive/data_test_naive/queries/case9",
+      "query_path": "/home/heyang-li/research/ConstraintPathQuery/MillenniumDB/tests/mql/test_suites/data_test_naive/queries/case9.mql",
+      "status": "ok",
+      "row_count": 1,
+      "fixture_equal": true,
+      "actual": {
+        "columns": [
+          "e"
+        ],
+        "rows": [
+          [
+            "[(P2)<-[:friend]-(P1)]"
+          ]
+        ],
+        "raw": "e\n[(P2)<-[:friend]-(P1)]\n"
+      }
+    }
+  ],
+  "reproduce": "python3 neo4j-evaluation/test/agree/run.py check --output /tmp/agree-check-fresh --timeout 10",
+  "expected_exit_code": 1
+}

@@ -1,0 +1,42 @@
+{
+  "generator": {
+    "argv": [
+      "/home/heyang-li/research/ConstraintPathQuery/neo4j-evaluation/runs/.venv/bin/python",
+      "/home/heyang-li/research/ConstraintPathQuery/neo4j-evaluation/src/remp/cli.py",
+      "--protocol"
+    ],
+    "timeout": 120
+  },
+  "targets": {
+    "cypher": {
+      "executor": {
+        "argv": [
+          "/home/heyang-li/research/ConstraintPathQuery/neo4j-evaluation/runs/.venv/bin/python",
+          "/home/heyang-li/research/ConstraintPathQuery/neo4j-evaluation/src/remp/executors/cypher_executor.py"
+        ],
+        "timeout": 120
+      }
+    },
+    "sqlpgq": {
+      "executor": {
+        "argv": [
+          "/home/heyang-li/research/ConstraintPathQuery/neo4j-evaluation/.venv-duckpgq144/bin/python",
+          "/home/heyang-li/research/ConstraintPathQuery/neo4j-evaluation/src/remp/executors/sqlpgq_executor.py"
+        ],
+        "timeout": 120
+      }
+    },
+    "gql": {
+      "executor": {
+        "argv": [
+          "/usr/bin/env",
+          "PYTHONPATH=/home/heyang-li/research/ConstraintPathQuery/neo4j-evaluation/src",
+          "/home/heyang-li/research/ConstraintPathQuery/neo4j-evaluation/runs/.venv/bin/python",
+          "-m",
+          "remp.executors.gql_spanner_executor"
+        ],
+        "timeout": 120
+      }
+    }
+  }
+}
