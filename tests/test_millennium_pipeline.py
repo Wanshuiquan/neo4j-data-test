@@ -107,13 +107,25 @@ def test_status_and_writer_optional_fields(tmp_path):
 
 def test_case_deadline_stops_second_branch_and_duration_is_total():
     adapter = SlowAdapter()
-    rows = run_query_cases(adapter, [QueryCase("slow", ["a", "b"], "N0")], timeout_seconds=0.03)
-    assert len(adapter.calls) == 2 or rows[0]["status"] == "timeout"
-    assert rows[0]["duration_ms"] >= rows[0]["last_branch_duration_ms"]
-    adapter = SlowAdapter()
     rows = run_query_cases(adapter, [QueryCase("slow", ["a", "b"], "N0")], timeout_seconds=0.01)
-    assert len(adapter.calls) == 1
+    # No client-side timeout fabrication: both branches are sent with timeout_seconds
+    # when branch 1 completes with status="ok" and record_count=0.
+    assert adapter.calls == [("a", "N0", 0.01), ("b", "N0", 0.01)]
+    assert rows[0]["status"] == "ok"
+    assert rows[0]["timeout_source"] == "none"
+    assert rows[0]["duration_ms"] == 40.0
+    assert rows[0]["duration_ms"] >= rows[0]["last_branch_duration_ms"]
+
+    class TimeoutFirstBranchAdapter(FakeAdapter):
+        def execute_compiled_query(self, query, start_id, timeout_seconds, *args, **kwargs):
+            self.calls.append((query, start_id, timeout_seconds))
+            return QueryResult(25.0, 0, "timeout", "server deadline exceeded", timeout_source="server_error")
+
+    timeout_adapter = TimeoutFirstBranchAdapter()
+    rows = run_query_cases(timeout_adapter, [QueryCase("slow", ["a", "b"], "N0")], timeout_seconds=0.01)
+    assert timeout_adapter.calls == [("a", "N0", 0.01)]
     assert rows[0]["status"] == "timeout"
+    assert rows[0]["timeout_source"] == "server_error"
 
 
 def test_memory_scope_and_summary(tmp_path):
@@ -213,24 +225,65 @@ def test_duckpgq_compiled_disk_query_uses_isolated_worker(monkeypatch):
     adapter._duckdb_path = "/tmp/prepared.duckdb"
     adapter._extension_directory = "/tmp/extensions"
     adapter._query_memory_limit_bytes = 1234
+    adapter._property_graph_ddl = "CREATE PROPERTY GRAPH cpq_graph"
+    adapter._worker = None
     adapter._conn = connection
     seen = {}
 
-    def isolated(database, extensions, sql, timeout, memory_limit):
-        seen.update(database=database, extensions=extensions, sql=sql,
-                    timeout=timeout, memory_limit=memory_limit)
-        return QueryResult(12.0, 1, "ok", "", "isolated_query_process",
-                           "procfs", 0, 0, 99)
+    class FakeWorker:
+        closed = False
 
-    monkeypatch.setattr(engine_adapters, "_execute_duckpgq_isolated", isolated)
-    result = adapter.execute_compiled_query("SELECT 1", "N0", 10)
+        def __init__(self, database, extensions, memory_limit, property_graph_ddl=None):
+            seen["init"] = {
+                "database": database,
+                "extensions": extensions,
+                "memory_limit": memory_limit,
+                "property_graph_ddl": property_graph_ddl,
+            }
+            seen["calls"] = []
+
+        def execute_split(self, setup_sql, query_sql, timeout):
+            seen["calls"].append((setup_sql, query_sql, timeout))
+            return QueryResult(
+                12.0, 1, "ok", "", "persistent_query_worker",
+                "procfs", 10, 20, 99,
+                timing_scope="client_end_to_end",
+                adjacency_build_ms=4.0 if setup_sql else None,
+                query_execution_ms=8.0 if setup_sql else 12.0,
+                cleanup_duration_ms=1.5 if setup_sql else None,
+                timeout_source="none",
+            )
+
+        def close(self):
+            self.closed = True
+
+    monkeypatch.setattr(engine_adapters, "_DuckPgqPersistentWorker", FakeWorker)
+    sqlpgq = (
+        "CREATE OR REPLACE TEMP TABLE temp.main.cpq_millennium_adjacency AS\n"
+        "SELECT src, dst, kind FROM GRAPH_TABLE (cpq_graph MATCH (s)-[e]->(t) COLUMNS (s.id AS src, t.id AS dst, e.kind AS kind));\n"
+        "WITH RECURSIVE w AS (SELECT 1 AS hit) SELECT hit FROM w"
+    )
+    r1 = adapter.execute_compiled_query(sqlpgq, "N0", 10)
+    r2 = adapter.execute_compiled_query("SELECT 1", "N0", 5)
+    worker = adapter._worker
+    adapter.close()
 
     assert connection.closed and adapter._conn is None
-    assert seen == {
-        "database": "/tmp/prepared.duckdb", "extensions": "/tmp/extensions",
-        "sql": "SELECT 1", "timeout": 10, "memory_limit": 1234,
+    assert worker is not None and worker.closed and adapter._worker is None
+    assert seen["init"] == {
+        "database": "/tmp/prepared.duckdb",
+        "extensions": "/tmp/extensions",
+        "memory_limit": 1234,
+        "property_graph_ddl": "CREATE PROPERTY GRAPH cpq_graph",
     }
-    assert result.status == "ok" and result.memory_peak_bytes == 99
+    assert len(seen["calls"]) == 2
+    assert seen["calls"][0][0].startswith("CREATE OR REPLACE TEMP TABLE temp.main.cpq_millennium_adjacency AS")
+    assert seen["calls"][0][1].startswith("WITH RECURSIVE")
+    assert seen["calls"][0][2] == 10
+    assert seen["calls"][1] == (None, "SELECT 1", 5)
+    assert r1.status == "ok" and r1.memory_peak_bytes == 99
+    assert r1.adjacency_build_ms == 4.0 and r1.query_execution_ms == 8.0 and r1.cleanup_duration_ms == 1.5
+    assert r2.adjacency_build_ms is None and r2.query_execution_ms == 12.0
 
 def test_graphlite_compiled_case_batches_alternatives_once(tmp_path, monkeypatch):
     import_root, graph_root = _compiled_graphlite_fixture(tmp_path)

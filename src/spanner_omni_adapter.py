@@ -52,14 +52,39 @@ def _read_cgroup_memory(pid: int) -> int | None:
     return None
 
 
+def _is_spanner_timeout_exception(exc: Exception) -> bool:
+    if any(cls.__name__ == "DeadlineExceeded" for cls in type(exc).__mro__):
+        return True
+    for attr in ("code", "grpc_status_code"):
+        val = getattr(exc, attr, None)
+        if callable(val):
+            try:
+                val = val()
+            except Exception:
+                val = None
+        if val is None:
+            continue
+        if getattr(val, "name", None) == "DEADLINE_EXCEEDED":
+            return True
+        if "DEADLINE_EXCEEDED" in str(val).upper():
+            return True
+    msg_upper = str(exc).upper()
+    return "DEADLINE_EXCEEDED" in msg_upper or "DEADLINEEXCEEDED" in msg_upper
+
+
 class _ContainerMemorySampler:
-    def __init__(self, container: str | None, interval_seconds: float = 0.02):
+    def __init__(
+        self,
+        container: str | None,
+        interval_seconds: float = 0.02,
+        pid: int | None = None,
+    ):
         self.container = container
         self.interval_seconds = interval_seconds
         self.before: int | None = None
         self.after: int | None = None
         self.peak: int | None = None
-        self._pid: int | None = None
+        self._pid: int | None = pid
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
 
@@ -75,17 +100,18 @@ class _ContainerMemorySampler:
     def __enter__(self):
         if not self.container:
             return self
-        try:
-            completed = subprocess.run(
-                ["docker", "inspect", "--format", "{{.State.Pid}}", self.container],
-                check=True,
-                text=True,
-                capture_output=True,
-                timeout=5,
-            )
-            self._pid = int(completed.stdout.strip())
-        except (OSError, ValueError, subprocess.SubprocessError):
-            return self
+        if self._pid is None:
+            try:
+                completed = subprocess.run(
+                    ["docker", "inspect", "--format", "{{.State.Pid}}", self.container],
+                    check=True,
+                    text=True,
+                    capture_output=True,
+                    timeout=5,
+                )
+                self._pid = int(completed.stdout.strip())
+            except (OSError, ValueError, subprocess.SubprocessError):
+                return self
         self.before = self._read()
         self.peak = self.before
         self._thread = threading.Thread(target=self._sample, daemon=True)
@@ -130,6 +156,30 @@ class SpannerOmniAdapter(EngineAdapter):
         self._database = client.instance(instance).database(database)
         self._param_types = param_types_module
         self._container = container
+        self._container_pid: int | None = None
+
+    def _resolve_container_pid(self) -> int | None:
+        if not self._container:
+            return None
+        cached = getattr(self, "_container_pid", None)
+        if cached is not None and Path(f"/proc/{cached}").exists():
+            return cached
+        try:
+            completed = subprocess.run(
+                ["docker", "inspect", "--format", "{{.State.Pid}}", self._container],
+                check=True,
+                text=True,
+                capture_output=True,
+                timeout=5,
+            )
+            pid = int(completed.stdout.strip())
+            if pid > 0:
+                self._container_pid = pid
+                return pid
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
+        self._container_pid = None
+        return None
 
     def close(self) -> None:
         close = getattr(self._client, "close", None)
@@ -207,24 +257,31 @@ class SpannerOmniAdapter(EngineAdapter):
         params = {"start_id": str(start_id)}
         types = ({"start_id": self._param_types.STRING} if self._param_types is not None else None)
         request_tag = "cpq-" + "-".join(filter(None, (str(dataset.name) if dataset else "db", template_name, pattern_name)))
-        started = time.perf_counter_ns()
-        sampler = _ContainerMemorySampler(self._container)
-        try:
-            with sampler:
-                rows = self._query(query_text, timeout_seconds=timeout_seconds, params=params, param_types=types, request_tag=request_tag)
-            status, error, count = "ok", "", len(rows)
-        except Exception as exc:  # client exception classes are optional imports
-            message = str(exc)
-            name = type(exc).__name__.upper()
-            upper = message.upper()
-            status = (
-                "timeout"
-                if "DEADLINE" in name or "TIMEOUT" in name or "DEADLINE" in upper
-                else "error"
-            )
-            error, count = message, 0
+        pid = self._resolve_container_pid()
+        sampler = _ContainerMemorySampler(self._container, pid=pid)
+        duration_ms = 0.0
+        with sampler:
+            started = time.perf_counter_ns()
+            try:
+                rows = self._query(
+                    query_text,
+                    timeout_seconds=timeout_seconds,
+                    params=params,
+                    param_types=types,
+                    request_tag=request_tag,
+                )
+                status, error, count, timeout_source = "ok", "", len(rows), "none"
+            except Exception as exc:  # client exception classes are optional imports
+                message = str(exc)
+                if _is_spanner_timeout_exception(exc):
+                    status, timeout_source = "timeout", "server_error"
+                else:
+                    status, timeout_source = "error", "none"
+                error, count = message, 0
+            finally:
+                duration_ms = round((time.perf_counter_ns() - started) / 1_000_000, 3)
         return QueryResult(
-            duration_ms=round((time.perf_counter_ns() - started) / 1_000_000, 3),
+            duration_ms=duration_ms,
             record_count=count,
             status=status,
             error=error,
@@ -233,6 +290,11 @@ class SpannerOmniAdapter(EngineAdapter):
             memory_before_bytes=sampler.before,
             memory_after_bytes=sampler.after,
             memory_peak_bytes=sampler.peak,
+            timing_scope="client_end_to_end",
+            adjacency_build_ms=None,
+            query_execution_ms=duration_ms,
+            cleanup_duration_ms=None,
+            timeout_source=timeout_source,
         )
 
     def execute_query(

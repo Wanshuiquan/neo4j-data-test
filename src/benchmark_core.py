@@ -8,7 +8,7 @@ import time
 import resource
 import re
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable
 
@@ -54,6 +54,11 @@ class QueryResult:
     memory_before_bytes: int | None = None
     memory_after_bytes: int | None = None
     memory_peak_bytes: int | None = None
+    timing_scope: str = "client_end_to_end"
+    adjacency_build_ms: float | None = None
+    query_execution_ms: float | None = None
+    cleanup_duration_ms: float | None = None
+    timeout_source: str | None = None
 
 
 @dataclass(frozen=True)
@@ -86,9 +91,7 @@ def is_integer_overflow_error(message: str) -> bool:
 
 def normalize_query_result(result: QueryResult) -> QueryResult:
     if result.status == "error" and is_integer_overflow_error(result.error):
-        return QueryResult(result.duration_ms, result.record_count, "overflow", result.error,
-                           result.memory_scope, result.memory_source, result.memory_before_bytes,
-                           result.memory_after_bytes, result.memory_peak_bytes)
+        return replace(result, status="overflow")
     return result
 
 
@@ -143,60 +146,77 @@ def run_query_cases(
     """Run compiled alternatives through one common result-producing loop."""
     rows: list[dict[str, Any]] = []
     for index, case in enumerate(cases, 1):
-        started = time.perf_counter_ns()
-        deadline = None if timeout_seconds is None else time.perf_counter() + timeout_seconds
+        harness_started = time.perf_counter_ns()
         result: QueryResult | None = None
         executed = 0
-        status = "ok"
-        error = ""
         hit: bool | None = False
         preset_status = case.metadata.get("_status")
         if preset_status:
             result = QueryResult(0.0, 0, str(preset_status), str(case.metadata.get("_error", "")))
-        branch_duration_ms = 0.0
+        total_duration_ms = 0.0
+        total_adjacency_build_ms = 0.0
+        has_adjacency_build = False
+        total_query_execution_ms = 0.0
+        total_cleanup_duration_ms = 0.0
+        has_cleanup = False
+        last_branch_duration_ms = 0.0
         rss_before = _current_rss_bytes()
         case_executor = getattr(adapter, "execute_compiled_case", None)
         if not preset_status and case_executor is not None and case.alternatives:
             # A backend may submit all alternatives as one native existence
-            # query.  The hook receives the case deadline, so the timeout is
+            # query.  The hook receives the case timeout, so the timeout is
             # still total per logical query rather than per alternative.
-            remaining = None if deadline is None else deadline - time.perf_counter()
-            if remaining is not None and remaining <= 0:
-                result = QueryResult(0.0, 0, "timeout", "Query case deadline exceeded")
-            else:
-                executed = len(case.alternatives)
-                branch_started = time.perf_counter_ns()
-                try:
-                    result = case_executor(
-                        case.alternatives, case.start_id, remaining, case.dataset,
-                        case.template_name, case.pattern_name,
-                    )
-                except NotImplementedError as exc:
-                    result = QueryResult(0.0, 0, "unsupported", str(exc))
-                except Exception as exc:  # adapters expose engine failures as rows
-                    result = QueryResult(0.0, 0, "error", str(exc))
-                result = normalize_query_result(result)
-                branch_duration_ms = round((time.perf_counter_ns() - branch_started) / 1_000_000, 3)
-                hit = result.status == "ok" and result.record_count > 0
+            executed = len(case.alternatives)
+            branch_started = time.perf_counter_ns()
+            try:
+                result = case_executor(
+                    case.alternatives, case.start_id, timeout_seconds, case.dataset,
+                    case.template_name, case.pattern_name,
+                )
+            except NotImplementedError as exc:
+                result = QueryResult(0.0, 0, "unsupported", str(exc))
+            except Exception as exc:  # adapters expose engine failures as rows
+                fallback_ms = round((time.perf_counter_ns() - branch_started) / 1_000_000, 3)
+                result = QueryResult(fallback_ms, 0, "error", str(exc))
+            result = normalize_query_result(result)
+            b_dur = round(float(result.duration_ms), 3)
+            total_duration_ms += b_dur
+            if result.adjacency_build_ms is not None:
+                has_adjacency_build = True
+                total_adjacency_build_ms += float(result.adjacency_build_ms)
+            b_qexec = float(result.query_execution_ms) if result.query_execution_ms is not None else b_dur
+            total_query_execution_ms += b_qexec
+            if result.cleanup_duration_ms is not None:
+                has_cleanup = True
+                total_cleanup_duration_ms += float(result.cleanup_duration_ms)
+            last_branch_duration_ms = b_dur
+            hit = result.status == "ok" and result.record_count > 0
         else:
             for query in () if preset_status else case.alternatives:
-                remaining = None if deadline is None else deadline - time.perf_counter()
-                if remaining is not None and remaining <= 0:
-                    result = QueryResult(0.0, 0, "timeout", "Query case deadline exceeded")
-                    break
                 executed += 1
                 branch_started = time.perf_counter_ns()
                 try:
                     result = adapter.execute_compiled_query(
-                        query, case.start_id, remaining, case.dataset,
+                        query, case.start_id, timeout_seconds, case.dataset,
                         case.template_name, case.pattern_name,
                     )
                 except NotImplementedError as exc:
                     result = QueryResult(0.0, 0, "unsupported", str(exc))
                 except Exception as exc:  # adapters expose engine failures as rows
-                    result = QueryResult(0.0, 0, "error", str(exc))
+                    fallback_ms = round((time.perf_counter_ns() - branch_started) / 1_000_000, 3)
+                    result = QueryResult(fallback_ms, 0, "error", str(exc))
                 result = normalize_query_result(result)
-                branch_duration_ms = round((time.perf_counter_ns() - branch_started) / 1_000_000, 3)
+                b_dur = round(float(result.duration_ms), 3)
+                total_duration_ms += b_dur
+                if result.adjacency_build_ms is not None:
+                    has_adjacency_build = True
+                    total_adjacency_build_ms += float(result.adjacency_build_ms)
+                b_qexec = float(result.query_execution_ms) if result.query_execution_ms is not None else b_dur
+                total_query_execution_ms += b_qexec
+                if result.cleanup_duration_ms is not None:
+                    has_cleanup = True
+                    total_cleanup_duration_ms += float(result.cleanup_duration_ms)
+                last_branch_duration_ms = b_dur
                 if result.status != "ok":
                     break
                 if result.record_count > 0:
@@ -205,16 +225,27 @@ def run_query_cases(
                 hit = False
         if result is None:
             result = QueryResult(0.0, 0, "unsupported", "No executable query alternative")
-        elapsed_ms = round((time.perf_counter_ns() - started) / 1_000_000, 3)
+        harness_wall_ms = round((time.perf_counter_ns() - harness_started) / 1_000_000, 3)
         rss_after = _current_rss_bytes()
         peak_rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
         memory_scope = getattr(adapter, "memory_scope", "client_process")
         memory_source = "procfs/getrusage"
+        timeout_source = (
+            result.timeout_source
+            if result.timeout_source is not None
+            else ("server_error" if result.status == "timeout" else "none")
+        )
         row = {
             "query_name": case.query_name,
             "start_id": case.start_id,
-            "duration_ms": elapsed_ms,
-            "last_branch_duration_ms": branch_duration_ms,
+            "duration_ms": round(total_duration_ms, 3),
+            "last_branch_duration_ms": last_branch_duration_ms,
+            "timing_scope": result.timing_scope or "client_end_to_end",
+            "adjacency_build_ms": round(total_adjacency_build_ms, 3) if has_adjacency_build else None,
+            "query_execution_ms": round(total_query_execution_ms, 3),
+            "cleanup_duration_ms": round(total_cleanup_duration_ms, 3) if has_cleanup else None,
+            "timeout_source": timeout_source,
+            "harness_wall_ms": harness_wall_ms,
             "record_count": result.record_count,
             "status": result.status,
             "error": result.error,
@@ -377,6 +408,8 @@ def write_results(results: list[dict[str, Any]], output_dir: Path) -> None:
     optional_fields = [
         "query_name", "dialect", "arithmetic", "profile", "constraint", "max_depth",
         "path_mode", "register_semantics", "hit", "branch_count", "executed_branches", "last_branch_duration_ms",
+        "timing_scope", "adjacency_build_ms", "query_execution_ms", "cleanup_duration_ms",
+        "timeout_source", "harness_wall_ms",
         "sampling_seed", "sampling_method", "sampling_pool_size", "data_verified",
         "memory_scope", "memory_source", "memory_before_bytes", "memory_after_bytes", "memory_peak_bytes",
     ]
@@ -408,6 +441,16 @@ def summarize_query_means(results: list[dict[str, Any]]) -> list[dict[str, Any]]
         timeout_rows = [row for row in rows if row["status"] == "timeout"]
         overflow_rows = [row for row in rows if row["status"] == "overflow"]
         durations = [float(row["duration_ms"]) for row in ok_rows]
+        adj_builds = [
+            float(row["adjacency_build_ms"])
+            for row in ok_rows
+            if row.get("adjacency_build_ms") is not None
+        ]
+        q_execs = [
+            float(row["query_execution_ms"])
+            for row in ok_rows
+            if row.get("query_execution_ms") is not None
+        ]
         summary.append(
             {
                 "engine": engine,
@@ -422,6 +465,10 @@ def summarize_query_means(results: list[dict[str, Any]]) -> list[dict[str, Any]]
                 "error_runs": len(rows) - len(ok_rows) - len(timeout_rows) - len(overflow_rows),
                 "mean_duration_ms": round(statistics.fmean(durations), 3) if durations else None,
                 "median_duration_ms": round(statistics.median(durations), 3) if durations else None,
+                "mean_adjacency_build_ms": round(statistics.fmean(adj_builds), 3) if adj_builds else None,
+                "median_adjacency_build_ms": round(statistics.median(adj_builds), 3) if adj_builds else None,
+                "mean_query_execution_ms": round(statistics.fmean(q_execs), 3) if q_execs else None,
+                "median_query_execution_ms": round(statistics.median(q_execs), 3) if q_execs else None,
             }
         )
     return summary
@@ -443,6 +490,10 @@ def write_mean_summary(summary_rows: list[dict[str, Any]], output_dir: Path) -> 
         "error_runs",
         "mean_duration_ms",
         "median_duration_ms",
+        "mean_adjacency_build_ms",
+        "median_adjacency_build_ms",
+        "mean_query_execution_ms",
+        "median_query_execution_ms",
     ]
 
     with csv_path.open("w", newline="", encoding="utf-8") as handle:

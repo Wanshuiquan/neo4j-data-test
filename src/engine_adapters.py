@@ -271,6 +271,103 @@ def _template_sql_where(
     return "1=1", []
 
 
+_ADJACENCY_CREATE_RE = _re.compile(
+    r"^\s*CREATE\s+OR\s+REPLACE\s+TEMP\s+TABLE\s+(?:temp\.main\.)?cpq_millennium_adjacency\s+AS\b",
+    _re.IGNORECASE,
+)
+
+
+def split_sqlpgq_adjacency_statement(sql: str) -> tuple[str | None, str]:
+    """Split an optional SQL/PGQ adjacency temp-table setup from the main query."""
+    if not _ADJACENCY_CREATE_RE.match(sql):
+        return None, sql
+    in_single_quote = False
+    paren_depth = 0
+    semi_idx: int | None = None
+    i = 0
+    n = len(sql)
+    while i < n:
+        ch = sql[i]
+        if in_single_quote:
+            if ch == "'":
+                if i + 1 < n and sql[i + 1] == "'":
+                    i += 2
+                    continue
+                in_single_quote = False
+        else:
+            if ch == "'":
+                in_single_quote = True
+            elif ch == "(":
+                paren_depth += 1
+            elif ch == ")":
+                if paren_depth > 0:
+                    paren_depth -= 1
+            elif ch == ";" and paren_depth == 0:
+                semi_idx = i
+                break
+        i += 1
+    if semi_idx is None:
+        return None, sql
+    setup_sql = sql[:semi_idx].strip()
+    query_sql = sql[semi_idx + 1:].strip()
+    if "GRAPH_TABLE" not in setup_sql.upper() or not query_sql:
+        return None, sql
+    return setup_sql, query_sql
+
+
+def _execute_duckdb_with_interrupt(
+    conn: Any,
+    duckdb_mod: Any,
+    sql: str,
+    timeout_seconds: float | None,
+    *,
+    fetch: bool = True,
+) -> tuple[str, list[Any], str, str, bool]:
+    """Execute one DuckDB SQL statement with lock-guarded con.interrupt()."""
+    lock = threading.Lock()
+    done = False
+    interrupted = False
+
+    def _interrupt() -> None:
+        nonlocal interrupted
+        with lock:
+            if done:
+                return
+            interrupted = True
+            interrupt_fn = getattr(conn, "interrupt", None)
+            if callable(interrupt_fn):
+                try:
+                    interrupt_fn()
+                except Exception:
+                    pass
+
+    timer: threading.Timer | None = None
+    if timeout_seconds is not None:
+        timer = threading.Timer(max(0.0, float(timeout_seconds)), _interrupt)
+        timer.daemon = True
+        timer.start()
+
+    interrupt_exc = getattr(duckdb_mod, "InterruptException", ()) if duckdb_mod is not None else ()
+    try:
+        cur = conn.execute(sql)
+        rows = cur.fetchall() if fetch else []
+        with lock:
+            done = True
+        if timer is not None:
+            timer.cancel()
+        return "ok", rows, "", "none", interrupted
+    except Exception as exc:
+        with lock:
+            done = True
+        if timer is not None:
+            timer.cancel()
+        if (interrupt_exc and isinstance(exc, interrupt_exc)) or (
+            interrupted and "interrupt" in str(exc).lower()
+        ):
+            return "timeout", [], str(exc), "engine_interrupt", True
+        return "error", [], str(exc), "none", interrupted
+
+
 def _execute_with_duckdb_timeout(conn, sql: str, params: list[object], timeout_seconds: float | None):
     if timeout_seconds is None:
         return conn.execute(sql, params).fetchall()
@@ -380,9 +477,10 @@ def _execute_duckpgq_isolated(
         duration_ms = round((time.perf_counter_ns() - query_started) / 1_000_000, 3)
         if memory_exceeded.is_set():
             return QueryResult(
-                duration_ms, 0, "timeout",
-                f"query exceeded DuckPGQ memory safety limit ({memory_limit_bytes} bytes)",
+                duration_ms, 0, "error",
+                f"memory_limit_exceeded: query exceeded DuckPGQ memory safety limit ({memory_limit_bytes} bytes)",
                 "isolated_query_process", "procfs", 0, 0, peak_rss or None,
+                timeout_source=None,
             )
         if process.returncode != 0:
             return QueryResult(
@@ -428,6 +526,393 @@ def _duckpgq_query_worker(database: str, extension_directory: str) -> None:
     connection.close()
 
 
+def _duckpgq_persistent_worker(
+    database: str,
+    extension_directory: str,
+    property_graph_ddl: str | None = None,
+) -> None:
+    import duckdb  # type: ignore
+
+    con = duckdb.connect(database)
+    if extension_directory and extension_directory != "__NONE__":
+        con.execute(
+            "SET extension_directory='" + str(Path(extension_directory).resolve()).replace("'", "''") + "'"
+        )
+        con.execute("LOAD duckpgq")
+        if property_graph_ddl:
+            try:
+                con.execute("DESCRIBE PROPERTY GRAPH cpq_graph").fetchall()
+            except Exception:
+                try:
+                    con.execute(property_graph_ddl)
+                except Exception as exc:
+                    if "already exists" not in str(exc).lower():
+                        raise
+    print("__CPQ_DUCKPGQ_READY__", flush=True)
+    try:
+        for raw_line in sys.stdin:
+            line = raw_line.strip()
+            if not line:
+                continue
+            req = json.loads(line)
+            op = req.get("op")
+            if op == "stop":
+                break
+            if op != "exec":
+                print(
+                    json.dumps({
+                        "status": "error",
+                        "timeout_source": "none",
+                        "error": f"Unsupported worker op: {op}",
+                        "record_count": 0,
+                        "interrupted": False,
+                    }),
+                    flush=True,
+                )
+                continue
+            status, rows, error, timeout_source, interrupted = _execute_duckdb_with_interrupt(
+                con,
+                duckdb,
+                req["sql"],
+                req.get("timeout_seconds"),
+                fetch=bool(req.get("fetch", True)),
+            )
+            print(
+                json.dumps({
+                    "status": status,
+                    "timeout_source": timeout_source,
+                    "error": error,
+                    "record_count": len(rows) if req.get("fetch", True) else 0,
+                    "interrupted": interrupted,
+                }),
+                flush=True,
+            )
+    finally:
+        con.close()
+
+
+class _DuckPgqPersistentWorker:
+    """Manage a persistent DuckDB/DuckPGQ worker process across queries."""
+
+    def __init__(
+        self,
+        database: str,
+        extension_directory: str | None,
+        memory_limit_bytes: int,
+        property_graph_ddl: str | None = None,
+    ):
+        self.database = database
+        self.extension_directory = extension_directory
+        self.memory_limit_bytes = memory_limit_bytes
+        self.property_graph_ddl = property_graph_ddl
+        self._process: subprocess.Popen[str] | None = None
+
+    def _ensure_started(self) -> subprocess.Popen[str]:
+        if self._process is not None and self._process.poll() is None:
+            return self._process
+        self._reset_worker()
+        cmd = [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--duckpgq-persistent-worker",
+            self.database,
+            self.extension_directory if self.extension_directory else "__NONE__",
+        ]
+        if self.property_graph_ddl:
+            cmd.append(self.property_graph_ddl)
+        process = subprocess.Popen(
+            cmd,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            start_new_session=True,
+            bufsize=1,
+        )
+        assert process.stdout is not None
+        ready, _, _ = select.select([process.stdout], [], [], 60)
+        if not ready:
+            _kill_process_group(process)
+            stdout, stderr = process.communicate()
+            raise RuntimeError(
+                f"DuckPGQ persistent worker timed out initializing: {stderr or stdout}"
+            )
+        ready_line = process.stdout.readline().strip()
+        if ready_line != "__CPQ_DUCKPGQ_READY__":
+            _kill_process_group(process)
+            stdout, stderr = process.communicate()
+            raise RuntimeError(
+                f"DuckPGQ persistent worker failed to initialize: {stderr or stdout or ready_line}"
+            )
+        self._process = process
+        return process
+
+    def _reset_worker(self) -> None:
+        process = self._process
+        self._process = None
+        if process is None:
+            return
+        _kill_process_group(process)
+        try:
+            process.communicate(timeout=5)
+        except (subprocess.TimeoutExpired, ValueError):
+            pass
+        for pipe in (process.stdin, process.stdout, process.stderr):
+            if pipe is not None:
+                try:
+                    pipe.close()
+                except Exception:
+                    pass
+
+    def close(self) -> None:
+        process = self._process
+        self._process = None
+        if process is None:
+            return
+        if process.poll() is None:
+            try:
+                if process.stdin is not None:
+                    process.stdin.write(json.dumps({"op": "stop"}) + "\n")
+                    process.stdin.flush()
+                    process.stdin.close()
+                    process.stdin = None
+                process.wait(timeout=5)
+            except Exception:
+                _kill_process_group(process)
+                try:
+                    process.communicate(timeout=5)
+                except (subprocess.TimeoutExpired, ValueError):
+                    pass
+        for pipe in (process.stdin, process.stdout, process.stderr):
+            if pipe is not None:
+                try:
+                    pipe.close()
+                except Exception:
+                    pass
+
+    def _memory_limit_response(self) -> dict[str, Any]:
+        return {
+            "status": "error",
+            "timeout_source": None,
+            "error": (
+                f"memory_limit_exceeded: query exceeded DuckPGQ memory safety limit "
+                f"({self.memory_limit_bytes} bytes)"
+            ),
+            "record_count": 0,
+            "interrupted": False,
+        }
+
+    def _run_op(
+        self,
+        sql: str,
+        timeout_seconds: float | None,
+        *,
+        fetch: bool,
+    ) -> tuple[dict[str, Any], int | None]:
+        process = self._process
+        assert process is not None and process.stdin is not None and process.stdout is not None
+        peak_rss = _process_rss_bytes(process.pid) or 0
+        stop_monitor = threading.Event()
+        memory_exceeded = threading.Event()
+
+        def monitor() -> None:
+            nonlocal peak_rss
+            while not stop_monitor.is_set() and process.poll() is None:
+                rss = _process_rss_bytes(process.pid)
+                if rss is not None:
+                    peak_rss = max(peak_rss, rss)
+                    if self.memory_limit_bytes > 0 and rss > self.memory_limit_bytes:
+                        memory_exceeded.set()
+                        _kill_process_group(process)
+                        return
+                stop_monitor.wait(0.02)
+
+        monitor_thread = threading.Thread(target=monitor, daemon=True)
+        monitor_thread.start()
+        try:
+            payload = json.dumps({
+                "op": "exec",
+                "sql": sql,
+                "timeout_seconds": timeout_seconds,
+                "fetch": fetch,
+            })
+            process.stdin.write(payload + "\n")
+            process.stdin.flush()
+
+            grace_timeout = (
+                max(0.0, float(timeout_seconds)) + 5.0
+                if timeout_seconds is not None
+                else None
+            )
+            ready, _, _ = select.select([process.stdout], [], [], grace_timeout)
+            if not ready:
+                stop_monitor.set()
+                monitor_thread.join(timeout=1)
+                if memory_exceeded.is_set():
+                    return self._memory_limit_response(), peak_rss or None
+                _kill_process_group(process)
+                return {
+                    "status": "timeout",
+                    "timeout_source": "watchdog_kill_after_interrupt_grace",
+                    "error": f"query exceeded DuckPGQ interrupt grace timeout ({grace_timeout}s)",
+                    "record_count": 0,
+                    "interrupted": True,
+                }, peak_rss or None
+            resp_line = process.stdout.readline()
+            if not resp_line:
+                stop_monitor.set()
+                monitor_thread.join(timeout=1)
+                if memory_exceeded.is_set():
+                    return self._memory_limit_response(), peak_rss or None
+                stdout, stderr = process.communicate()
+                return {
+                    "status": "error",
+                    "timeout_source": "none",
+                    "error": f"DuckPGQ worker exited {process.returncode}: {stderr or stdout}",
+                    "record_count": 0,
+                    "interrupted": False,
+                }, peak_rss or None
+            resp = json.loads(resp_line)
+            if memory_exceeded.is_set():
+                return self._memory_limit_response(), peak_rss or None
+            return resp, peak_rss or None
+        except Exception as exc:
+            _kill_process_group(process)
+            if memory_exceeded.is_set():
+                return self._memory_limit_response(), peak_rss or None
+            return {
+                "status": "error",
+                "timeout_source": "none",
+                "error": str(exc),
+                "record_count": 0,
+                "interrupted": False,
+            }, peak_rss or None
+        finally:
+            stop_monitor.set()
+            monitor_thread.join(timeout=1)
+
+    def execute_split(
+        self,
+        setup_sql: str | None,
+        query_sql: str,
+        timeout_seconds: float | None,
+    ) -> QueryResult:
+        try:
+            process = self._ensure_started()
+        except Exception as exc:
+            return QueryResult(
+                duration_ms=0.0,
+                record_count=0,
+                status="error",
+                error=str(exc),
+                memory_scope="persistent_query_worker",
+                memory_source="procfs",
+                timing_scope="client_end_to_end",
+                adjacency_build_ms=0.0 if setup_sql is not None else None,
+                query_execution_ms=0.0,
+                cleanup_duration_ms=0.0 if setup_sql is not None else None,
+                timeout_source="none",
+            )
+
+        rss_before = _process_rss_bytes(process.pid)
+        peak_rss = rss_before or 0
+        adjacency_build_ms: float | None = None
+        setup_interrupted = False
+
+        if setup_sql is not None:
+            t0 = time.perf_counter_ns()
+            resp1, op_peak1 = self._run_op(setup_sql, timeout_seconds, fetch=False)
+            adjacency_build_ms = round((time.perf_counter_ns() - t0) / 1_000_000, 3)
+            if op_peak1:
+                peak_rss = max(peak_rss, op_peak1)
+            setup_interrupted = bool(resp1.get("interrupted"))
+            if resp1.get("status") != "ok":
+                rss_after = _process_rss_bytes(process.pid)
+                self._reset_worker()
+                return QueryResult(
+                    duration_ms=adjacency_build_ms,
+                    record_count=0,
+                    status=resp1.get("status", "error"),
+                    error=resp1.get("error", ""),
+                    memory_scope="persistent_query_worker",
+                    memory_source="procfs",
+                    memory_before_bytes=rss_before,
+                    memory_after_bytes=rss_after,
+                    memory_peak_bytes=peak_rss or None,
+                    timing_scope="client_end_to_end",
+                    adjacency_build_ms=adjacency_build_ms,
+                    query_execution_ms=0.0,
+                    cleanup_duration_ms=0.0,
+                    timeout_source=resp1.get("timeout_source", "none"),
+                )
+
+        t1 = time.perf_counter_ns()
+        resp2, op_peak2 = self._run_op(query_sql, timeout_seconds, fetch=True)
+        query_execution_ms = round((time.perf_counter_ns() - t1) / 1_000_000, 3)
+        if op_peak2:
+            peak_rss = max(peak_rss, op_peak2)
+        if resp2.get("status") != "ok":
+            rss_after = _process_rss_bytes(process.pid)
+            self._reset_worker()
+            return QueryResult(
+                duration_ms=round((adjacency_build_ms or 0.0) + query_execution_ms, 3),
+                record_count=0,
+                status=resp2.get("status", "error"),
+                error=resp2.get("error", ""),
+                memory_scope="persistent_query_worker",
+                memory_source="procfs",
+                memory_before_bytes=rss_before,
+                memory_after_bytes=rss_after,
+                memory_peak_bytes=peak_rss or None,
+                timing_scope="client_end_to_end",
+                adjacency_build_ms=adjacency_build_ms,
+                query_execution_ms=query_execution_ms,
+                cleanup_duration_ms=0.0,
+                timeout_source=resp2.get("timeout_source", "none"),
+            )
+
+        cleanup_duration_ms: float | None = None
+        if setup_sql is not None:
+            t2 = time.perf_counter_ns()
+            resp3, op_peak3 = self._run_op(
+                "DROP TABLE IF EXISTS temp.main.cpq_millennium_adjacency",
+                30.0,
+                fetch=False,
+            )
+            cleanup_duration_ms = round((time.perf_counter_ns() - t2) / 1_000_000, 3)
+            if op_peak3:
+                peak_rss = max(peak_rss, op_peak3)
+            rss_after = _process_rss_bytes(process.pid)
+            if (
+                resp3.get("status") != "ok"
+                or resp3.get("interrupted")
+                or resp2.get("interrupted")
+                or setup_interrupted
+            ):
+                self._reset_worker()
+        else:
+            rss_after = _process_rss_bytes(process.pid)
+            if resp2.get("interrupted"):
+                self._reset_worker()
+
+        return QueryResult(
+            duration_ms=round((adjacency_build_ms or 0.0) + query_execution_ms, 3),
+            record_count=int(resp2.get("record_count", 0)),
+            status="ok",
+            error="",
+            memory_scope="persistent_query_worker",
+            memory_source="procfs",
+            memory_before_bytes=rss_before,
+            memory_after_bytes=rss_after,
+            memory_peak_bytes=peak_rss or None,
+            timing_scope="client_end_to_end",
+            adjacency_build_ms=adjacency_build_ms,
+            query_execution_ms=query_execution_ms,
+            cleanup_duration_ms=cleanup_duration_ms,
+            timeout_source="none",
+        )
+
+
 def _execute_with_sqlite_timeout(conn, sql: str, params: list[object], timeout_seconds: float | None):
     if timeout_seconds is None:
         return conn.execute(sql, params).fetchall()
@@ -443,6 +928,28 @@ def _execute_with_sqlite_timeout(conn, sql: str, params: list[object], timeout_s
         return conn.execute(sql, params).fetchall()
     finally:
         conn.set_progress_handler(None, 0)
+
+
+_NEO4J_TIMEOUT_INDICATORS = (
+    "TRANSACTIONTIMEDOUT",
+    "LOCKACQUISITIONTIMEOUT",
+    "TRANSACTION.TERMINATED",
+    "TIMEOUT",
+    "TIMED OUT",
+    "TIMEDOUT",
+    "TERMINATED",
+)
+
+
+def _is_neo4j_server_timeout(exc: Exception) -> bool:
+    code = getattr(exc, "code", "")
+    if callable(code):
+        try:
+            code = code()
+        except Exception:
+            code = ""
+    combined = f"{code or ''} {exc}".upper()
+    return any(token in combined for token in _NEO4J_TIMEOUT_INDICATORS)
 
 
 class Neo4jAdapter(EngineAdapter):
@@ -497,11 +1004,7 @@ class Neo4jAdapter(EngineAdapter):
             record_count = len(records)
         except Neo4jError as exc:
             error_message = str(exc)
-            error_upper = error_message.upper()
-            if "TIMEOUT" in error_upper or "TERMINATED" in error_upper:
-                status = "timeout"
-            else:
-                status = "error"
+            status = "timeout" if _is_neo4j_server_timeout(exc) else "error"
         except ServiceUnavailable:
             # Neo4j may have crashed; wait and retry once.
             time.sleep(5)
@@ -514,14 +1017,20 @@ class Neo4jAdapter(EngineAdapter):
                 record_count = len(records)
             except (Neo4jError, ServiceUnavailable) as exc2:
                 error_message = str(exc2)
-                status = "error"
+                status = "timeout" if _is_neo4j_server_timeout(exc2) else "error"
 
         finished = time.perf_counter_ns()
+        duration_ms = round((finished - started) / 1_000_000, 3)
         return QueryResult(
-            duration_ms=round((finished - started) / 1_000_000, 3),
+            duration_ms=duration_ms,
             record_count=record_count,
             status=status,
             error=error_message,
+            timing_scope="client_end_to_end",
+            adjacency_build_ms=None,
+            query_execution_ms=duration_ms,
+            cleanup_duration_ms=None,
+            timeout_source="server_error" if status == "timeout" else "none",
         )
 
     def execute_compiled_query(
@@ -535,11 +1044,26 @@ class Neo4jAdapter(EngineAdapter):
             target = Query(query_text, timeout=timeout_seconds) if timeout_seconds is not None else query_text
             with self._driver.session(database=self._database) as session:
                 count = len(list(session.run(target, start_id=start_id)))
-            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), count, "ok", "")
+            duration_ms = round((time.perf_counter_ns() - started) / 1_000_000, 3)
+            return QueryResult(
+                duration_ms, count, "ok", "",
+                timing_scope="client_end_to_end",
+                adjacency_build_ms=None,
+                query_execution_ms=duration_ms,
+                cleanup_duration_ms=None,
+                timeout_source="none",
+            )
         except (Neo4jError, ServiceUnavailable) as exc:
-            message = str(exc)
-            status = "timeout" if any(word in message.upper() for word in ("TIMEOUT", "TERMINATED")) else "error"
-            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, status, message)
+            duration_ms = round((time.perf_counter_ns() - started) / 1_000_000, 3)
+            status = "timeout" if _is_neo4j_server_timeout(exc) else "error"
+            return QueryResult(
+                duration_ms, 0, status, str(exc),
+                timing_scope="client_end_to_end",
+                adjacency_build_ms=None,
+                query_execution_ms=duration_ms,
+                cleanup_duration_ms=None,
+                timeout_source="server_error" if status == "timeout" else "none",
+            )
 
 
 class GraphliteAdapter(EngineAdapter):
@@ -1489,6 +2013,8 @@ class DuckPgqAdapter(EngineAdapter):
         self._compiled_mode = False
         self._duckdb_path = str(duckdb_path)
         self._extension_directory: str | None = None
+        self._property_graph_ddl: str | None = None
+        self._worker: _DuckPgqPersistentWorker | None = None
         self._query_memory_limit_bytes = int(
             os.environ.get("DUCKPGQ_QUERY_MEMORY_LIMIT_BYTES", str(12 * 1024**3))
         )
@@ -1524,6 +2050,7 @@ class DuckPgqAdapter(EngineAdapter):
             self._extension_directory = str(Path(extension_directory).resolve())
             self._conn.execute("SET extension_directory='" + self._extension_directory.replace("'", "''") + "'")
         if property_graph_ddl:
+            self._property_graph_ddl = property_graph_ddl
             version = tuple(int(part) for part in self._duckdb.__version__.split('.')[:2])
             if version >= (1, 5):
                 raise ValueError('This DuckPGQ workload requires DuckDB 1.4.4; DuckDB 1.5.x may crash while loading duckpgq')
@@ -1799,7 +2326,15 @@ LIMIT 1
         """Execute a prepared SQL/SQL-PGQ alternative on the live connection."""
         del start_id, dataset, template_name, pattern_name, kwargs
         if self._allow_scaffold:
-            return QueryResult(self._scaffold_duration(query_text, ""), 1, "ok", "")
+            dur = self._scaffold_duration(query_text, "")
+            return QueryResult(
+                dur, 1, "ok", "",
+                timing_scope="client_end_to_end",
+                adjacency_build_ms=None,
+                query_execution_ms=dur,
+                cleanup_duration_ms=None,
+                timeout_source="none",
+            )
         if (
             self._compiled_mode
             and self._duckdb_path != ":memory:"
@@ -1808,27 +2343,97 @@ LIMIT 1
             if self._conn is not None:
                 self._conn.close()
                 self._conn = None
-            return _execute_duckpgq_isolated(
-                self._duckdb_path,
-                self._extension_directory,
-                query_text,
-                timeout_seconds,
-                self._query_memory_limit_bytes,
-            )
+            worker = getattr(self, "_worker", None)
+            if worker is None:
+                worker = _DuckPgqPersistentWorker(
+                    self._duckdb_path,
+                    self._extension_directory,
+                    self._query_memory_limit_bytes,
+                    property_graph_ddl=getattr(self, "_property_graph_ddl", None),
+                )
+                self._worker = worker
+            setup_sql, query_sql = split_sqlpgq_adjacency_statement(query_text)
+            return worker.execute_split(setup_sql, query_sql, timeout_seconds)
         if self._conn is None:
-            return QueryResult(0.0, 0, "error", "DuckDB connection is not initialized")
-        started = time.perf_counter_ns()
-        try:
-            rows = _execute_with_duckdb_timeout(self._conn, query_text, [], timeout_seconds)
-            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), len(rows), "ok", "")
-        except TimeoutError as exc:
-            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "timeout", str(exc))
-        except Exception as exc:
-            return QueryResult(round((time.perf_counter_ns() - started) / 1_000_000, 3), 0, "error", str(exc))
+            return QueryResult(
+                0.0, 0, "error", "DuckDB connection is not initialized",
+                timing_scope="client_end_to_end",
+                adjacency_build_ms=None,
+                query_execution_ms=0.0,
+                cleanup_duration_ms=None,
+                timeout_source="none",
+            )
+
+        setup_sql, query_sql = split_sqlpgq_adjacency_statement(query_text)
+        duckdb_mod = getattr(self, "_duckdb", None)
+        adjacency_build_ms: float | None = None
+        if setup_sql is not None:
+            t0 = time.perf_counter_ns()
+            status1, _rows1, error1, timeout_source1, _interrupted1 = _execute_duckdb_with_interrupt(
+                self._conn, duckdb_mod, setup_sql, timeout_seconds, fetch=False,
+            )
+            adjacency_build_ms = round((time.perf_counter_ns() - t0) / 1_000_000, 3)
+            if status1 != "ok":
+                return QueryResult(
+                    adjacency_build_ms,
+                    0,
+                    status1,
+                    error1,
+                    timing_scope="client_end_to_end",
+                    adjacency_build_ms=adjacency_build_ms,
+                    query_execution_ms=0.0,
+                    cleanup_duration_ms=0.0,
+                    timeout_source=timeout_source1,
+                )
+
+        t1 = time.perf_counter_ns()
+        status2, rows2, error2, timeout_source2, _interrupted2 = _execute_duckdb_with_interrupt(
+            self._conn, duckdb_mod, query_sql, timeout_seconds, fetch=True,
+        )
+        query_execution_ms = round((time.perf_counter_ns() - t1) / 1_000_000, 3)
+
+        cleanup_duration_ms: float | None = None
+        if setup_sql is not None:
+            t2 = time.perf_counter_ns()
+            try:
+                self._conn.execute("DROP TABLE IF EXISTS temp.main.cpq_millennium_adjacency")
+            except Exception:
+                pass
+            cleanup_duration_ms = round((time.perf_counter_ns() - t2) / 1_000_000, 3)
+
+        if status2 != "ok":
+            return QueryResult(
+                round((adjacency_build_ms or 0.0) + query_execution_ms, 3),
+                0,
+                status2,
+                error2,
+                timing_scope="client_end_to_end",
+                adjacency_build_ms=adjacency_build_ms,
+                query_execution_ms=query_execution_ms,
+                cleanup_duration_ms=cleanup_duration_ms,
+                timeout_source=timeout_source2,
+            )
+
+        return QueryResult(
+            round((adjacency_build_ms or 0.0) + query_execution_ms, 3),
+            len(rows2),
+            "ok",
+            "",
+            timing_scope="client_end_to_end",
+            adjacency_build_ms=adjacency_build_ms,
+            query_execution_ms=query_execution_ms,
+            cleanup_duration_ms=cleanup_duration_ms,
+            timeout_source="none",
+        )
 
     def close(self) -> None:
-        if self._conn is not None:
+        worker = getattr(self, "_worker", None)
+        if worker is not None:
+            worker.close()
+            self._worker = None
+        if getattr(self, "_conn", None) is not None:
             self._conn.close()
+            self._conn = None
 
     def _ensure_dataset_loaded(self, dataset: DatasetConfig) -> None:
         if dataset.name in self._dataset_tables:
@@ -1910,5 +2515,11 @@ LIMIT 1
 if __name__ == "__main__":
     if len(sys.argv) == 4 and sys.argv[1] == "--duckpgq-query-worker":
         _duckpgq_query_worker(sys.argv[2], sys.argv[3])
+    elif len(sys.argv) in (4, 5) and sys.argv[1] == "--duckpgq-persistent-worker":
+        _duckpgq_persistent_worker(
+            sys.argv[2],
+            sys.argv[3],
+            sys.argv[4] if len(sys.argv) == 5 else None,
+        )
     else:
         raise SystemExit("engine_adapters.py is an internal module")
