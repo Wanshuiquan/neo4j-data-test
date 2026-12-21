@@ -17,38 +17,69 @@ from benchmark_core import DatasetConfig, QueryCase, run_query_cases, summarize_
 from engine_adapters import DuckPgqAdapter, Neo4jAdapter
 from spanner_omni_adapter import SpannerOmniAdapter
 from millennium_queries import ALIASES, FAMILIES, PROPERTY_GRAPH_DDL, SOURCE, UnsupportedUnboundedError, branches, source_specs
-from remp.benchmark import build_source_remp, compile_benchmark_remp
+from remp.benchmark import _load_query_suite, build_source_remp, compile_benchmark_remp
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASETS = ("pokec", "ldbc01", "ldbc10", "icij-leak", "paradise", "telecom")
+DEFAULT_TRANSLATOR = "remp"
+FINGERPRINT_VERSION = "relative-content-v1"
+
+
+def workload_files(translator: str) -> dict[str, Path]:
+    """Map canonical workspace-relative names to the input files in use."""
+    relative_paths = [
+        "src/millennium_queries.py",
+        "src/benchmark_millennium_queries.py",
+        "src/benchmark_core.py",
+        "src/engine_adapters.py",
+        "src/spanner_omni_adapter.py",
+        "scripts/run_millennium_full.sh",
+    ]
+    if translator == "remp":
+        relative_paths.extend(
+            "src/remp/" + name
+            for name in ("ast.py", "parser.py", "automaton.py", "qe.py", "gql_iso.py", "benchmark.py")
+        )
+    elif translator == "legacy":
+        relative_paths.extend(
+            f"src/millennium_unbounded_{dialect}.py" for dialect in ("cypher", "sql", "spanner")
+        )
+    else:
+        raise ValueError(f"Unknown translator: {translator!r}")
+    return {
+        "MillenniumDB/evaluation/query_suite.py": SOURCE,
+        **{f"neo4j-evaluation/{name}": ROOT / name for name in relative_paths},
+    }
 
 
 @lru_cache(maxsize=4)
-def workload_fingerprint(translator: str = "legacy") -> str:
-    """Hash all authoritative source and translation inputs in stable order."""
-    paths: list[Path] = [
-        SOURCE,
-        Path(__file__).with_name("millennium_queries.py"),
-        Path(__file__).with_name("millennium_unbounded_cypher.py"),
-        Path(__file__).with_name("millennium_unbounded_sql.py"),
-        Path(__file__).with_name("millennium_unbounded_spanner.py"),
-        Path(__file__),
-        ROOT / "scripts" / "run_millennium_full.sh",
-    ]
-    if translator == "remp":
-        remp_dir = Path(__file__).with_name("remp")
-        paths.extend(
-            remp_dir / name
-            for name in ("ast.py", "parser.py", "automaton.py", "qe.py", "gql_iso.py", "benchmark.py")
-        )
+def workload_fingerprint(translator: str = DEFAULT_TRANSLATOR) -> str:
+    """Identify the workload independently of the checkout and source override paths."""
     digest = hashlib.sha256()
-    for path in paths:
-        path = path.resolve()
-        digest.update(str(path).encode("utf-8"))
+    digest.update(f"{FINGERPRINT_VERSION}\0{translator}\0".encode("utf-8"))
+    for name, path in sorted(workload_files(translator).items()):
+        digest.update(name.encode("utf-8"))
         digest.update(b"\0")
-        digest.update(path.read_bytes())
+        digest.update(hashlib.sha256(path.read_bytes()).digest())
         digest.update(b"\0")
     return digest.hexdigest()
+
+
+def starts_fingerprint(starts: list[str]) -> str:
+    return hashlib.sha256(json.dumps(starts, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
+def _translator(args) -> str:
+    # Explicit bounded invocations of historical workloads still use legacy.
+    translator = getattr(args, "translator", None) or (
+        "legacy" if args.max_depth is not None else DEFAULT_TRANSLATOR
+    )
+    if translator == "remp" and args.max_depth is not None:
+        raise ValueError("--translator remp only supports unbounded mode (omit --max-depth)")
+    if translator == "legacy" and getattr(_load_query_suite(), "WORKLOAD_VERSION", 1) >= 2:
+        raise ValueError("The recalibrated workload requires --translator remp. "
+                         "For legacy reproduction point MILLENNIUM_QUERY_SUITE at the archived source.")
+    return translator
 
 
 def _canonical(name: str) -> str:
@@ -159,6 +190,7 @@ def _spanner_max_hops(args) -> int:
     return value
 
 def export_work(args, specs, dialect: str) -> int:
+    translator = _translator(args)
     out = args.export_dir
     out.mkdir(parents=True, exist_ok=True)
     count = 0
@@ -169,7 +201,6 @@ def export_work(args, specs, dialect: str) -> int:
         approximation = args.engine == 'spanner' and args.max_depth is None
         effective_depth = _spanner_max_hops(args) if approximation else args.max_depth
         depth = 'unbounded' if args.max_depth is None and not approximation else str(effective_depth)
-        translator = getattr(args, "translator", "legacy")
         register_semantics = getattr(args, "register_semantics", None) or "intended"
         key = f"{_safe(dataset)}-{fam}-{constraint}-regular{template:02d}-{prof}-depth{depth}-{register_semantics}"
         start_id = args.start_ids[0] if args.start_ids else 'N0'
@@ -179,8 +210,6 @@ def export_work(args, specs, dialect: str) -> int:
         error = ''
         try:
             if translator == "remp":
-                if args.max_depth is not None:
-                    raise ValueError("--translator remp only supports unbounded mode (omit --max-depth)")
                 mql_source = build_source_remp(spec, constraint, template, profile=prof, start_node=start_id)
                 tr = compile_benchmark_remp(
                     mql_source,
@@ -218,18 +247,24 @@ def export_work(args, specs, dialect: str) -> int:
             "max_depth": effective_depth,
             "start_id": start_id, "execution": "Execute supported query alternatives until one returns a hit",
             "query_workload_fingerprint": workload_fingerprint(translator),
+            "query_workload_fingerprint_version": FINGERPRINT_VERSION,
+            "translator": translator,
         }
         if translator == "remp":
             manifest["translator"] = "remp"
             manifest["source_sha256"] = source_sha256
             manifest["equivalence_class"] = equivalence_class
             manifest["numeric_contract"] = numeric_contract
+            if not error:
+                manifest["bounded_max_hops_per_segment"] = tr.bounded_max_hops
+                manifest["translation_caveats"] = tr.caveats
         (out / f"{key}.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         count += 1
     return count
 
 
 def execute_work(args, specs, dialect):
+    translator = _translator(args)
     if len(args.datasets) != 1:
         raise ValueError('Execute one prepared dataset per connection; export may include all datasets')
     spec = specs[_canonical(args.datasets[0])]
@@ -248,6 +283,8 @@ def execute_work(args, specs, dialect):
             starts = adapter.sample_start_nodes(dataset_config, args.sample_size, seed=args.seed)
             sampling_method = 'seeded_sample'
             pool_size = len(starts)
+        starts_hash = starts_fingerprint(starts)
+        fingerprint = workload_fingerprint(translator)
         cases = []
         for start_id in starts:
             for dataset, spec, fam, prof, constraint, template in _iter_work(
@@ -256,7 +293,6 @@ def execute_work(args, specs, dialect):
                 queries = []
                 approximation = args.engine == 'spanner' and args.max_depth is None
                 effective_depth = _spanner_max_hops(args) if approximation else args.max_depth
-                translator = getattr(args, "translator", "legacy")
                 register_semantics = getattr(args, "register_semantics", None) or "intended"
                 metadata = {'engine': args.engine, 'dialect': dialect, 'dataset': dataset,
                             'arithmetic': fam, 'profile': prof, 'constraint': constraint,
@@ -269,13 +305,14 @@ def execute_work(args, specs, dialect):
                             'sampling_seed': args.seed,
                             'sampling_method': sampling_method,
                             'sampling_pool_size': pool_size,
+                            'starts_fingerprint': starts_hash,
                             'execution_protocol': getattr(args, 'execution_protocol', 'legacy'),
-                            'query_workload_fingerprint': workload_fingerprint(translator)}
+                            'query_workload_fingerprint': fingerprint,
+                            'query_workload_fingerprint_version': FINGERPRINT_VERSION,
+                            'translator': translator}
                 try:
                     branch_start_id = None if args.engine == "spanner" else start_id
                     if translator == "remp":
-                        if args.max_depth is not None:
-                            raise ValueError("--translator remp only supports unbounded mode (omit --max-depth)")
                         start_node = "?from" if branch_start_id is None else branch_start_id
                         mql_source = build_source_remp(spec, constraint, template, profile=prof, start_node=start_node)
                         tr = compile_benchmark_remp(
@@ -287,10 +324,10 @@ def execute_work(args, specs, dialect):
                             register_semantics=register_semantics,
                         )
                         queries = [tr.setup_sql + "\n" + q for q in tr.queries] if tr.setup_sql else list(tr.queries)
-                        metadata["translator"] = "remp"
                         metadata["source_sha256"] = tr.source_sha256
                         metadata["equivalence_class"] = tr.equivalence_class
                         metadata["numeric_contract"] = tr.numeric_contract
+                        metadata["bounded_max_hops_per_segment"] = tr.bounded_max_hops
                     else:
                         queries = branches(spec, constraint, template, dialect=dialect, start_id=branch_start_id,
                                            max_depth=args.max_depth, profile=prof, register_semantics=register_semantics, spanner_max_hops=_spanner_max_hops(args))
@@ -336,8 +373,8 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--start-ids", nargs="*", default=[])
     p.add_argument("--register-semantics", choices=["source", "intended"], default="intended",
                    help="Register semantics: 'intended' (default, matches MillenniumDB double LRA registers) or 'source' (opt-in legacy integer truncation)")
-    p.add_argument("--translator", choices=["remp", "legacy"], default="legacy",
-                   help="Query translator: 'legacy' (millennium_queries) or 'remp' (unified source-REMP compiler)")
+    p.add_argument("--translator", choices=["remp", "legacy"],
+                   help="Default remp for unbounded workloads. Legacy requires the archived source and is used by default for explicit bounded tests.")
     p.add_argument("--export-dir", type=Path)
     p.add_argument("--results-dir", type=Path, default=ROOT / "millennium-results")
     p.add_argument("--duckdb-path")
@@ -398,6 +435,10 @@ def main() -> None:
             adapter.close()
         print(json.dumps({'validated': True, 'engine': args.engine, 'dataset': args.datasets[0]}))
         return
+    try:
+        args.translator = _translator(args)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from exc
     if args.export_dir:
         exported = export_work(args, specs, dialect)
         print(json.dumps({'exported_combinations': exported, 'unsupported': args.unsupported_exports,

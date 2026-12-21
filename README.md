@@ -355,10 +355,12 @@ python3 src/benchmark_millennium_queries.py --engine duckpgq --arith lia \
   --datasets telecom --export-dir millennium-export-pgq
 ```
 
-Set artifact paths through environment variables so commands do not depend on this machine's `/tmp` layout:
+Set workspace-local temporary and artifact paths before running these commands.
 
 ```bash
-export CPQ_TMP="${CPQ_TMP:-/tmp/cpq}"
+export CPQ_TMP="$(cd .. && pwd)/.tmp"
+mkdir -p "$CPQ_TMP"
+export TMPDIR="$CPQ_TMP" TMP="$CPQ_TMP" TEMP="$CPQ_TMP" GOTMPDIR="$CPQ_TMP" SQLITE_TMPDIR="$CPQ_TMP"
 export DUCKPGQ_PYTHON="${DUCKPGQ_PYTHON:-python3}"
 export DUCKPGQ_EXTENSION_DIR="${DUCKPGQ_EXTENSION_DIR:-}"
 ```
@@ -400,19 +402,17 @@ Run a small LRA workload on the prepared graph:
   --data-metadata ${CPQ_TMP}/neo4j-metadata.json --results-dir ${CPQ_TMP}/results-neo4j
 
 .venv/bin/python src/benchmark_millennium_queries.py --engine spanner \
-  --datasets ldbc01 --arith lra --max-depth 3 --start-ids N0 \
+  --datasets ldbc01 --arith lra --spanner-max-hops 3 --start-ids N0 \
   --spanner-database cpq_ldbc01_real \
   --spanner-container cpq-millennium-full-spanneromni \
   --spanner-metadata ${CPQ_TMP}/spanner-bundle/metadata.json \
   --results-dir ${CPQ_TMP}/results-spanner
 ```
 
-The Spanner Omni command above is an explicitly finite smoke test, not an
-unbounded comparison. For cross-engine comparisons, use identical path modes
-and the same real start IDs via `--start-ids`
-or `--start-ids-file` (a JSON list). `N0` above is illustrative and must exist
-with the source starting label. Spanner Omni requires explicit starts; Neo4j
-and DuckDB can sample, with replacement, from a sorted candidate pool.
+The Spanner Omni command above caps repeated segments at three hops for a smoke
+test. For cross-engine comparisons, supply the same real start IDs via
+`--start-ids-file` (a JSON list). `N0` above is illustrative and must exist
+with the source starting label.
 
 `cypher` targets Neo4j, `spanner` targets Spanner Omni, `sql` targets normalized
 DuckDB tables, and `sqlpgq` uses native `GRAPH_TABLE` syntax. DuckPGQ was
@@ -438,43 +438,36 @@ REAL and INT experiments therefore use separate prepared data. `--arith all`
 is convenient for export; executing both numeric modes on one synthetic
 fixture requires the explicit `--allow-unverified-data` flag.
 
-The default path mode is unbounded (`max_depth: null`, `path_mode: unbounded`
-in metadata). Neo4j uses segmented `MATCH` clauses with `*0..` /
-`*1..` and preserves formula slots; SQL uses recursive fixed-point `UNION`
-state. Native SQL/PGQ first materializes single-hop `GRAPH_TABLE` adjacency
+The full launcher uses `--translator remp --register-semantics intended`.
+The compiler derives guards, relationship directions and node labels from the
+source query. Neo4j 5.26 uses a separate `MATCH` for each step of a star-free
+branch. A variable-length segment uses TRAIL semantics and permits relationship
+reuse across separate segments. DuckPGQ uses recursive fixed-point `UNION`
+state with WALK semantics. Its SQL/PGQ setup materializes single-hop `GRAPH_TABLE` adjacency
 into the session temporary table `temp.main.cpq_millennium_adjacency`, then
 runs SQL recursion over that table (the materialization time is included in
 the query). The tested DuckPGQ 1.4.4 build segfaults when `GRAPH_TABLE` is
 nested inside recursive `WITH`, even with `AS MATERIALIZED`, so it is intentionally two
-statements. These are not native unbounded path-arithmetic operators.
-Spanner Omni cannot currently express the complete unbounded arithmetic workload:
-its quantified path syntax and several horizontal array aggregations are limited.
-The runner therefore uses an explicit finite approximation for Spanner only: when
-`--max-depth` is omitted, `--spanner-max-hops` defaults to `100` and generated
-quantifiers use `{1,100}`. Results are labeled
-`requested_path_mode=unbounded`, `path_mode=bounded_approximation`, and
-`max_depth=100`; they must not be interpreted as faithful unbounded results.
-Set `--spanner-max-hops N` (where `1 <= N <= 100`) to another positive cap. Neo4j and DuckPGQ retain
-their original unbounded semantics. Omni may still reject generated predicates
-such as lambda-based horizontal aggregations; those are recorded as parser/runtime
-errors rather than silently converted.
+statements. Spanner uses bounded WALK with a default cap of 100 hops per repeated
+segment. The result fields `equivalence_class`, `numeric_contract`, and
+`bounded_max_hops_per_segment` describe each compiled query. For star-free
+Spanner queries the last field is null. The legacy translator and its
+`--max-depth` option require the archived source set through
+`MILLENNIUM_QUERY_SUITE`.
 
-For finite tests, `--max-depth` is an explicit truncation boundary. Free source
-parameters are eliminated by interval/intersection constraints over the
-finite branch, not assigned arbitrary constants. `--register-semantics
-source` reproduces the source executor's REAL register int64 truncation;
-`intended` retains floating-point values. Both modes and all hits are reported
-as existence tests with `LIMIT 1`.
+The full launcher records a machine-independent content fingerprint for the
+source, translator, and runtime. Set `EXPECTED_QUERY_WORKLOAD_HASH` to the
+frozen hash and `FROZEN_STARTS_DIR` to the directory containing the six
+`<dataset>.starts-100-seed-0.json` files to enforce those inputs. The launcher
+records a per-dataset SHA-256 for each start file and checks the ordered start
+list digest in every result row.
 
-Timing is end-to-end logical-query execution until the first witness, including
-Spanner Omni CLI startup for each executed branch. JSON/CSV record `max_depth`,
-`path_mode`, register semantics,
-arithmetic, profile, start ID, hit, status, elapsed time and executed branch
-count. They also record process RSS before/after/peak with an explicit scope:
-`client_process` for Neo4j, `client_process_backend_unavailable` for Spanner Omni,
-and `embedded_engine_process` for DuckDB/DuckPGQ. These are not Neo4j server or
-Spanner Omni container memory measurements. A branch error/timeout remains an
-error/timeout, never a negative hit.
+The runner adds measured client durations for the executed alternatives until
+the first witness. Each alternative receives its own timeout. DuckPGQ's adjacency
+build and recursive query each receive the timeout, and cleanup time is
+recorded separately. Rows record the timing components, operation durations,
+timeout scope and termination source. A completed backend response retains
+its status even if total client time exceeds the configured timeout.
 
 Reproducible local checks:
 

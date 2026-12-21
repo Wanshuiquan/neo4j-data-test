@@ -368,6 +368,11 @@ def _execute_duckdb_with_interrupt(
         return "error", [], str(exc), "none", interrupted
 
 
+def _duckdb_temp_config() -> dict[str, str]:
+    temp_root = os.environ.get("TMPDIR")
+    return {"temp_directory": str(Path(temp_root) / f"cpq-duckdb-{os.getpid()}")} if temp_root else {}
+
+
 def _execute_with_duckdb_timeout(conn, sql: str, params: list[object], timeout_seconds: float | None):
     if timeout_seconds is None:
         return conn.execute(sql, params).fetchall()
@@ -513,7 +518,7 @@ def _duckpgq_query_worker(database: str, extension_directory: str) -> None:
     import duckdb  # type: ignore
 
     request = json.loads(sys.stdin.read())
-    connection = duckdb.connect(database)
+    connection = duckdb.connect(database, config=_duckdb_temp_config())
     connection.execute(
         "SET extension_directory='" + str(Path(extension_directory).resolve()).replace("'", "''") + "'"
     )
@@ -533,7 +538,7 @@ def _duckpgq_persistent_worker(
 ) -> None:
     import duckdb  # type: ignore
 
-    con = duckdb.connect(database)
+    con = duckdb.connect(database, config=_duckdb_temp_config())
     if extension_directory and extension_directory != "__NONE__":
         con.execute(
             "SET extension_directory='" + str(Path(extension_directory).resolve()).replace("'", "''") + "'"
@@ -933,11 +938,10 @@ def _execute_with_sqlite_timeout(conn, sql: str, params: list[object], timeout_s
 _NEO4J_TIMEOUT_INDICATORS = (
     "TRANSACTIONTIMEDOUT",
     "LOCKACQUISITIONTIMEOUT",
-    "TRANSACTION.TERMINATED",
     "TIMEOUT",
     "TIMED OUT",
     "TIMEDOUT",
-    "TERMINATED",
+    "TRANSACTION TIME LIMIT",
 )
 
 
@@ -2031,7 +2035,7 @@ class DuckPgqAdapter(EngineAdapter):
             return
 
         self._duckdb = duckdb
-        self._conn = duckdb.connect(duckdb_path)
+        self._conn = duckdb.connect(duckdb_path, config=_duckdb_temp_config())
 
     def configure_compiled_workload(self, dataset, *, metadata=None, extension_directory=None, property_graph_ddl=None, **kwargs):
         self._compiled_mode = True

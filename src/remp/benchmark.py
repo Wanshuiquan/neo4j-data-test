@@ -431,6 +431,7 @@ class _AutomatonSemantics:
     reg_alias: dict[str, str]
     attr_order: tuple[str, ...]
     attr_to_col: dict[str, str]
+    packed_node_labels: bool
 
 
 def _collect_pattern_attr_order(pattern: Pattern) -> tuple[str, ...]:
@@ -645,6 +646,7 @@ def _analyze_automaton_semantics(
         reg_alias=reg_alias,
         attr_order=attr_order,
         attr_to_col=attr_to_col,
+        packed_node_labels=getattr(spec, "name", None) == "icij-leak",
     )
 
 
@@ -1012,6 +1014,9 @@ def _compile_sql_benchmark(
     register_semantics: Literal["intended", "source"],
     source_sha256: str,
 ) -> BenchmarkTranslation:
+    # The archived Leaks snapshot packs multiple source labels into a pipe-delimited token.
+    labels_sql = "replace(n.labels, ':', '|')" if sem.packed_node_labels else "n.labels"
+
     # Pre-extract guards to decide whether REAL arithmetic can run in exact DECIMAL(38, 15).
     start_exts = [_extract_guard(st.pre_guard, sem) for st in auto.start_transitions]
     step_exts = [_extract_guard(step.node.pre_guard, sem) for step in auto.step_transitions]
@@ -1104,7 +1109,7 @@ def _compile_sql_benchmark(
 
         where_terms = [f"n.qm_id = {start_lit}"]
         if st.label:
-            where_terms.append(f"strpos(n.labels, {_sql_literal('|' + st.label + '|')}) > 0")
+            where_terms.append(f"strpos({labels_sql}, {_sql_literal('|' + st.label + '|')}) > 0")
         where_terms.extend(defined_guards(st.required_properties))
         for g in ext.non_param_guards:
             where_terms.append(render_sql(g))
@@ -1162,16 +1167,20 @@ def _compile_sql_benchmark(
         cid = tclass_map[sig]
         edge_kind = step.edge.label.lstrip(":")
         target_label = f"|{step.node.label}|" if step.node.label else ""
+        inverse = "TRUE" if step.edge.direction == "in" else "FALSE"
         auto_rows.append(
-            f"({step.src}, {step.dst}, {_sql_literal(edge_kind)}, {_sql_literal(target_label)}, {cid})"
+            f"({step.src}, {step.dst}, {_sql_literal(edge_kind)}, {_sql_literal(target_label)}, {cid}, {inverse})"
         )
 
     accept_list = ", ".join(str(s) for s in sorted(auto.accept_states))
-    links_sql = (
-        "SELECT src, dst, kind FROM temp.main.cpq_millennium_adjacency"
-        if dialect == "sqlpgq"
-        else "SELECT src, dst, kind FROM cpq_edges"
-    )
+    links_table = "temp.main.cpq_millennium_adjacency" if dialect == "sqlpgq" else "cpq_edges"
+    directions = {step.edge.direction for step in auto.step_transitions}
+    links_queries = []
+    if "out" in directions:
+        links_queries.append(f"SELECT src, dst, kind, FALSE AS inverse FROM {links_table}")
+    if "in" in directions:
+        links_queries.append(f"SELECT dst AS src, src AS dst, kind, TRUE AS inverse FROM {links_table}")
+    links_sql = " UNION ALL ".join(links_queries)
 
     if ast.end.kind == "const":
         end_lit = _sql_literal(ast.end.name)
@@ -1269,7 +1278,7 @@ def _compile_sql_benchmark(
         next_items = ["n.id", "a.target_state"] + next_reg_exprs + next_bound_exprs
         sql = (
             "WITH RECURSIVE\n"
-            f"automaton(source_state, target_state, kind, target_label, tclass) AS (VALUES\n"
+            f"automaton(source_state, target_state, kind, target_label, tclass, inverse) AS (VALUES\n"
             f"    {',\n    '.join(auto_rows)}\n"
             "),\n"
             f"links AS ({links_sql}),\n"
@@ -1279,9 +1288,9 @@ def _compile_sql_benchmark(
             f"    SELECT {', '.join(next_items)}\n"
             "    FROM walk w\n"
             "    JOIN automaton a ON a.source_state = w.state\n"
-            "    JOIN links e ON e.src = w.node_id AND e.kind = a.kind\n"
+            "    JOIN links e ON e.src = w.node_id AND e.kind = a.kind AND e.inverse = a.inverse\n"
             "    JOIN cpq_nodes n ON n.id = e.dst\n"
-            f"    WHERE (a.target_label = '' OR strpos(n.labels, a.target_label) > 0)\n"
+            f"    WHERE (a.target_label = '' OR strpos({labels_sql}, a.target_label) > 0)\n"
             f"      AND ({class_guard_sql})\n"
             ")\n"
             f"{final_select}"
@@ -1348,6 +1357,17 @@ class _SegmentBranch:
     segments: tuple[_Segment, ...]
 
 
+def _relationship_pattern(body: str, inverse: bool | None) -> str:
+    if inverse is None:
+        return f"-[{body}]-"
+    return f"<-[{body}]-" if inverse else f"-[{body}]->"
+
+
+def _segment_direction(segment: _Segment) -> bool | None:
+    directions = {alt.edge.inverse for alt in segment.alternatives}
+    return next(iter(directions)) if len(directions) == 1 else None
+
+
 def _as_step_alts(p: Pattern) -> tuple[_StepAlt, ...] | None:
     if isinstance(p, Seq) and len(p.items) == 2 and isinstance(p.items[0], EdgeAtom) and isinstance(p.items[1], NodeAtom):
         return (_StepAlt(p.items[0], p.items[1]),)
@@ -1390,10 +1410,6 @@ def _assert_homogeneous_segment(seg: _Segment) -> None:
 def _validate_supported_benchmark_automaton(auto: Automaton) -> None:
     """Fail fast if the parsed REMP uses features not supported by the benchmark emitter."""
     for step in auto.step_transitions:
-        if step.edge.direction == "in" or step.edge.inverse:
-            raise NotImplementedError(
-                "Reverse edge direction is not supported in compile_benchmark_remp"
-            )
         if step.edge.updates:
             raise NotImplementedError(
                 "Edge register updates are not supported in compile_benchmark_remp"
@@ -1524,7 +1540,8 @@ def _compile_cypher_star_free(
         for idx, step in enumerate(br.steps, start=1):
             e_type = _cypher_ident(step.edge.label.lstrip(":"))
             n_label = f":{_cypher_ident(step.node.label)}" if step.node.label else ""
-            lines.append(f"MATCH (n{idx - 1})-[:{e_type}]->(n{idx}{n_label})")
+            relationship = _relationship_pattern(f":{e_type}", step.edge.direction == "in")
+            lines.append(f"MATCH (n{idx - 1}){relationship}(n{idx}{n_label})")
 
         # Symbolically track registers across concrete nodes n0..nk
         reg_env: dict[str, str] = {}
@@ -1679,17 +1696,21 @@ def _compile_cypher_benchmark(
             else:
                 hi_s = "" if seg.max_reps is None else str(seg.max_reps)
                 quant = f"*{seg.min_reps}..{hi_s}"
-            lines.append(f"MATCH p{idx}=({left})-[:{type_str}{quant}]->({right})")
+            direction = _segment_direction(seg)
+            relationship = _relationship_pattern(f":{type_str}{quant}", direction)
+            lines.append(f"MATCH p{idx}=({left}){relationship}({right})")
             pair_checks = []
             for alt in seg.alternatives:
                 ek = _cypher_literal(alt.edge.label.lstrip(":"))
-                nl = _cypher_literal(alt.node.label)
+                edge = f"relationships(p{idx})[j - 1]"
+                target = f"nodes(p{idx})[j]"
+                predicates = [f"type({edge}) = {ek}"]
                 if alt.node.label:
-                    pair_checks.append(
-                        f"(type(relationships(p{idx})[j - 1]) = {ek} AND {nl} IN labels(nodes(p{idx})[j]))"
-                    )
-                else:
-                    pair_checks.append(f"(type(relationships(p{idx})[j - 1]) = {ek})")
+                    predicates.append(f"{_cypher_literal(alt.node.label)} IN labels({target})")
+                if direction is None:
+                    endpoint = "startNode" if alt.edge.inverse else "endNode"
+                    predicates.append(f"{endpoint}({edge}) = {target}")
+                pair_checks.append("(" + " AND ".join(predicates) + ")")
             label_guards.append(f"all(j IN range(1, length(p{idx})) WHERE {' OR '.join(pair_checks)})")
             seg_withs.append(f"nodes(p{idx})[1..] AS seg{idx}")
 
@@ -1957,6 +1978,14 @@ def _compile_spanner_benchmark(
     seg_branches = _expand_nonempty_segment_branches(_decompose_to_segment_branches(ast.pattern))
     reg_cast = lambda e: f"CAST({e} AS INT64)" if (not sem.is_int and register_semantics == "source") else e
 
+    def label_predicate(node: str, label: str) -> str:
+        # Spanner imports a lowercase label property, retaining the separator
+        # between source labels for the Leaks graph.
+        if sem.packed_node_labels:
+            literal = _sql_literal(f":{label.lower()}:")
+            return f"STRPOS(CONCAT(':', {node}.label, ':'), {literal}) > 0"
+        return f"{node}.label = {_sql_literal(label.lower())}"
+
     if start_id is not None:
         start_lit = _sql_literal(str(start_id))
     elif ast.start.kind == "const":
@@ -1973,11 +2002,12 @@ def _compile_spanner_benchmark(
             pieces = ["(s)"]
             for idx, seg in enumerate(br.segments):
                 end_node = "t" if idx == len(br.segments) - 1 else f"m{idx + 1}"
+                relationship = _relationship_pattern(f"e{idx}", _segment_direction(seg))
                 if seg.min_reps == 1 and seg.max_reps == 1:
-                    pieces.append(f"-[e{idx}]->({end_node})")
+                    pieces.append(f"{relationship}({end_node})")
                 else:
                     hi = spanner_max_hops if seg.max_reps is None else min(seg.max_reps, spanner_max_hops)
-                    pieces.append(f"((u{idx})-[e{idx}]->(v{idx})){{{seg.min_reps},{hi}}}({end_node})")
+                    pieces.append(f"((u{idx}){relationship}(v{idx})){{{seg.min_reps},{hi}}}({end_node})")
             match_pat = "(" + "".join(pieces) + ")"
 
         where_terms: list[str] = [f"s.qm_id = {start_lit}"]
@@ -1985,7 +2015,7 @@ def _compile_spanner_benchmark(
             end_var = "t" if br.segments else "s"
             where_terms.append(f"{end_var}.qm_id = {_sql_literal(ast.end.name)}")
         if br.start.label:
-            where_terms.append(f"s.label = {_sql_literal(br.start.label.lower())}")
+            where_terms.append(label_predicate("s", br.start.label))
 
         reg_env: dict[str, str] = {}
         p_los: list[str] = []
@@ -2047,17 +2077,19 @@ def _compile_spanner_benchmark(
             }
             pre_reg_env = dict(reg_env)
             ext = _extract_guard(_node_atom_pre_guard(rep_node), sem)
+            mixed_direction = _segment_direction(seg) is None
+
+            def pair_predicate(alt: _StepAlt, edge: str, target: str) -> str:
+                predicates = [f"{edge}.kind = {_sql_literal(alt.edge.label.lstrip(':').lower())}"]
+                if alt.node.label:
+                    predicates.append(label_predicate(target, alt.node.label))
+                if mixed_direction:
+                    endpoint = "src" if alt.edge.inverse else "dst"
+                    predicates.append(f"{edge}.{endpoint} = {target}.id")
+                return "(" + " AND ".join(predicates) + ")"
 
             if is_single:
-                # Edge kind + target node label check
-                pair_checks = []
-                for alt in seg.alternatives:
-                    ek = _sql_literal(alt.edge.label.lstrip(":").lower())
-                    if alt.node.label:
-                        nl = _sql_literal(alt.node.label.lower())
-                        pair_checks.append(f"(e{idx}.kind = {ek} AND {end_node}.label = {nl})")
-                    else:
-                        pair_checks.append(f"(e{idx}.kind = {ek})")
+                pair_checks = [pair_predicate(alt, f"e{idx}", end_node) for alt in seg.alternatives]
                 where_terms.append("(" + " OR ".join(pair_checks) + ")")
 
                 def s_attr(name: str, en=end_node) -> str:
@@ -2097,19 +2129,13 @@ def _compile_spanner_benchmark(
                     ek = _sql_literal(alt.edge.label.lstrip(":").lower())
                     where_terms.append(f"ARRAY_LENGTH(ARRAY_FILTER({e_arr}, x -> x.kind <> {ek})) = 0")
                     if alt.node.label:
-                        nl = _sql_literal(alt.node.label.lower())
-                        where_terms.append(f"ARRAY_LENGTH(ARRAY_FILTER({v_arr}, x -> x.label <> {nl})) = 0")
+                        label_check = label_predicate("x", alt.node.label)
+                        where_terms.append(f"ARRAY_LENGTH(ARRAY_FILTER({v_arr}, x -> NOT ({label_check}))) = 0")
                 else:
-                    pair_checks = []
-                    for alt in seg.alternatives:
-                        ek = _sql_literal(alt.edge.label.lstrip(":").lower())
-                        if alt.node.label:
-                            nl = _sql_literal(alt.node.label.lower())
-                            pair_checks.append(
-                                f"({e_arr}[SAFE_OFFSET(i)].kind = {ek} AND {v_arr}[SAFE_OFFSET(i)].label = {nl})"
-                            )
-                        else:
-                            pair_checks.append(f"({e_arr}[SAFE_OFFSET(i)].kind = {ek})")
+                    pair_checks = [
+                        pair_predicate(alt, f"{e_arr}[SAFE_OFFSET(i)]", f"{v_arr}[SAFE_OFFSET(i)]")
+                        for alt in seg.alternatives
+                    ]
                     where_terms.append(
                         f"ARRAY_LENGTH(ARRAY_FILTER(GENERATE_ARRAY(0, ARRAY_LENGTH({e_arr}) - 1), "
                         f"i -> NOT IFNULL({' OR '.join(pair_checks)}, FALSE))) = 0"
@@ -2312,25 +2338,28 @@ def _compile_iso_gql_benchmark(
                 _assert_homogeneous_segment(seg)
                 end_node = "t" if idx == len(br.segments) - 1 else f"m{idx + 1}"
                 distinct_node_labels = {a.node.label for a in seg.alternatives}
-                if len(distinct_node_labels) <= 1:
+                direction = _segment_direction(seg)
+                if len(distinct_node_labels) <= 1 and direction is not None:
                     edge_types = "|".join(_gql_ident(a.edge.label.lstrip(":")) for a in seg.alternatives)
+                    relationship = _relationship_pattern(f"e{idx}:{edge_types}", direction)
                     only_lbl = next(iter(distinct_node_labels), None)
                     n_lbl = f":{_gql_ident(only_lbl)}" if only_lbl else ""
                     if seg.min_reps == 1 and seg.max_reps == 1:
-                        pieces.append(f"-[e{idx}:{edge_types}]->({end_node}{n_lbl})")
+                        pieces.append(f"{relationship}({end_node}{n_lbl})")
                     elif seg.min_reps == 1 and seg.max_reps is None:
-                        pieces.append(f"((u{idx})-[e{idx}:{edge_types}]->(v{idx}{n_lbl}))+({end_node})")
+                        pieces.append(f"((u{idx}){relationship}(v{idx}{n_lbl}))+({end_node})")
                     else:
                         hi = "" if seg.max_reps is None else str(seg.max_reps)
-                        pieces.append(f"((u{idx})-[e{idx}:{edge_types}]->(v{idx}{n_lbl})){{{seg.min_reps},{hi}}}({end_node})")
+                        pieces.append(f"((u{idx}){relationship}(v{idx}{n_lbl})){{{seg.min_reps},{hi}}}({end_node})")
                 else:
-                    # Heterogeneous (edge_label, node_label) pairs: NEVER merge into a Cartesian
-                    # product `[:e1|e2]->(:L1|L2)`; emit each pair as an explicit path union branch.
-                    alt_pats = " | ".join(
-                        f"(u{idx})-[e{idx}:{_gql_ident(a.edge.label.lstrip(':'))}]->"
-                        f"(v{idx}{f':{_gql_ident(a.node.label)}' if a.node.label else ''})"
-                        for a in seg.alternatives
-                    )
+                    # Preserve each edge label, direction, and target label as a path alternative.
+                    alternatives = []
+                    for alt in seg.alternatives:
+                        edge_type = _gql_ident(alt.edge.label.lstrip(":"))
+                        relationship = _relationship_pattern(f"e{idx}:{edge_type}", alt.edge.inverse)
+                        target = f":{_gql_ident(alt.node.label)}" if alt.node.label else ""
+                        alternatives.append(f"(u{idx}){relationship}(v{idx}{target})")
+                    alt_pats = " | ".join(alternatives)
                     if seg.min_reps == 1 and seg.max_reps == 1:
                         pieces.append(f"({alt_pats}){{1,1}}({end_node})")
                     elif seg.min_reps == 1 and seg.max_reps is None:

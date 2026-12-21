@@ -4,13 +4,12 @@ This guide describes the three supported entry points for the MillenniumDB workl
 
 ## Source and data provenance
 
-The target runner imports query definitions from the sibling checkout ../MillenniumDB/evaluation/query_suite.py. The observed source revision is:
-
-```
-b51c4b0d1ce60eb048b80f71d7f5597d3bc1bc8c
-```
-
-Record the source revision and git -C ../MillenniumDB status --short before running. A clean checkout at that revision is the reproducible source. If the checkout is dirty, retain the diff and label results as produced from a modified source. The source tree was clean for evaluation/query_suite.py when this revision was observed. The commit is present in the observed local checkout, but `git branch -r --contains b51c4b0d1ce60eb048b80f71d7f5597d3bc1bc8c` returned no fetched remote ref, so remote availability has not been independently verified. The recorded remotes were a Wanshuiquan fork and the MillenniumDB upstream; fetch the intended remote and verify containment before claiming that a fresh clone can check out this commit. Verify source files with `git -C ../MillenniumDB ls-files evaluation/query_suite.py` and verify downloaded QM files with `sha256sum path/to/file.qm`; publish those hashes with the manifest. The target repository does not bundle MillenniumDB source or the large QM inputs.
+The runner reads the sibling checkout's `MillenniumDB/evaluation/query_suite.py`
+or a frozen copy specified by `MILLENNIUM_QUERY_SUITE`. Use the source and
+starts listed in the batch manifest. The full launcher uses remp with intended
+register semantics. Record the workspace-relative file list and content hashes
+with the batch, including any modified source files. The repository does not
+bundle the MillenniumDB source or the large graph inputs.
 
 For the MillenniumDB executable used by the source experiment, the local
 CMake configuration requires CMake 3.12 or newer and C++17. It declares ICU,
@@ -57,7 +56,17 @@ The default Neo4j compose file uses Neo4j 5.26-community; the full launcher uses
 
 GraphLite is a legacy historical baseline and is not an active full-run baseline. The current three-engine comparison uses Neo4j, DuckPGQ, and Spanner Omni. DuckPGQ was verified with DuckDB 1.4.4 and a matching local extension. requirements.txt pins DuckDB 1.4.4; record the interpreter and extension paths used for each run. The matching DuckPGQ extension source/download was not independently verified; treat its origin and SHA256 as a release blocker and record them in the result archive. Historical examples /tmp/cpq-duckpgq-venv-144 and /tmp/cpq-duckpgq-ext-144 are machine-local artifacts.
 
-Spanner Omni is optional. The compose file pins image us-docker.pkg.dev/spanner-omni/images/spanner-omni:2026.r2.1-beta; publish the image digest with results. MillenniumDB uses WALK semantics with no implicit hop cap. Omni cannot express the complete unbounded arithmetic workload, so when --max-depth is omitted the runner uses --spanner-max-hops 100. Those rows are labeled path_mode=bounded_approximation and are not faithful unbounded results.
+Spanner Omni is optional. The compose file pins image
+`us-docker.pkg.dev/spanner-omni/images/spanner-omni:2026.r2.1-beta`. Record the
+image digest with results. For repeated segments, the Spanner translation
+caps WALK at 100 hops per segment by default. Neo4j 5.26 uses TRAIL within
+each variable-length segment. The star-free translations preserve WALK
+in both engines. Inspect the per-query equivalence and arithmetic fields.
+
+Leaks includes nodes with both Intermediary and Officer labels. The Neo4j
+admin import adds both labels to the node. DuckPGQ and Spanner preserve
+the packed label field from their prepared snapshots and use exact label
+tokens in the generated predicates.
 
 ## Entry point 1: smoke validation
 
@@ -86,16 +95,26 @@ The restart-aware entry point is:
 
 ```bash
 cd neo4j-evaluation
+export TMPDIR="$(cd .. && pwd)/.tmp"
+mkdir -p "$TMPDIR"
+export TMP="$TMPDIR" TEMP="$TMPDIR" GOTMPDIR="$TMPDIR" SQLITE_TMPDIR="$TMPDIR" PYTHONDONTWRITEBYTECODE=1
 RUN_ROOT="$PWD/.millennium-publish-full-100"
 mkdir -p "$RUN_ROOT"
 nohup env RUN_ROOT="$RUN_ROOT" ENGINE_FILTER=all \
+  EXPECTED_QUERY_WORKLOAD_HASH="$EXPECTED_QUERY_WORKLOAD_HASH" FROZEN_STARTS_DIR="$FROZEN_STARTS_DIR" \
   DATASET_ORDER="ldbc01 paradise icij-leak pokec ldbc10 telecom" \
   SAMPLE_SIZE=100 QUERY_TIMEOUT_SECONDS=10 \
   bash scripts/run_millennium_full.sh \
   > "$RUN_ROOT/full.log" 2>&1 &
 ```
 
-It covers six datasets, three active engines, four arithmetic families, both profiles, twelve constraints, twelve templates, and 100 starts per group. It stores the protocol marker, phase logs, status table, per-query results, and aggregate CSV/JSON under RUN_ROOT. Completed groups are skipped only when protocol metadata and result rows match. Neo4j and Spanner restart at the protocol boundary; DuckPGQ uses a worker-process boundary. After an interruption, resume only with the same source and workload fingerprint. A portability refactor changes the fingerprint, so it must use a new RUN_ROOT; old batches remain audit inputs.
+Set `EXPECTED_QUERY_WORKLOAD_HASH` and `FROZEN_STARTS_DIR` from the frozen
+manifest. The launcher covers six datasets, three engines, both profiles,
+twelve constraints, twelve templates, and 100 starts per group. It writes the
+protocol marker, per-dataset starts hashes, phase logs, status table, per-query
+results, and aggregate CSV/JSON under `RUN_ROOT`. Resume with the same source,
+translator, protocol, and start files. Archived legacy batches have a separate
+fingerprint scheme and result root.
 
 Timeouts are expected and remain in raw results. Integer overflow errors are retained as a separate `overflow` status and counted separately from ordinary `error` rows; they are not silently removed. For the MillenniumDB raw db.log rule, a record containing Execution is a successful measurement even if its duration exceeds ten seconds; only an explicit timeout without Execution receives the timeout value. This rule applies to source db.log parsing and must not be applied to baseline CSV without inspecting status fields.
 

@@ -274,7 +274,7 @@ class SpannerOmniAdapter(EngineAdapter):
             except Exception as exc:  # client exception classes are optional imports
                 message = str(exc)
                 if _is_spanner_timeout_exception(exc):
-                    status, timeout_source = "timeout", "server_error"
+                    status, timeout_source = "timeout", "rpc_deadline"
                 else:
                     status, timeout_source = "error", "none"
                 error, count = message, 0

@@ -160,6 +160,7 @@ def run_query_cases(
         total_cleanup_duration_ms = 0.0
         has_cleanup = False
         last_branch_duration_ms = 0.0
+        operation_durations_ms: list[float] = []
         rss_before = _current_rss_bytes()
         case_executor = getattr(adapter, "execute_compiled_case", None)
         if not preset_status and case_executor is not None and case.alternatives:
@@ -190,6 +191,7 @@ def run_query_cases(
                 has_cleanup = True
                 total_cleanup_duration_ms += float(result.cleanup_duration_ms)
             last_branch_duration_ms = b_dur
+            operation_durations_ms.append(b_dur)
             hit = result.status == "ok" and result.record_count > 0
         else:
             for query in () if preset_status else case.alternatives:
@@ -217,6 +219,7 @@ def run_query_cases(
                     has_cleanup = True
                     total_cleanup_duration_ms += float(result.cleanup_duration_ms)
                 last_branch_duration_ms = b_dur
+                operation_durations_ms.append(b_dur)
                 if result.status != "ok":
                     break
                 if result.record_count > 0:
@@ -235,16 +238,24 @@ def run_query_cases(
             if result.timeout_source is not None
             else ("server_error" if result.status == "timeout" else "none")
         )
+        timeout_scope = (
+            "adjacency_build_and_query_independently"
+            if has_adjacency_build
+            else "native_case" if case_executor is not None
+            else "per_alternative"
+        )
         row = {
             "query_name": case.query_name,
             "start_id": case.start_id,
             "duration_ms": round(total_duration_ms, 3),
             "last_branch_duration_ms": last_branch_duration_ms,
+            "operation_durations_ms": operation_durations_ms,
             "timing_scope": result.timing_scope or "client_end_to_end",
             "adjacency_build_ms": round(total_adjacency_build_ms, 3) if has_adjacency_build else None,
             "query_execution_ms": round(total_query_execution_ms, 3),
             "cleanup_duration_ms": round(total_cleanup_duration_ms, 3) if has_cleanup else None,
             "timeout_source": timeout_source,
+            "timeout_scope": timeout_scope,
             "harness_wall_ms": harness_wall_ms,
             "record_count": result.record_count,
             "status": result.status,

@@ -8,13 +8,16 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
-from benchmark_millennium_queries import _build_adapter, _dataset_config, execute_work, export_work, parse_args
+from benchmark_millennium_queries import _build_adapter, _dataset_config, _translator, execute_work, export_work, parse_args
 from millennium_queries import source_specs
 from prepare_millennium_duckdb import prepare
 
 
 class MigrationRunnerTests(unittest.TestCase):
     def setUp(self):
+        source_version = patch("benchmark_millennium_queries._load_query_suite", return_value=SimpleNamespace(WORKLOAD_VERSION=1))
+        source_version.start()
+        self.addCleanup(source_version.stop)
         self.temp = tempfile.TemporaryDirectory(prefix='cpq-runner-test-')
         self.root = Path(self.temp.name)
         self.qm = self.root / 'tiny.qm'
@@ -28,7 +31,7 @@ class MigrationRunnerTests(unittest.TestCase):
         values = dict(engine='duckdb', datasets=['ldbc01'], arith='lra', query_profile='both',
                       duckdb_path=str(self.db), data_metadata=None, allow_unverified_data=True,
                       extension_directory=None, start_ids=['N0'], sample_size=1, seed=0,
-                      max_depth=3, register_semantics='source', timeout_seconds=10,
+                      max_depth=3, register_semantics='source', translator='legacy', timeout_seconds=10,
                       export_dir=self.root / 'export')
         values.update(overrides)
         return SimpleNamespace(**values)
@@ -137,7 +140,9 @@ class MigrationRunnerTests(unittest.TestCase):
 
     def test_default_is_unbounded(self):
         with patch.object(sys, 'argv', ['benchmark_millennium_queries.py']):
-            self.assertIsNone(parse_args().max_depth)
+            args = parse_args()
+            self.assertIsNone(args.max_depth)
+            self.assertEqual(_translator(args), 'remp')
         prepare(self.qm, self.db, 'ldbc01', 'lra')
         rows = execute_work(self.args(max_depth=None), source_specs(), 'sql')
         self.assertEqual(len(rows), 72)
@@ -165,6 +170,11 @@ class MigrationRunnerTests(unittest.TestCase):
         self.assertTrue(all(m['max_depth'] is None for m in manifests))
         with self.assertRaises(FileExistsError):
             export_work(args, source_specs(), 'gql')
+
+    def test_v2_rejects_legacy_translation(self):
+        with patch("benchmark_millennium_queries._load_query_suite", return_value=SimpleNamespace(WORKLOAD_VERSION=2)):
+            with self.assertRaisesRegex(ValueError, 'requires --translator remp'):
+                export_work(self.args(), source_specs(), 'sql')
 
 
 if __name__ == '__main__':

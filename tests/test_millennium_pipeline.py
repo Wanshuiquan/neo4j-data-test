@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from benchmark_core import QueryCase, QueryResult, run_query_cases, summarize_query_means, write_mean_summary, write_results
 from engine_adapters import GraphliteAdapter
-from benchmark_millennium_queries import _dataset_config, workload_fingerprint
+from benchmark_millennium_queries import _dataset_config, starts_fingerprint, workload_fingerprint
 from benchmark_millennium_queries import _iter_work
 from millennium_queries import source_specs
 
@@ -402,6 +402,10 @@ def test_full_launcher_accepts_timeout_rejects_error_and_mismatched_timeout(tmp_
                 "start_id": "N0", "constraint": constraint,
                 "template": f"regular{template:02d}", "profile": "complex",
                 "query_workload_fingerprint": workload_fingerprint(),
+                "starts_fingerprint": starts_fingerprint(["N0"]),
+                "translator": "remp", "register_semantics": "intended",
+                "source_sha256": "test_source", "equivalence_class": "exact_unbounded",
+                "timeout_scope": "adjacency_build_and_query_independently",
                 "max_depth": None, "path_mode": "unbounded", "sampling_seed": 0,
                 "timeout_seconds": 10, "status": "timeout",
                 "execution_protocol": "restart-per-template-v2",
@@ -410,6 +414,7 @@ def test_full_launcher_accepts_timeout_rejects_error_and_mismatched_timeout(tmp_
     result_dir.mkdir()
     result_file = result_dir / "benchmark_results.json"
     result_file.write_text(json.dumps(rows))
+    (tmp_path / "ldbc01.starts-1-seed-0.json").write_text(json.dumps(["N0"]))
     script = ROOT / "scripts" / "run_millennium_full.sh"
     extracted = subprocess.check_output(
         "sed -n '/^result_is_complete() {/,/^run_benchmark() {/p' "
@@ -417,8 +422,8 @@ def test_full_launcher_accepts_timeout_rejects_error_and_mismatched_timeout(tmp_
         shell=True, text=True,
     )
 
-    def check(expected_timeout=10, status_change=None):
-        candidate = json.loads(result_file.read_text())
+    def check(expected_timeout=10, status_change=None, translator="remp"):
+        candidate = [dict(row, translator=translator) for row in rows]
         if status_change:
             candidate[0]["status"] = status_change
         if expected_timeout != 10:
@@ -427,7 +432,7 @@ def test_full_launcher_accepts_timeout_rejects_error_and_mismatched_timeout(tmp_
         result_file.write_text(json.dumps(candidate))
         venv_python = ROOT / ".venv" / "bin" / "python"
         project_python = str(venv_python if venv_python.exists() else Path(sys.executable))
-        env = dict(os.environ, SAMPLE_SIZE="1", SAMPLE_SEED="0",
+        env = dict(os.environ, SAMPLE_SIZE="1", SAMPLE_SEED="0", FROZEN_STARTS_DIR=str(tmp_path),
                    QUERY_TIMEOUT_SECONDS="10", QUERY_WORKLOAD_HASH=workload_fingerprint(),
                    PROJECT_PYTHON=project_python)
         completed = subprocess.run(
@@ -440,6 +445,7 @@ def test_full_launcher_accepts_timeout_rejects_error_and_mismatched_timeout(tmp_
     assert check() == 0
     assert check(status_change="error") != 0
     assert check(expected_timeout=5) != 0
+    assert check(translator="legacy") != 0
 
 
 def test_full_launcher_supports_single_engine_resume():
@@ -449,6 +455,33 @@ def test_full_launcher_supports_single_engine_resume():
     assert "if engine_enabled neo4j; then" in script
     assert "if engine_enabled duckpgq; then" in script
     assert "if engine_enabled spanner; then" in script
+
+
+def test_frozen_start_markers_distinguish_datasets_and_reject_changes(tmp_path):
+    import os
+    import subprocess
+
+    script = (ROOT / "scripts" / "run_millennium_full.sh").read_text()
+    function = script.split("record_starts_fingerprint() {", 1)[1].split("\n}\n", 1)[0]
+    env = dict(os.environ, RUN_ROOT=str(tmp_path))
+
+    def record(dataset, starts):
+        return subprocess.run(
+            ["bash", "-c", "record_starts_fingerprint() {" + function
+             + '\n}\nrecord_starts_fingerprint "$1" "$2"', "bash", dataset, str(starts)],
+            env=env, text=True, capture_output=True,
+        )
+
+    leaks = tmp_path / "leaks.json"
+    telecom = tmp_path / "telecom.json"
+    leaks.write_text('["N0","N1"]')
+    telecom.write_text('["N2","N3"]')
+    assert record("icij-leak", leaks).returncode == 0
+    assert record("telecom", telecom).returncode == 0
+    assert (tmp_path / "starts-icij-leak.sha256").read_text() != (tmp_path / "starts-telecom.sha256").read_text()
+    assert record("icij-leak", telecom).returncode == 2
+    leaks.write_text('["N1","N0"]')
+    assert record("icij-leak", leaks).returncode == 2
 
 
 def test_graphlite_stream_write_watchdog_kills_blocked_child(tmp_path, monkeypatch):

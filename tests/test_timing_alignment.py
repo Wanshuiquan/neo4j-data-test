@@ -229,6 +229,8 @@ def test_run_query_cases_preserves_client_e2e_and_never_overrides_server_ok(tmp_
     row = rows[0]
     assert row["status"] == "ok"
     assert row["timeout_source"] == "none"
+    assert row["timeout_scope"] == "adjacency_build_and_query_independently"
+    assert row["operation_durations_ms"] == [12.5]
     assert row["duration_ms"] == 12.5
     assert row["adjacency_build_ms"] == 5.0
     assert row["query_execution_ms"] == 7.5
@@ -298,7 +300,7 @@ def test_spanner_adapter_excludes_docker_inspect_caches_pid_and_classifies_timeo
     r3 = adapter.execute_compiled_query("RETURN 1", "N0", 5.0)
     assert inspect_calls == 2 and r3.status == "ok"
 
-    # Server/gRPC deadline errors -> timeout + server_error
+    # A gRPC deadline has its own source label.
     class DeadlineExceeded(Exception):
         def code(self):
             return "StatusCode.DEADLINE_EXCEEDED"
@@ -309,7 +311,7 @@ def test_spanner_adapter_excludes_docker_inspect_caches_pid_and_classifies_timeo
     monkeypatch.setattr(adapter, "_query", raise_deadline)
     r_to = adapter.execute_compiled_query("RETURN 1", "N0", 1.0)
     assert r_to.status == "timeout"
-    assert r_to.timeout_source == "server_error"
+    assert r_to.timeout_source == "rpc_deadline"
 
     def raise_other(*a, **kw):
         raise RuntimeError("syntax error in GQL")
@@ -366,7 +368,7 @@ def test_neo4j_adapter_timeout_classification(monkeypatch):
 
     # Lock acquisition timeout
     assert _is_neo4j_server_timeout(FakeNeo4jError("busy", code="Neo.TransientError.Transaction.LockAcquisitionTimeout"))
-    assert _is_neo4j_server_timeout(FakeNeo4jError("killed", code="Neo.ClientError.Transaction.Terminated"))
+    assert not _is_neo4j_server_timeout(FakeNeo4jError("killed", code="Neo.ClientError.Transaction.Terminated"))
 
     # ServiceUnavailable without timeout indicators stays "error"
     adapter._driver = FakeDriver(FakeServiceUnavailable("Connection refused"))

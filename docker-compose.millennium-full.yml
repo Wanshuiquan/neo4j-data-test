@@ -3,6 +3,7 @@ services:
     image: neo4j:5.26-community
     container_name: cpq-millennium-full-neo4j
     environment:
+      JAVA_TOOL_OPTIONS: "-XX:+ExitOnOutOfMemoryError"
       NEO4J_AUTH: neo4j/password
       NEO4J_server_memory_heap_initial__size: 4G
       NEO4J_server_memory_heap_max__size: 4G

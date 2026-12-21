@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Full D1-D12 benchmark: 3 engines x 6 datasets x 24 profiles x 12 templates x 100 starts.
-# The default remains unbounded because this script intentionally never passes
-# --max-depth. Existing completed result batches are skipped on restart.
+# The source uses unbounded WALK. The remp Spanner backend caps repeated segments.
+# Existing completed result batches are skipped only when their inputs match.
 set -uo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUN_ROOT="${RUN_ROOT:-${ROOT_DIR}/.millennium-release-full}"
 RESULTS_ROOT="${RESULTS_ROOT:-${RUN_ROOT}/results}"
 DATA_ROOT="${DATA_ROOT:-${ROOT_DIR}/.millennium-full/data}"
+FROZEN_STARTS_DIR="${FROZEN_STARTS_DIR:-}"
 LOG_ROOT="${RUN_ROOT}/logs/phases"
 STATUS_FILE="${RUN_ROOT}/status.tsv"
 PROJECT_PYTHON="${PROJECT_PYTHON:-${ROOT_DIR}/.venv/bin/python}"
@@ -41,8 +42,12 @@ RUN_PROTOCOL="restart-per-template-v2"
 MILLENNIUM_ROOT="${MILLENNIUM_ROOT:-${ROOT_DIR}/../MillenniumDB}"
 QUERY_SOURCE_FILE="${MILLENNIUM_QUERY_SUITE:-${MILLENNIUM_ROOT}/evaluation/query_suite.py}"
 export MILLENNIUM_ROOT MILLENNIUM_QUERY_SUITE="${QUERY_SOURCE_FILE}"
-if ! QUERY_WORKLOAD_HASH="$(${PROJECT_PYTHON} -c 'import sys; sys.path.insert(0, sys.argv[1]); from benchmark_millennium_queries import workload_fingerprint; print(workload_fingerprint())' "${ROOT_DIR}/src")"; then
+if ! QUERY_WORKLOAD_HASH="$(${PROJECT_PYTHON} -c 'import sys; sys.path.insert(0, sys.argv[1]); from benchmark_millennium_queries import workload_fingerprint; print(workload_fingerprint("remp"))' "${ROOT_DIR}/src")"; then
     echo "[$(date --iso-8601=seconds)] FATAL unable to compute query workload fingerprint" >&2
+    exit 2
+fi
+if [[ -n "${EXPECTED_QUERY_WORKLOAD_HASH:-}" && "${QUERY_WORKLOAD_HASH}" != "${EXPECTED_QUERY_WORKLOAD_HASH}" ]]; then
+    echo "Frozen query workload fingerprint mismatch" >&2
     exit 2
 fi
 SOURCE_REAL_ROOT="${MILLENNIUM_DATA_ROOT:-${MILLENNIUM_ROOT}/evaluation/data}"
@@ -252,14 +257,15 @@ prepare_database() {
 prepare_starts() {
     local dataset="$1"
     local database="${DATA_ROOT}/${dataset}-real.duckdb"
-    local starts="${DATA_ROOT}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
+    local starts="${FROZEN_STARTS_DIR:-${DATA_ROOT}}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
     local phase_log="${LOG_ROOT}/starts-${dataset}.log"
     if [[ -s "${starts}" ]] && validate_starts "${dataset}"; then
         echo "[$(timestamp)] SKIP validated starts ${dataset}: ${starts}"
-        return 0
+        record_starts_fingerprint "${dataset}" "${starts}"
+        return $?
     fi
-    if [[ -e "${starts}" ]]; then
-        echo "[$(timestamp)] ERROR invalid starts file ${starts}"
+    if [[ -n "${FROZEN_STARTS_DIR}" || -e "${starts}" ]]; then
+        echo "[$(timestamp)] ERROR missing or invalid starts file ${starts}"
         FAILURES=$((FAILURES + 1))
         return 2
     fi
@@ -292,14 +298,32 @@ print(json.dumps({"dataset": dataset, "pool_size": len(pool), "sample_size": cou
 PY
     local code=${PIPESTATUS[0]}
     if [[ ${code} -eq 0 ]] && ! validate_starts "${dataset}"; then code=2; fi
+    if [[ ${code} -eq 0 ]] && ! record_starts_fingerprint "${dataset}" "${starts}"; then code=2; fi
     if [[ ${code} -ne 0 ]]; then FAILURES=$((FAILURES + 1)); fi
     status starts data "${dataset}" real all "${code}" "${phase_log}"
     return "${code}"
 }
 
+record_starts_fingerprint() {
+    local dataset="$1" starts="$2" digest
+    local marker="${RUN_ROOT}/starts-${dataset}.sha256"
+    read -r digest _ < <(sha256sum -- "${starts}") || return 2
+    if [[ ! "${digest}" =~ ^[0-9a-f]{64}$ ]]; then
+        return 2
+    fi
+    if [[ -f "${marker}" ]]; then
+        if [[ "$(< "${marker}")" != "${digest}" ]]; then
+            echo "Frozen starts fingerprint mismatch for ${dataset}" >&2
+            return 2
+        fi
+    else
+        printf '%s\n' "${digest}" > "${marker}"
+    fi
+}
+
 validate_starts() {
     local dataset="$1"
-    local starts="${DATA_ROOT}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
+    local starts="${FROZEN_STARTS_DIR:-${DATA_ROOT}}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
     local real_db="${DATA_ROOT}/${dataset}-real.duckdb"
     local int_db="${DATA_ROOT}/${dataset}-int.duckdb"
     "${DUCKPGQ_PYTHON}" - "${starts}" "${real_db}" "${int_db}" "${SAMPLE_SIZE}" <<'PY'
@@ -317,23 +341,25 @@ PY
 
 result_is_complete() {
     local output="$1" engine="$2" dataset="$3" family="$4" constraint="${5:-}" template="${6:-}" profile="${7:-complex}"
-    local starts_file="${DATA_ROOT}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
+    local starts_file="${FROZEN_STARTS_DIR:-${DATA_ROOT}}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
     local expected
     if [[ -n "${constraint}" && -n "${template}" ]]; then expected=${SAMPLE_SIZE}; else expected=$((SAMPLE_SIZE * 12 * 3)); fi
-    [[ -s "${output}/benchmark_results.json" ]] || return 1
+    [[ -s "${output}/benchmark_results.json" && -s "${starts_file}" ]] || return 1
     "${PROJECT_PYTHON}" - "${output}/benchmark_results.json" "${engine}" "${dataset}" "${family}" "${SAMPLE_SIZE}" "${SAMPLE_SEED}" "${expected}" "${QUERY_TIMEOUT_SECONDS}" "${SPANNER_MAX_HOPS:-100}" "${constraint}" "${template}" "${starts_file}" "${profile}" "${QUERY_WORKLOAD_HASH}" <<'CHECKPY'
-import json, sys
+import hashlib, json, sys
 rows = json.loads(open(sys.argv[1]).read())
 engine, dataset, family, sample, seed, expected = sys.argv[2], sys.argv[3], sys.argv[4], int(sys.argv[5]), int(sys.argv[6]), int(sys.argv[7])
 timeout_expected = float(sys.argv[8]); spanner_max_hops = int(sys.argv[9]); constraint = sys.argv[10]; template = sys.argv[11]; starts_file = sys.argv[12]; profile = sys.argv[13]; fingerprint = sys.argv[14]
 if len(rows) != expected or len({str(r.get("start_id")) for r in rows}) != sample: raise SystemExit(1)
-if starts_file and __import__("os").path.exists(starts_file):
-    starts = {str(x) for x in json.load(open(starts_file))}
-    if {str(r.get("start_id")) for r in rows} != starts: raise SystemExit(1)
+starts = json.load(open(starts_file))
+if {r.get("start_id") for r in rows} != set(starts): raise SystemExit(1)
+starts_hash = hashlib.sha256(json.dumps(starts, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()
 for r in rows:
     if r.get("engine") != engine or r.get("dataset") != dataset or r.get("arithmetic") != family: raise SystemExit(1)
     if constraint and r.get("constraint") != constraint: raise SystemExit(1)
     if r.get("profile") != profile or r.get("query_workload_fingerprint") != fingerprint: raise SystemExit(1)
+    if r.get("translator") != "remp" or r.get("register_semantics") != "intended" or r.get("starts_fingerprint") != starts_hash: raise SystemExit(1)
+    if not r.get("source_sha256") or not r.get("equivalence_class") or not r.get("timeout_scope"): raise SystemExit(1)
     if template and r.get("template") != f"regular{int(template):02d}": raise SystemExit(1)
     if engine == "spanner":
         if r.get("requested_path_mode") != "unbounded" or r.get("path_mode") != "bounded_approximation" or int(r.get("max_depth", -1)) != spanner_max_hops: raise SystemExit(1)
@@ -402,7 +428,7 @@ run_benchmark() {
     local phase_log="${LOG_ROOT}/${engine}-${dataset}-${mode}-${family}-${profile}${constraint:+-${constraint}-regular$(printf '%02d' "${template}")}.log"
     if result_is_complete "${output}" "${engine}" "${dataset}" "${family}" "${constraint}" "${template}" "${profile}"; then echo "[$(timestamp)] SKIP validated ${engine}/${dataset}/${mode}/${suffix}"; return 0; fi
     echo "[$(timestamp)] RUN ${engine}/${dataset}/${mode}/${suffix}"; mkdir -p "${output}"
-    "$@" --constraint "${constraint}" --template "${template}" --query-profile "${profile}" --execution-protocol "${RUN_PROTOCOL}" --results-dir "${output}" 2>&1 | tee "${phase_log}"
+    "$@" --translator remp --register-semantics intended --constraint "${constraint}" --template "${template}" --query-profile "${profile}" --execution-protocol "${RUN_PROTOCOL}" --results-dir "${output}" 2>&1 | tee "${phase_log}"
     local code=${PIPESTATUS[0]}; if rg -n -e 'Traceback \(most recent call last\):' -e 'ModuleNotFoundError' -e 'ImportError' "${phase_log}" >/dev/null; then code=2; elif result_is_complete "${output}" "${engine}" "${dataset}" "${family}" "${constraint}" "${template}" "${profile}"; then code=0; else code=2; fi
     [[ ${code} -ne 0 ]] && FAILURES=$((FAILURES + 1)); status benchmark "${engine}" "${dataset}" "${mode}" "${family}/${constraint}/regular${template}" "${code}" "${phase_log}"; echo "[$(timestamp)] DONE ${engine}/${dataset}/${mode}/${suffix} exit=${code}"
     [[ ${code} -ne 0 ]] && return 1; return 0
@@ -431,7 +457,7 @@ run_duckpgq_family() {
     local dataset="$1" mode="$2" family="$3"
     local database="${DATA_ROOT}/${dataset}-${mode}.duckdb"
     local metadata="${DATA_ROOT}/${dataset}-${mode}.metadata.json"
-    local starts="${DATA_ROOT}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
+    local starts="${FROZEN_STARTS_DIR:-${DATA_ROOT}}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
     local constraints=(D1 D2 D3); [[ "${family}" == lia ]] && constraints=(D4 D5 D6); [[ "${family}" == nra ]] && constraints=(D7 D8 D9); [[ "${family}" == nia ]] && constraints=(D10 D11 D12)
     for profile in "${QUERY_PROFILE_LIST[@]}"; do
     for constraint in "${constraints[@]}"; do for template in $(seq 1 12); do
@@ -590,7 +616,7 @@ run_spanner_family() {
     local dataset="$1" mode="$2" family="$3" asset="$4"
     local database="cpq_${asset}_$( [[ "${mode}" == "int" ]] && echo integer || echo real )"
     spanner_preflight "${dataset}" "${mode}" "${asset}" || return 1
-    local starts="${DATA_ROOT}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
+    local starts="${FROZEN_STARTS_DIR:-${DATA_ROOT}}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
     local constraints=(D1 D2 D3); [[ "${family}" == lia ]] && constraints=(D4 D5 D6); [[ "${family}" == nra ]] && constraints=(D7 D8 D9); [[ "${family}" == nia ]] && constraints=(D10 D11 D12)
     for profile in "${QUERY_PROFILE_LIST[@]}"; do
     for constraint in "${constraints[@]}"; do for template in $(seq 1 12); do
@@ -607,7 +633,7 @@ neo4j_import() {
     if [[ "${mode}" == "int" ]]; then suffix="-integer"; fi
     local bundle="${asset}${suffix}"
     local phase_log="${LOG_ROOT}/neo4j-import-${dataset}-${mode}.log"
-    local starts="${DATA_ROOT}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
+    local starts="${FROZEN_STARTS_DIR:-${DATA_ROOT}}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
     local metadata="${DATA_ROOT}/${dataset}-${mode}.metadata.json"
     local extra=()
     case "${dataset}" in
@@ -630,7 +656,7 @@ neo4j_import() {
 run_neo4j_family() {
     local dataset="$1" mode="$2" family="$3"
     local metadata="${DATA_ROOT}/${dataset}-${mode}.metadata.json"
-    local starts="${DATA_ROOT}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
+    local starts="${FROZEN_STARTS_DIR:-${DATA_ROOT}}/${dataset}.starts-${SAMPLE_SIZE}-seed-${SAMPLE_SEED}.json"
     local constraints=(D1 D2 D3); [[ "${family}" == lia ]] && constraints=(D4 D5 D6); [[ "${family}" == nra ]] && constraints=(D7 D8 D9); [[ "${family}" == nia ]] && constraints=(D10 D11 D12)
     for profile in "${QUERY_PROFILE_LIST[@]}"; do
     for constraint in "${constraints[@]}"; do for template in $(seq 1 12); do
@@ -707,12 +733,14 @@ for dataset in "${DATASETS[@]}"; do
     if ! prepared_is_valid "${DATA_ROOT}/${dataset}-int.duckdb" "${DATA_ROOT}/${dataset}-int.metadata.json" "${DATA_ROOT}/${dataset}-int.duckdb.ready" "${dataset}" int; then
         require_file "${int_source}"
     fi
-    require_file "${ROOT_DIR}/neo4j/import/${asset}/manifest.json"
-    require_file "${ROOT_DIR}/neo4j/import/${asset}-integer/manifest.json"
+    if engine_enabled neo4j || engine_enabled spanner; then
+        require_file "${ROOT_DIR}/neo4j/import/${asset}/manifest.json"
+        require_file "${ROOT_DIR}/neo4j/import/${asset}-integer/manifest.json"
+    fi
 
     if ! prepare_database "${dataset}" real "${real_source}" lra; then continue; fi
     if ! prepare_database "${dataset}" int "${int_source}" lia; then continue; fi
-    if ! prepare_starts "${dataset}"; then continue; fi
+    if ! prepare_starts "${dataset}"; then exit 2; fi
 
     if engine_enabled duckpgq; then
         if ! run_duckpgq_family "${dataset}" real lra; then exit 1; fi

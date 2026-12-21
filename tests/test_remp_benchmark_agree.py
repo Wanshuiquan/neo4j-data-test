@@ -47,7 +47,8 @@ for _p in (str(SRC_DIR), str(AGREE_DIR)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from benchmark_millennium_queries import export_work, parse_args, workload_fingerprint
+import benchmark_millennium_queries
+from benchmark_millennium_queries import export_work, parse_args, workload_files, workload_fingerprint
 from convert_qm_to_csv import parse_qm_line
 from millennium_queries import PROPERTY_GRAPH_DDL, source_specs
 from native import Millennium
@@ -126,7 +127,7 @@ def _start_node_for_case(constraint: str, template: int, profile: str) -> str:
     """
     # Use N15 (isolated dead-end, d=50) on T3/T6/T8/T9/T10/T12 for select cases to guarantee
     # misses even for D1/D2/D7/D10/D11, and N5/N8/N12 on specific templates to stress C1-C6.
-    if template == 3 and profile == "complex" and constraint in ("D1", "D2", "D7", "D8", "D9", "D10", "D11", "D12"):
+    if template == 3 and profile == "complex" and constraint in ("D1", "D2", "D3", "D5", "D7", "D8", "D9", "D10", "D11", "D12"):
         return "N15"
     if template == 6 and profile == "simple" and constraint in ("D8", "D9", "D12"):
         return "N8"
@@ -391,15 +392,7 @@ def test_benchmark_compiler_rejects_unsupported_edge_cases(tmp_path):
     with pytest.raises(NotImplementedError, match="Strict REAL"):
         compile_benchmark_remp(strict_real_mql, "sqlpgq")
 
-    # Medium #4: reverse edge direction and non-trivial edge guards raise NotImplementedError
-    rev_mql = (
-        "MATCH (N0) =[DATA_TEST REAL MID ?e "
-        "(people {AGE >= 0})/((^:Follow {true})/(people {AGE >= 0}))"
-        "]=> (?to) RETURN 1 LIMIT 1"
-    )
-    with pytest.raises(NotImplementedError, match="Reverse edge"):
-        compile_benchmark_remp(rev_mql, "cypher")
-
+    # Edge predicates require separate support from node predicates.
     edge_guard_mql = (
         "MATCH (N0) =[DATA_TEST REAL MID ?e "
         "(people {AGE >= 0})/((:Follow {w >= 5})/(people {AGE >= 0}))"
@@ -407,6 +400,65 @@ def test_benchmark_compiler_rejects_unsupported_edge_cases(tmp_path):
     )
     with pytest.raises(NotImplementedError, match="edge guards"):
         compile_benchmark_remp(edge_guard_mql, "cypher")
+
+
+def test_reverse_walk_can_reuse_the_same_relationship_in_distinct_steps():
+    mql = (
+        "MATCH (N0) =[DATA_TEST INT MID ?e "
+        "(person {true})/(:linked {true})/(tag {true})/(^:linked {true})/(person {true})"
+        "]=> (N0) RETURN 1 LIMIT 1"
+    )
+    cypher, = compile_benchmark_remp(mql, "cypher").queries
+    assert "MATCH (n0)-[:`linked`]->(n1:`tag`)\nMATCH (n1)<-[:`linked`]-(n2:`person`)" in cypher
+    spanner, = compile_benchmark_remp(mql, "spanner").queries
+    assert "(s)-[e0]->(m1)<-[e1]-(t)" in spanner
+    translation = compile_benchmark_remp(mql, "sql")
+    with duckdb.connect(":memory:") as con:
+        con.execute("CREATE TABLE cpq_nodes(id INT, qm_id VARCHAR, labels VARCHAR)")
+        con.execute("INSERT INTO cpq_nodes VALUES (0,'N0','|person|'), (1,'N1','|tag|')")
+        con.execute("CREATE TABLE cpq_edges AS SELECT 0 AS src, 1 AS dst, 'linked' AS kind")
+        assert con.execute(translation.queries[0]).fetchall() == [(1,)]
+
+
+def test_mixed_direction_repeat_matches_direction_and_target_label_together():
+    pattern = (
+        "(person {true})/"
+        "(((:linked {true})/(person {true}))|((^:linked {true})/(tag {true})))+"
+    )
+
+    def query(target):
+        return f"MATCH (N0) =[DATA_TEST INT MID ?e {pattern}]=> ({target}) RETURN 1 LIMIT 1"
+
+    cypher, = compile_benchmark_remp(query("N2"), "cypher").queries
+    assert "MATCH p0=(n0)-[:`linked`*1..]-(end1)" in cypher
+    assert "'person' IN labels(nodes(p0)[j]) AND endNode(relationships(p0)[j - 1]) = nodes(p0)[j]" in cypher
+    assert "'tag' IN labels(nodes(p0)[j]) AND startNode(relationships(p0)[j - 1]) = nodes(p0)[j]" in cypher
+    spanner, = compile_benchmark_remp(query("N2"), "spanner").queries
+    assert "((u0)-[e0]-(v0)){1,100}" in spanner
+    assert "v0[SAFE_OFFSET(i)].label = 'person' AND e0[SAFE_OFFSET(i)].dst = v0[SAFE_OFFSET(i)].id" in spanner
+    assert "v0[SAFE_OFFSET(i)].label = 'tag' AND e0[SAFE_OFFSET(i)].src = v0[SAFE_OFFSET(i)].id" in spanner
+    with duckdb.connect(":memory:") as con:
+        con.execute("CREATE TABLE cpq_nodes(id INT, qm_id VARCHAR, labels VARCHAR)")
+        con.execute("INSERT INTO cpq_nodes VALUES (0,'N0','|person|'), (1,'N1','|person|'), (2,'N2','|tag|'), (3,'N3','|tag|')")
+        con.execute("CREATE TABLE cpq_edges AS SELECT * FROM (VALUES (0,1,'linked'), (2,1,'linked'), (1,3,'linked')) t(src,dst,kind)")
+        assert con.execute(compile_benchmark_remp(query("N2"), "sql").queries[0]).fetchall() == [(1,)]
+        assert con.execute(compile_benchmark_remp(query("N3"), "sql").queries[0]).fetchall() == []
+
+
+def test_leaks_packed_labels_match_whole_label_tokens():
+    spec = source_specs()["icij-leak"]
+    mql = "MATCH (N0) =[DATA_TEST INT MID ?e (Entity {true})/(^:officer_of {true})/(Officer {true})]=> ({end}) RETURN 1 LIMIT 1"
+    spanner, = compile_benchmark_remp(mql.replace("{end}", "N1"), "spanner", spec=spec).queries
+    cypher, = compile_benchmark_remp(mql.replace("{end}", "N1"), "cypher", spec=spec).queries
+    assert "STRPOS(CONCAT(':', t.label, ':'), ':officer:') > 0" in spanner
+    assert "(n1:`Officer`)" in cypher
+    with duckdb.connect(":memory:") as con:
+        con.execute("CREATE TABLE cpq_nodes(id INT, qm_id VARCHAR, labels VARCHAR)")
+        con.execute("INSERT INTO cpq_nodes VALUES (0,'N0','|Entity|'), (1,'N1','|Intermediary:Officer|'), (2,'N2','|Intermediary:OfficerSuffix|'), (3,'N3','|Officer|')")
+        con.execute("CREATE TABLE cpq_edges AS SELECT * FROM (VALUES (1,0,'officer_of'), (2,0,'officer_of'), (3,0,'officer_of')) t(src,dst,kind)")
+        for end, expected in (("N1", [(1,)]), ("N2", []), ("N3", [(1,)])):
+            query, = compile_benchmark_remp(mql.replace("{end}", end), "sql", spec=spec).queries
+            assert con.execute(query).fetchall() == expected
 
 
 def test_six_datasets_compile_cleanly_all_4_targets():
@@ -686,9 +738,14 @@ def test_astra62_blocker2_decimal38_15_exact_linear_real_and_float64_contracts()
     )
     assert rows_d1 == []
 
-    # Counterexample B: Pokec D3/Q3/simple 3-hop chain with AGE = 2**61
-    # Final node requires AGE - p <= 15 and AGE - p >= 100 -> unsatisfiable -> empty!
-    mql_d3 = build_source_remp(spec, "D3", 3, profile="simple", start_node="N0")
+    # A standalone 3-hop counterexample tests precision independently of the workload thresholds.
+    # The final node requires AGE - p <= 15 and AGE - p >= 100.
+    mql_d3 = (
+        "MATCH (N0) =[DATA_TEST REAL MID ?e "
+        "(people {true})/(:Follow {true})/(people {true})/(:Favorite {true})/(people {true})/"
+        "(:FollowAnonymously {true})/(people {AGE - ?p <= 15 and AGE - ?p >= 100})"
+        "]=> (?to) RETURN 1 LIMIT 1"
+    )
     tr_d3_sql = compile_benchmark_remp(mql_d3, "sql", spec=spec)
     assert tr_d3_sql.equivalence_class == "exact_unbounded_decimal38_15"
     v_2_61 = float(2**61)
@@ -785,6 +842,23 @@ def test_astra62_medium_workload_fingerprint_tracks_remp_compiler(monkeypatch):
     fp_remp_modified = workload_fingerprint("remp")
     assert fp_remp_modified != fp_remp
     workload_fingerprint.cache_clear()
+
+
+def test_workload_fingerprint_stable_across_checkout_paths(tmp_path, monkeypatch):
+    workload_fingerprint.cache_clear()
+    try:
+        original = workload_fingerprint()
+        relocated = {}
+        for canonical, source in workload_files("remp").items():
+            path = tmp_path / "different-root" / canonical
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(source.read_bytes())
+            relocated[canonical] = path
+        monkeypatch.setattr(benchmark_millennium_queries, "workload_files", lambda translator: relocated)
+        workload_fingerprint.cache_clear()
+        assert workload_fingerprint() == original
+    finally:
+        workload_fingerprint.cache_clear()
 
 
 def test_astra62_r2_blocker_a_decimal38_15_2_pow_55():
