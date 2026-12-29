@@ -15,7 +15,21 @@ The complete commands and source/data provenance rules are in
 [`docs/reproducibility.md`](docs/reproducibility.md). The paper-result audit is
 documented in [`docs/result-audit.md`](docs/result-audit.md), the table/figure
 provenance map in [`docs/paper-data-map.md`](docs/paper-data-map.md), and the
-third-party dependency record in [`THIRD_PARTY.md`](THIRD_PARTY.md).
+third-party dependency record in [`THIRD_PARTY.md`](THIRD_PARTY.md). Pre-built
+database snapshots, shared start sets, and the DuckPGQ `v1.4.4` extension are
+hosted publicly on Google Drive — see
+[Pre-built Artifact Snapshots (Google Drive)](#pre-built-artifact-snapshots-google-drive).
+
+> **Formal experiment policy (REMP benchmark only):** Formal evaluation and
+> artifact-reproduction experiments **MUST ONLY** run the REMP benchmark via
+> [`scripts/run_millennium_full.sh`](scripts/run_millennium_full.sh) or
+> `src/benchmark_millennium_queries.py --translator remp --register-semantics intended`
+> (compiling `MillenniumDB/evaluation/query_suite.py`, `WORKLOAD_VERSION = 2`,
+> via `src/remp/benchmark.py`). Legacy runners and options (`--translator legacy`,
+> `--max-depth`, `src/millennium_unbounded_{cypher,sql,spanner}.py`,
+> `src/benchmark_template_queries.py`, `src/benchmark_duckpgq_queries.py`,
+> `src/benchmark_graphlite_queries.py`, and `src/run_queries.py`) are **not**
+> for formal experiments.
 
 Set `MILLENNIUM_ROOT` to the sibling MillenniumDB checkout before using the
 source workload examples:
@@ -37,6 +51,60 @@ Datasets used for benchmark experiments are available on Zenodo:
 | L1 | LDBC10 | 30M | 178M | 9 | 15 | 5.93 | https://zenodo.org/records/19634094/files/ldbc10.qm?download=1 |
 | PO | Pokec | 1.6M | 30.6M | 3 | 1 | 18.7 | https://zenodo.org/records/19634094/files/soc-pokec.qm?download=1 |
 | TE | Telecom | 170K | 50M | 3 | 4 | 294 | https://zenodo.org/records/17314547/files/telecom.qm?download=1|
+
+## Pre-built Artifact Snapshots (Google Drive)
+
+Ready-to-run snapshots, CSV import bundles, frozen shared start files, and the
+pinned DuckPGQ `v1.4.4` extension are hosted publicly on Google Drive
+(**Anyone with the link — Reader**; the shared `vldb2027-cpqdata/` root hosts
+**46 snapshot files totaling 115.27 GiB** — 37 baseline files for this
+repository totaling 57.46 GiB plus 9 MillenniumDB files totaling 57.81 GiB —
+along with 2 root documentation files = 48 files total):
+
+- **Root folder (`vldb2027-cpqdata/`)**: https://drive.google.com/drive/folders/1Mxp0H9jc4K9AplBZsowEG08jXby5rTAJ
+- **Restore guide (`README_RESTORE.md`)**: https://drive.google.com/file/d/1ejgpsB2OnLKiQL-Gr5oJpfGkrE6LScMp/view?usp=sharing
+- **Full file manifest & SHA-256/MD5 checksums (`DRIVE_MANIFEST.json`)**: https://drive.google.com/file/d/1zsT4I0lN6tx9ekOtuaFf6z8luXs-1txw/view?usp=sharing
+
+| Drive Folder | Contents | Files | Size | URL |
+|---|---|---:|---:|---|
+| `spanner/` | `spanner_omni_volume.tar.zst` (all 12 live databases), `spanner_import_markers.tar.zst`, `MANIFEST.json` | 3 | 30.03 GiB | https://drive.google.com/drive/folders/1xP7_85YUcoaWNjbkbvDrmvj2vzkhLTyL |
+| `neo4j-import/` | All 12 Neo4j CSV import bundles (6 datasets x real/int) + `MANIFEST.json` | 13 | 24.48 GiB | https://drive.google.com/drive/folders/10jxrjOQI-7i3Gk-wE3GdvqEFUwV1BsVQ |
+| `duckpgq/` | 6 per-dataset `.tar.zst` archives (real/int `.duckdb`, `.metadata.json`, `.ready`) + `MANIFEST.json` | 7 | 2.92 GiB | https://drive.google.com/drive/folders/1EewuOZhOK8iCkwU9KoGWWr4-VYCpaPw- |
+| `extensions/` | `v1.4.4/linux_amd64/duckpgq.duckdb_extension` ([`linux_amd64/`](https://drive.google.com/drive/folders/1X0HjZ4Rj728wHo0y6I0MYuFcjufFHdWc)) | 1 | 31.83 MiB | https://drive.google.com/drive/folders/1lczyBj_gCn8A0KfUQX-hHWNfJrZySd9U |
+| `starts/` | All 13 cross-engine shared start JSON files (`*.starts-{5,10,100}-seed-0.json`) | 13 | 8.35 KiB | https://drive.google.com/drive/folders/1AM4NUyrOG9H9CetEEU6CGw57P-89WM5e |
+| `millenniumdb/` *(sibling repo)* | 8 MillenniumDB `.tar.zst` archives + `MANIFEST.json` (see `../MillenniumDB/AGENTS.md`) | 9 | 57.81 GiB | https://drive.google.com/drive/folders/1FRmjFQR54PF7pw04DwKDnU74cTa1BIPE |
+
+Quick restore example (Pokec) using `gdown` and a workspace-local temp
+directory (never `/tmp`; see `README_RESTORE.md` for all datasets and optional
+`gdrive readonly download <FILE_ID> --out <PATH>` commands):
+
+```bash
+export WORK_TMP="$PWD/.tmp/cpq-restore"
+mkdir -p "$WORK_TMP" runs/.millennium-full/data neo4j/import "$HOME/.duckdb/extensions/v1.4.4/linux_amd64"
+
+# DuckPGQ snapshot + v1.4.4 extension + Pokec shared starts
+gdown 1ga143kOF_lWlETpK4PFfIk-UmHf3cU7Q -O "$WORK_TMP/pokec-duckpgq.tar.zst"
+gdown 1Xm-652q_y6jBZiaS_AhM-R-SqNo6df24 -O "$HOME/.duckdb/extensions/v1.4.4/linux_amd64/duckpgq.duckdb_extension"
+gdown 1T71eb7X0pzjjqLLXQtPId1Y85BT0yOtz -O runs/.millennium-full/data/pokec.starts-10-seed-0.json
+gdown 1EONVeCSI7Qz6qGMlN5GxZOLWoiU9EgP_ -O runs/.millennium-full/data/pokec.starts-100-seed-0.json
+tar -I zstd -xf "$WORK_TMP/pokec-duckpgq.tar.zst" -C runs/.millennium-full/data
+
+# Neo4j CSV import bundles (real + integer)
+gdown 14SiKx7mrfW-xC77KcH_FAmsfqb15MzgJ -O "$WORK_TMP/soc-pokec.tar.zst"
+gdown 1-r-ukcmeWt9dcAmpb27FoRSd0SwLvafL -O "$WORK_TMP/soc-pokec-integer.tar.zst"
+tar -I zstd -xf "$WORK_TMP/soc-pokec.tar.zst" -C neo4j/import
+tar -I zstd -xf "$WORK_TMP/soc-pokec-integer.tar.zst" -C neo4j/import
+
+# Spanner Omni live volume (recreate empty /vol/import and /vol/logs) + import markers
+docker volume create cpq-millennium-full_millennium_full_spanner
+gdown 11s1Rn10T6om5H1BcetutTyj8cyCfcxib -O "$WORK_TMP/spanner_omni_volume.tar.zst"
+gdown 1tKtPNpEt500tD36ZrWWqkjkkij0ls_Zi -O "$WORK_TMP/spanner_import_markers.tar.zst"
+zstd -dc "$WORK_TMP/spanner_omni_volume.tar.zst" | docker run --rm -i \
+  -v cpq-millennium-full_millennium_full_spanner:/vol alpine \
+  sh -c 'mkdir -p /vol/import /vol/logs && tar -C /vol -xf -'
+mkdir -p runs/.millennium-full/data/spanner
+tar -I zstd -xf "$WORK_TMP/spanner_import_markers.tar.zst" -C runs/.millennium-full/data/spanner
+```
 
 ## What the scripts do
 
@@ -130,7 +198,11 @@ Note: this mode is destructive for existing Neo4j data because it recreates volu
 
 The generated loader creates a shared `:Entity` label and a unique constraint on `qm_id`, then loads every node and relationship CSV for that dataset.
 
-## Benchmark queries
+## Benchmark queries (Legacy / Non-Formal)
+
+> **Legacy / Non-Formal:** `src/run_queries.py` is an older generic Cypher
+> directory runner and must **not** be used for formal VLDB 2027 CPQ
+> experiments. Use the REMP benchmark section below instead.
 
 Run all Cypher queries discovered in a directory:
 
@@ -159,9 +231,16 @@ Example JSON workload entry:
 
 Results are written to `neo4j-results/by-engine/<engine>/...` as both CSV and JSON.
 
-## Benchmark template workload across engines
+## Benchmark template workload across engines (Legacy / Non-Formal)
 
-Use the template benchmark runner to execute workload families over 12 path patterns.
+> **Legacy / Non-Formal:** `src/benchmark_template_queries.py`,
+> `src/benchmark_graphlite_queries.py`, and `src/benchmark_duckpgq_queries.py`
+> belong to an older template-based workflow (GraphLite is retired) and must
+> **not** be used for formal VLDB 2027 CPQ experiments. Formal runs must use
+> the REMP benchmark (`scripts/run_millennium_full.sh` and
+> `src/benchmark_millennium_queries.py --translator remp --register-semantics intended`).
+
+Use the legacy template benchmark runner to execute workload families over 12 path patterns.
 
 - `--template-group regular`: original 5 templates
 - `--template-group conditions`: new condition group
@@ -303,7 +382,10 @@ python3 scripts/audit_paper_results.py \
 The candidate batch is not final merely because its phase processes exited
 with code zero; inspect the audit counters and raw logs.
 
-## Running against the MillenniumDB script directory
+## Running against the MillenniumDB script directory (Legacy / Non-Formal)
+
+> **Legacy / Non-Formal:** This section documents legacy `src/run_queries.py`
+> behavior only and is not used for formal experiments.
 
 You can point the runner at `${MILLENNIUM_ROOT}/evaluation/script`, but expect it to skip the existing workload because those files are not Cypher:
 
@@ -313,12 +395,18 @@ python3 src/run_queries.py --query-root ${MILLENNIUM_ROOT}/evaluation/script
 
 To compare Neo4j with MillenniumDB on the same workload, you still need translated Cypher equivalents of the MillenniumDB queries.
 
-## MillenniumDB D1-D12 benchmark
+## MillenniumDB D1-D12 benchmark (Formal REMP Benchmark)
+
+> **Formal experiment policy:** This is the **only** supported benchmark stack
+> for formal experiments. Always run with `--translator remp` and
+> `--register-semantics intended` (defaults for unbounded runs). Do **not** use
+> `--translator legacy`, `--max-depth`, or `src/millennium_unbounded_{cypher,sql,spanner}.py`
+> for formal results.
 
 `src/benchmark_millennium_queries.py` is a thin runner/exporter for the source
 `regular01`--`regular12` workload. It reuses `benchmark_core.py` and the existing
 Neo4j, Spanner Omni and DuckPGQ adapters. Queries are unbounded by default;
-`--max-depth 0..8` explicitly selects finite branch expansion for tests.
+`--max-depth 0..8` explicitly selects finite branch expansion for tests only.
 The runner preserves source/register semantics and
 writes one manifest plus executable branch file per arithmetic/constraint /
 template/profile combination. `all --query-profile both` produces 288
@@ -365,7 +453,10 @@ export DUCKPGQ_PYTHON="${DUCKPGQ_PYTHON:-python3}"
 export DUCKPGQ_EXTENSION_DIR="${DUCKPGQ_EXTENSION_DIR:-}"
 ```
 
-Prepare an isolated normalized database first:
+Prepare an isolated normalized database first (or download pre-built
+real/integer `.duckdb` snapshots directly from Google Drive
+[`duckpgq/`](https://drive.google.com/drive/folders/1EewuOZhOK8iCkwU9KoGWWr4-VYCpaPw-)
+to skip rebuilding from `.qm`):
 
 ```bash
 python3 src/prepare_millennium_duckdb.py --dataset ldbc01 --arith lra \
@@ -373,7 +464,11 @@ python3 src/prepare_millennium_duckdb.py --dataset ldbc01 --arith lra \
   --database ${CPQ_TMP}/ldbc01-lra.duckdb
 ```
 
-Prepare a Spanner Omni import bundle from the normalized database:
+Prepare a Spanner Omni import bundle from the normalized database (or restore
+the pre-loaded 12-database live volume and import markers from Google Drive
+[`spanner/`](https://drive.google.com/drive/folders/1xP7_85YUcoaWNjbkbvDrmvj2vzkhLTyL);
+Neo4j CSV import bundles are similarly available under
+[`neo4j-import/`](https://drive.google.com/drive/folders/10jxrjOQI-7i3Gk-wE3GdvqEFUwV1BsVQ)):
 
 ```bash
 .venv/bin/python src/prepare_spanner_omni_import.py \
@@ -419,7 +514,13 @@ DuckDB tables, and `sqlpgq` uses native `GRAPH_TABLE` syntax. DuckPGQ was
 verified with **DuckDB 1.4.4**; the installed extension crashed on DuckDB
 1.5.1. Use a separate compatible environment, as described in the
 [DuckDB graph-query guide](https://duckdb.org/docs/current/guides/sql_features/graph_queries).
-The historical test used a separate DuckPGQ interpreter and extension directory; set `DUCKPGQ_PYTHON` and `DUCKPGQ_EXTENSION_DIR` to your compatible local paths. These are local test artifacts, not bundled dependencies.
+The exact pinned `v1.4.4/linux_amd64/duckpgq.duckdb_extension` binary used for
+benchmarking is hosted publicly on Google Drive under
+[`extensions/v1.4.4/linux_amd64/`](https://drive.google.com/drive/folders/1X0HjZ4Rj728wHo0y6I0MYuFcjufFHdWc)
+([direct file link](https://drive.google.com/file/d/1Xm-652q_y6jBZiaS_AhM-R-SqNo6df24/view?usp=sharing),
+SHA-256 in [`DRIVE_MANIFEST.json`](https://drive.google.com/file/d/1zsT4I0lN6tx9ekOtuaFf6z8luXs-1txw/view?usp=sharing)).
+Download it into `$DUCKPGQ_EXTENSION_DIR/v1.4.4/linux_amd64/` and set
+`DUCKPGQ_PYTHON` (with `duckdb==1.4.4`) and `DUCKPGQ_EXTENSION_DIR`.
 
 ```bash
 ${DUCKPGQ_PYTHON} src/benchmark_millennium_queries.py \
@@ -458,7 +559,9 @@ Spanner queries the last field is null. The legacy translator and its
 The full launcher records a machine-independent content fingerprint for the
 source, translator, and runtime. Set `EXPECTED_QUERY_WORKLOAD_HASH` to the
 frozen hash and `FROZEN_STARTS_DIR` to the directory containing the six
-`<dataset>.starts-100-seed-0.json` files to enforce those inputs. The launcher
+`<dataset>.starts-100-seed-0.json` files (available on Google Drive under
+[`starts/`](https://drive.google.com/drive/folders/1AM4NUyrOG9H9CetEEU6CGw57P-89WM5e))
+to enforce those inputs. The launcher
 records a per-dataset SHA-256 for each start file and checks the ordered start
 list digest in every result row.
 
