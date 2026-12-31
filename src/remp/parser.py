@@ -211,7 +211,10 @@ class _FormulaParser:
             if op == "-" and isinstance(operand, IntLit):
                 return IntLit(-operand.value)
             if op == "-" and isinstance(operand, FloatLit):
-                return FloatLit(-operand.value)
+                lexeme = operand.lexeme
+                if lexeme is not None:
+                    lexeme = lexeme[1:] if lexeme.startswith("-") else "-" + lexeme
+                return FloatLit(-operand.value, lexeme)
             return UnaryOp(op, operand)  # type: ignore[arg-type]
         return self.parse_primary()
 
@@ -226,7 +229,7 @@ class _FormulaParser:
         if tok.kind == "NUM":
             self.advance()
             if any(c in tok.value for c in ".eE"):
-                return FloatLit(float(tok.value))
+                return FloatLit(float(tok.value), tok.value)
             return IntLit(int(tok.value))
         if tok.kind == "STR":
             self.advance()

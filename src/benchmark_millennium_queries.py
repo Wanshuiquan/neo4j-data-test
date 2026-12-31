@@ -1,4 +1,4 @@
-"""Run/export the MillenniumDB D1-D12 workload, unbounded by default.
+"""Run/export the MillenniumDB workload and optional NRA geometry queries.
 
 This is a thin workload/CLI layer over benchmark_core and the shared engine
 adapters. It never recreates prepared graph data and can export executable
@@ -38,7 +38,7 @@ def workload_files(translator: str) -> dict[str, Path]:
     if translator == "remp":
         relative_paths.extend(
             "src/remp/" + name
-            for name in ("ast.py", "parser.py", "automaton.py", "qe.py", "gql_iso.py", "benchmark.py")
+            for name in ("ast.py", "parser.py", "automaton.py", "qe.py", "gql_iso.py", "benchmark.py", "geometry.py")
         )
     elif translator == "legacy":
         relative_paths.extend(
@@ -53,8 +53,14 @@ def workload_files(translator: str) -> dict[str, Path]:
 
 
 @lru_cache(maxsize=4)
-def workload_fingerprint(translator: str = DEFAULT_TRANSLATOR) -> str:
-    """Identify the workload independently of the checkout and source override paths."""
+def workload_fingerprint(
+    translator: str = DEFAULT_TRANSLATOR,
+    *,
+    nra_proposal: bool = False,
+    center_radius: str | None = None,
+    trend_epsilon: str | None = None,
+) -> str:
+    """Identify the workload independently of checkout and source override paths."""
     digest = hashlib.sha256()
     digest.update(f"{FINGERPRINT_VERSION}\0{translator}\0".encode("utf-8"))
     for name, path in sorted(workload_files(translator).items()):
@@ -62,6 +68,9 @@ def workload_fingerprint(translator: str = DEFAULT_TRANSLATOR) -> str:
         digest.update(b"\0")
         digest.update(hashlib.sha256(path.read_bytes()).digest())
         digest.update(b"\0")
+    if nra_proposal:
+        settings = ("nra-proposal", center_radius, trend_epsilon)
+        digest.update(json.dumps(settings, separators=(",", ":")).encode("utf-8"))
     return digest.hexdigest()
 
 
@@ -104,12 +113,51 @@ def _safe(value: str) -> str:
     return "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in value)
 
 
+def _nra_proposal_options(args) -> dict:
+    if not getattr(args, "nra_proposal", False):
+        return {}
+    return {
+        "nra_proposal": True,
+        "center_radius": args.center_radius,
+        "trend_epsilon": args.trend_epsilon,
+    }
+
+
+def _nra_proposal_metadata(options: dict) -> dict:
+    if not options:
+        return {}
+    return {
+        "workload_variant": "nra-proposal",
+        "center_radius": options["center_radius"],
+        "trend_epsilon": options["trend_epsilon"],
+    }
+
+
+def _nra_proposal_translation_metadata(translation, queries: list[str]) -> dict:
+    cap = translation.bounded_max_hops
+    return {
+        "path_mode": "unbounded" if cap is None else "bounded_approximation",
+        "max_depth": cap,
+        "query_sha256": [hashlib.sha256(query.encode("utf-8")).hexdigest() for query in queries],
+    }
+
+
+def _proposal_threshold(text: str) -> str:
+    try:
+        return format(_load_query_suite().nonnegative_decimal(text), "f")
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from exc
+
+
 def _iter_work(specs, datasets, arith, profile, constraint_filter=None, template_filter=None):
     for dataset in datasets:
         spec = specs[_canonical(dataset)]
         for fam in _families(arith):
             for prof in _profiles(fam, profile):
-                for constraint in FAMILIES[fam]:
+                constraints = FAMILIES[fam]
+                if fam == "nra" and constraint_filter in ("D13", "D14"):
+                    constraints = (constraint_filter,)
+                for constraint in constraints:
                     if constraint_filter and constraint != constraint_filter:
                         continue
                     for template in range(1, 13):
@@ -191,6 +239,8 @@ def _spanner_max_hops(args) -> int:
 
 def export_work(args, specs, dialect: str) -> int:
     translator = _translator(args)
+    proposal_options = _nra_proposal_options(args)
+    fingerprint = workload_fingerprint(translator, **proposal_options)
     out = args.export_dir
     out.mkdir(parents=True, exist_ok=True)
     count = 0
@@ -203,6 +253,10 @@ def export_work(args, specs, dialect: str) -> int:
         depth = 'unbounded' if args.max_depth is None and not approximation else str(effective_depth)
         register_semantics = getattr(args, "register_semantics", None) or "intended"
         key = f"{_safe(dataset)}-{fam}-{constraint}-regular{template:02d}-{prof}-depth{depth}-{register_semantics}"
+        if constraint == "D14":
+            key += f"-radius{_safe(args.radius)}"
+        if proposal_options:
+            key += f"-nra-proposal-{dialect}-{fingerprint[:16]}"
         start_id = args.start_ids[0] if args.start_ids else 'N0'
         source_sha256 = None
         equivalence_class = None
@@ -210,7 +264,8 @@ def export_work(args, specs, dialect: str) -> int:
         error = ''
         try:
             if translator == "remp":
-                mql_source = build_source_remp(spec, constraint, template, profile=prof, start_node=start_id)
+                mql_source = build_source_remp(spec, constraint, template, profile=prof, start_node=start_id,
+                                               radius=getattr(args, "radius", None), **proposal_options)
                 tr = compile_benchmark_remp(
                     mql_source,
                     dialect,
@@ -246,10 +301,13 @@ def export_work(args, specs, dialect: str) -> int:
             "path_mode": 'bounded_approximation' if approximation else ('unbounded' if args.max_depth is None else 'bounded'),
             "max_depth": effective_depth,
             "start_id": start_id, "execution": "Execute supported query alternatives until one returns a hit",
-            "query_workload_fingerprint": workload_fingerprint(translator),
+            "query_workload_fingerprint": fingerprint,
             "query_workload_fingerprint_version": FINGERPRINT_VERSION,
             "translator": translator,
+            **_nra_proposal_metadata(proposal_options),
         }
+        if constraint == "D14":
+            manifest["radius"] = args.radius
         if translator == "remp":
             manifest["translator"] = "remp"
             manifest["source_sha256"] = source_sha256
@@ -258,6 +316,9 @@ def export_work(args, specs, dialect: str) -> int:
             if not error:
                 manifest["bounded_max_hops_per_segment"] = tr.bounded_max_hops
                 manifest["translation_caveats"] = tr.caveats
+                manifest["execution"] = "Submit the complete REMP pattern in one query"
+                if proposal_options:
+                    manifest.update(_nra_proposal_translation_metadata(tr, paths))
         (out / f"{key}.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
         count += 1
     return count
@@ -265,6 +326,7 @@ def export_work(args, specs, dialect: str) -> int:
 
 def execute_work(args, specs, dialect):
     translator = _translator(args)
+    proposal_options = _nra_proposal_options(args)
     if len(args.datasets) != 1:
         raise ValueError('Execute one prepared dataset per connection; export may include all datasets')
     spec = specs[_canonical(args.datasets[0])]
@@ -284,7 +346,7 @@ def execute_work(args, specs, dialect):
             sampling_method = 'seeded_sample'
             pool_size = len(starts)
         starts_hash = starts_fingerprint(starts)
-        fingerprint = workload_fingerprint(translator)
+        fingerprint = workload_fingerprint(translator, **proposal_options)
         cases = []
         for start_id in starts:
             for dataset, spec, fam, prof, constraint, template in _iter_work(
@@ -309,12 +371,13 @@ def execute_work(args, specs, dialect):
                             'execution_protocol': getattr(args, 'execution_protocol', 'legacy'),
                             'query_workload_fingerprint': fingerprint,
                             'query_workload_fingerprint_version': FINGERPRINT_VERSION,
-                            'translator': translator}
+                            'translator': translator, **_nra_proposal_metadata(proposal_options)}
                 try:
                     branch_start_id = None if args.engine == "spanner" else start_id
                     if translator == "remp":
                         start_node = "?from" if branch_start_id is None else branch_start_id
-                        mql_source = build_source_remp(spec, constraint, template, profile=prof, start_node=start_node)
+                        mql_source = build_source_remp(spec, constraint, template, profile=prof, start_node=start_node,
+                                                       radius=getattr(args, "radius", None), **proposal_options)
                         tr = compile_benchmark_remp(
                             mql_source,
                             dialect,
@@ -328,6 +391,14 @@ def execute_work(args, specs, dialect):
                         metadata["equivalence_class"] = tr.equivalence_class
                         metadata["numeric_contract"] = tr.numeric_contract
                         metadata["bounded_max_hops_per_segment"] = tr.bounded_max_hops
+                        if constraint in ("D13", "D14"):
+                            metadata["radius"] = args.radius
+                        if proposal_options:
+                            metadata.update(_nra_proposal_translation_metadata(tr, queries))
+                        elif constraint in ("D13", "D14"):
+                            metadata["query_sha256"] = [
+                                hashlib.sha256(query.encode("utf-8")).hexdigest() for query in queries
+                            ]
                     else:
                         queries = branches(spec, constraint, template, dialect=dialect, start_id=branch_start_id,
                                            max_depth=args.max_depth, profile=prof, register_semantics=register_semantics, spanner_max_hops=_spanner_max_hops(args))
@@ -360,7 +431,7 @@ def execute_work(args, specs, dialect):
 
 
 def parse_args() -> argparse.Namespace:
-    p = argparse.ArgumentParser(description="Export/run MillenniumDB D1-D12 queries (default: no hop limit)")
+    p = argparse.ArgumentParser(description="Export/run MillenniumDB queries (default: no hop limit)")
     p.add_argument("--engine", choices=["neo4j", "spanner", "duckpgq", "duckdb"], default="neo4j")
     p.add_argument("--arith", choices=["lra", "lia", "nra", "nia", "all"], default="all")
     p.add_argument("--query-profile", choices=["simple", "complex", "both"], default="both")
@@ -368,7 +439,11 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--max-depth", type=int, default=None,
                    help='Explicit finite hop limit for bounded tests only; omitted means unbounded')
     p.add_argument("--sample-size", type=int, default=100)
-    p.add_argument("--constraint", choices=[f"D{i}" for i in range(1, 13)], help="Run one constraint group")
+    p.add_argument("--constraint", choices=[f"D{i}" for i in range(1, 15)], help="Run one constraint group")
+    p.add_argument("--radius", help="Fixed Euclidean radius for D14 (in source attribute units)")
+    p.add_argument("--nra-proposal", action="store_true", help="Use the new NRA D7–D9 constraints.")
+    p.add_argument("--center-radius", type=_proposal_threshold, help="Fixed radius for proposal D7.")
+    p.add_argument("--trend-epsilon", type=_proposal_threshold, help="Fixed tolerance for proposal D8 and D9.")
     p.add_argument("--template", type=int, choices=range(1, 13), help="Run one regular template group")
     p.add_argument("--start-ids", nargs="*", default=[])
     p.add_argument("--register-semantics", choices=["source", "intended"], default="intended",
@@ -403,7 +478,26 @@ def parse_args() -> argparse.Namespace:
         default=100,
         help='Print progress every N logical queries; use 0 to disable',
     )
-    return p.parse_args()
+    args = p.parse_args()
+    if args.constraint in ("D13", "D14"):
+        if args.arith != "nra" or args.translator == "legacy" or args.max_depth is not None:
+            p.error("D13 and D14 require --arith nra and the unbounded REMP translator")
+    if args.constraint == "D14" and args.radius is None:
+        p.error("Specify --radius for D14")
+    if args.radius is not None and args.constraint != "D14":
+        p.error("--radius requires --constraint D14")
+    if args.nra_proposal:
+        if args.arith != "nra" or args.constraint not in (None, *FAMILIES["nra"]):
+            p.error("--nra-proposal requires --arith nra and an optional D7, D8 or D9 constraint")
+        if args.translator == "legacy" or args.max_depth is not None or args.register_semantics != "intended":
+            p.error("--nra-proposal requires the unbounded REMP translator and intended register semantics")
+        if args.constraint in (None, "D7") and args.center_radius is None:
+            p.error("Proposal D7 requires --center-radius")
+        if args.constraint in (None, "D8", "D9") and args.trend_epsilon is None:
+            p.error("Proposal D8 and D9 require --trend-epsilon")
+    elif args.center_radius is not None or args.trend_epsilon is not None:
+        p.error("--center-radius and --trend-epsilon require --nra-proposal")
+    return args
 
 
 def main() -> None:

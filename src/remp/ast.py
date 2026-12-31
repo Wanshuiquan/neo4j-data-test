@@ -1,7 +1,8 @@
 """Typed AST dataclasses and expression helpers for MQL REMP queries."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Iterable, Literal, Mapping, Union
 
 
@@ -22,6 +23,17 @@ class IntLit:
 @dataclass(frozen=True)
 class FloatLit:
     value: float
+    lexeme: str | None = field(default=None, compare=False, repr=False)
+    _rounded_literal: Decimal | None = field(default=None, init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        if self.lexeme is None:
+            return
+        exact = Decimal(self.lexeme)
+        if exact != Decimal(str(self.value)):
+            # Keep distinct numeric constants distinct during automaton deduplication
+            # when their legacy binary64 fields have the same value.
+            object.__setattr__(self, "_rounded_literal", exact)
 
 
 @dataclass(frozen=True)

@@ -28,7 +28,7 @@ Target backends (all scalable to large benchmark graphs on native benchmark sche
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
 import hashlib
@@ -74,6 +74,7 @@ from .ast import (
     substitute_expr,
 )
 from .automaton import Automaton, NodeTransition, StepTransition, compile_automaton, unroll_star_free_branches
+from .geometry import Geometry, analyze_geometry, cross, _distance_squared
 from .gql_iso import compile_iso_gql
 from .parser import parse_remp
 from .qe import decompose_linear_in_params
@@ -144,6 +145,10 @@ def build_source_remp(
     mode: str = "mid",
     start_node: str = "N0",
     scale: int | None = None,
+    radius: str | None = None,
+    nra_proposal: bool = False,
+    center_radius: str | Decimal | None = None,
+    trend_epsilon: str | Decimal | None = None,
 ) -> str:
     """Retrieve the authoritative MQL REMP query from `query_suite.py` and wrap as MATCH."""
     qs = _load_query_suite()
@@ -154,7 +159,7 @@ def build_source_remp(
             raise ValueError(f"Unknown dataset spec: {spec!r}")
         spec = qs.QUERY_SPECS[key]
 
-    if constraint not in qs.CONSTRAINT_NAMES:
+    if constraint not in (*qs.CONSTRAINT_NAMES, *getattr(qs, "NRA_EXTENSION_CONSTRAINTS", ())):
         raise ValueError(f"Unsupported constraint: {constraint!r}")
     if not isinstance(template, int) or isinstance(template, bool) or not 1 <= template <= 12:
         raise ValueError(f"Template must be an integer in 1..12, got {template!r}")
@@ -162,6 +167,17 @@ def build_source_remp(
     integer_mode = constraint in qs.INT_CONSTRAINTS
     effective_scale = scale if scale is not None else (1000 if (integer_mode and spec.name == "telecom") else 1)
 
+    options = {} if radius is None else {"radius": radius}
+    if nra_proposal:
+        if constraint not in ("D7", "D8", "D9") or radius is not None:
+            raise ValueError("The NRA proposal requires D7, D8 or D9 and uses center_radius or trend_epsilon")
+        if constraint == "D7" and center_radius is None:
+            raise ValueError("Proposal D7 requires center_radius")
+        if constraint in ("D8", "D9") and trend_epsilon is None:
+            raise ValueError(f"Proposal {constraint} requires trend_epsilon")
+        options.update(nra_proposal=True, center_radius=center_radius, trend_epsilon=trend_epsilon)
+    elif center_radius is not None or trend_epsilon is not None:
+        raise ValueError("center_radius and trend_epsilon require nra_proposal=True")
     tqs = qs.build_constraint_queries(
         spec,
         mode=mode,
@@ -169,6 +185,7 @@ def build_source_remp(
         constraint_names=(constraint,),
         scale=effective_scale,
         query_profile=profile,
+        **options,
     )
     matched = [tq for tq in tqs if tq.template_id == template]
     if len(matched) != 1:
@@ -432,6 +449,8 @@ class _AutomatonSemantics:
     attr_order: tuple[str, ...]
     attr_to_col: dict[str, str]
     packed_node_labels: bool
+    geometry: Geometry | None = None
+    geometry_integer: bool = False
 
 
 def _collect_pattern_attr_order(pattern: Pattern) -> tuple[str, ...]:
@@ -552,7 +571,32 @@ def _analyze_automaton_semantics(
 
     # Classify parameter structure across all transitions
     param_names = tuple(sorted(auto.parameters))
-    if not param_names:
+    geometry = analyze_geometry(auto, _split_top_conjuncts) if not is_int else None
+    geometry_integer = False
+    if geometry is not None and getattr(spec, "name", None) == "pokec":
+        # The verified Pokec REAL snapshot has integral AGE and completion_percentage
+        # coordinates in [-128, 128]. Check bounds for every intermediate product.
+        if set(geometry.attributes) == {spec.attr1, spec.attr2}:
+            delta = 256
+            radius = geometry.radius_squared
+            eps = geometry.epsilon
+            if eps is not None:
+                # Bound scaled triple determinants, pair tests and the cross
+                # products of normalized D9 interval endpoints. Cypher and
+                # Spanner use signed INT64, so use that limit for all targets.
+                a = delta // 2
+                n, d = eps.numerator, eps.denominator
+                geometry_integer = max(
+                    2 * delta**2 * d, 2 * n * delta, (a * d + n) * (a * d)
+                ) < 2**63
+            else:
+                geometry_integer = radius is None or (
+                    (2 * delta**2)**3 * radius.denominator < 2**63
+                    and 4 * radius.numerator * (2 * delta**2)**2 < 2**63
+                )
+    if geometry_integer:
+        geometry = replace(geometry, integer_arithmetic=True)
+    if not param_names or geometry is not None:
         param_mode: Literal["none", "interval_1d", "box_2d", "eliminated"] = "none"
     else:
         all_param_cmps: list[Cmp] = []
@@ -647,6 +691,8 @@ def _analyze_automaton_semantics(
         attr_order=attr_order,
         attr_to_col=attr_to_col,
         packed_node_labels=getattr(spec, "name", None) == "icij-leak",
+        geometry=geometry,
+        geometry_integer=geometry_integer,
     )
 
 
@@ -671,6 +717,8 @@ def _extract_guard(guard: Expr, sem: _AutomatonSemantics) -> _GuardExtraction:
     for item in _split_top_conjuncts(guard):
         if not collect_params(item):
             non_param.append(item)
+            continue
+        if sem.geometry is not None:
             continue
         if not isinstance(item, Cmp):
             non_param.append(item)
@@ -1004,6 +1052,47 @@ def _sql_merge_bound(prev_col: str, new_vals: Sequence[str], *, is_lower: bool) 
     return f"CASE WHEN {prev_col} IS NULL THEN ({comb}) ELSE {fn}({prev_col}, ({comb})) END"
 
 
+def _sql_ratio_bounds(x: str, y: str, epsilon: Fraction, *, exact: bool) -> tuple[str, str]:
+    # Normalize denominator sign before ordering the two numerators. A point
+    # with x = 0 leaves the interval unchanged; its guard is checked separately.
+    if exact:
+        geom_type = "HUGEINT"
+        scale = epsilon.denominator
+        allowance = str(epsilon.numerator)
+    else:
+        geom_type = "DOUBLE"
+        scale = 1
+        try:
+            value = float(epsilon)
+        except OverflowError as error:
+            raise NotImplementedError("Ratio tolerance exceeds binary64 range") from error
+        if not math.isfinite(value) or (epsilon and not value):
+            raise NotImplementedError("Ratio tolerance exceeds binary64 range")
+        allowance = repr(value)
+    denominator = f"(abs({x}) * {scale})"
+    center = f"(CASE WHEN {x} < 0 THEN -{y} ELSE {y} END) * {scale}"
+
+    def endpoint(op: str) -> str:
+        numerator = f"({center} {op} {allowance})"
+        if exact:
+            divisor = f"gcd({numerator}, {denominator})"
+            fraction = f"struct_pack(num := {numerator} // {divisor}, den := {denominator} // {divisor})"
+        else:
+            fraction = f"struct_pack(num := {numerator}, den := {denominator})"
+        return f"(CASE WHEN {x} = 0 THEN NULL::STRUCT(num {geom_type}, den {geom_type}) ELSE {fraction} END)"
+
+    return endpoint("-"), endpoint("+")
+
+
+def _sql_rational_leq(left: str, right: str) -> str:
+    return f"(({left}).num * ({right}).den <= ({right}).num * ({left}).den)"
+
+
+def _sql_tighten_ratio_bound(old: str, new: str, *, is_lower: bool) -> str:
+    keep_old = _sql_rational_leq(new, old) if is_lower else _sql_rational_leq(old, new)
+    return f"CASE WHEN {new} IS NULL OR {keep_old} THEN {old} ELSE {new} END"
+
+
 def _compile_sql_benchmark(
     ast: RempQuery,
     auto: Automaton,
@@ -1013,6 +1102,7 @@ def _compile_sql_benchmark(
     start_id: str | None,
     register_semantics: Literal["intended", "source"],
     source_sha256: str,
+    batch_starts: bool = False,
 ) -> BenchmarkTranslation:
     # The archived Leaks snapshot packs multiple source labels into a pipe-delimited token.
     labels_sql = "replace(n.labels, ':', '|')" if sem.packed_node_labels else "n.labels"
@@ -1092,7 +1182,23 @@ def _compile_sql_benchmark(
         bound_cols = ["p_lo", "p_hi"]
     elif sem.param_mode == "box_2d":
         bound_cols = ["u_lo", "u_hi", "v_lo", "v_hi"]
-    all_cols = ["node_id", "state"] + reg_cols + bound_cols
+    if sem.geometry:
+        geom_type = "HUGEINT" if sem.geometry_integer else "DOUBLE"
+        geom_x, geom_y = (f"CAST(n.{sem.attr_to_col[name]} AS {geom_type})"
+                          for name in sem.geometry.attributes)
+        geom_point = f"struct_pack(x := {geom_x}, y := {geom_y})"
+        if sem.geometry.kind == "line":
+            bound_cols = ["geometry_first", "geometry_direction"]
+        elif sem.geometry.kind == "ratio":
+            bound_cols = ["ratio_lo", "ratio_hi"]
+            assert sem.geometry.epsilon is not None
+            ratio_lo, ratio_hi = _sql_ratio_bounds(
+                geom_x, geom_y, sem.geometry.epsilon, exact=sem.geometry_integer
+            )
+        else:
+            bound_cols = ["geometry_points"]
+    origin_cols = ["start_id"] if batch_starts else []
+    all_cols = origin_cols + ["node_id", "state"] + reg_cols + bound_cols
 
     # Base case(s): one SELECT per start_transition
     base_selects: list[str] = []
@@ -1107,7 +1213,7 @@ def _compile_sql_benchmark(
             else:
                 reg_vals.append(f"NULL::{typ}")
 
-        where_terms = [f"n.qm_id = {start_lit}"]
+        where_terms = [] if batch_starts else [f"n.qm_id = {start_lit}"]
         if st.label:
             where_terms.append(f"strpos({labels_sql}, {_sql_literal('|' + st.label + '|')}) > 0")
         where_terms.extend(defined_guards(st.required_properties))
@@ -1138,11 +1244,26 @@ def _compile_sql_benchmark(
             if vlo and vhi:
                 where_terms.append(f"({vlo_s}) <= ({vhi_s})")
 
-        sel_items = ["n.id", f"{st.dst}::INTEGER"] + reg_vals + bound_vals
+        if sem.geometry:
+            if sem.geometry.kind == "line":
+                bound_vals = [geom_point, f"NULL::STRUCT(x {geom_type}, y {geom_type})"]
+            elif sem.geometry.kind == "ratio":
+                bound_vals = [ratio_lo, ratio_hi]
+                where_terms.append(sem.geometry.single((geom_x, geom_y)))
+            else:
+                bound_vals = [f"[{geom_point}]"]
+        sel_items = (["seed.start_id"] if batch_starts else []) + [
+            "n.id", f"{st.dst}::INTEGER", *reg_vals, *bound_vals
+        ]
+        start_join = (
+            "    JOIN temp.main.cpq_verification_starts seed ON seed.start_id = n.qm_id\n"
+            if batch_starts else ""
+        )
         base_selects.append(
             f"    SELECT {', '.join(sel_items)}\n"
             f"    FROM cpq_nodes n\n"
-            f"    WHERE {' AND '.join(where_terms)}"
+            f"{start_join}"
+            f"    WHERE {' AND '.join(where_terms) or 'TRUE'}"
         )
 
     # Group step_transitions into distinct transition classes by (required_props, pre_guard, updates)
@@ -1182,7 +1303,9 @@ def _compile_sql_benchmark(
         links_queries.append(f"SELECT dst AS src, src AS dst, kind, TRUE AS inverse FROM {links_table}")
     links_sql = " UNION ALL ".join(links_queries)
 
-    if ast.end.kind == "const":
+    if batch_starts:
+        final_select = f"SELECT DISTINCT w.start_id FROM walk w WHERE w.state IN ({accept_list})"
+    elif ast.end.kind == "const":
         end_lit = _sql_literal(ast.end.name)
         final_select = (
             "SELECT 1 AS hit FROM walk w\n"
@@ -1275,16 +1398,55 @@ def _compile_sql_benchmark(
                 f"(a.tclass = {i} AND ({cond}))" for i, cond in enumerate(step_where_per_class)
             ) + ")"
 
-        next_items = ["n.id", "a.target_state"] + next_reg_exprs + next_bound_exprs
-        sql = (
-            "WITH RECURSIVE\n"
-            f"automaton(source_state, target_state, kind, target_label, tclass, inverse) AS (VALUES\n"
-            f"    {',\n    '.join(auto_rows)}\n"
-            "),\n"
-            f"links AS ({links_sql}),\n"
-            f"walk({', '.join(all_cols)}) AS (\n"
-            + "\n    UNION\n".join(base_selects)
-            + "\n    UNION\n"
+        if sem.geometry:
+            current_point = (geom_x, geom_y)
+            if sem.geometry.kind == "line":
+                first = ("w.geometry_first.x", "w.geometry_first.y")
+                second = ("w.geometry_direction.x", "w.geometry_direction.y")
+                determinant = cross(first, second, current_point)
+                geometry_filter = f"(w.geometry_direction IS NULL OR {determinant} = 0)"
+                next_bound_exprs = [
+                    "w.geometry_first",
+                    "CASE WHEN w.geometry_direction IS NOT NULL OR "
+                    f"{geom_point} = w.geometry_first THEN w.geometry_direction ELSE {geom_point} END",
+                ]
+            elif sem.geometry.kind == "ratio":
+                # Both the stored and point-local intervals are already
+                # nonempty. Only the two cross-interval comparisons remain.
+                old_lo_leq_new_hi = _sql_rational_leq("w.ratio_lo", ratio_hi)
+                new_lo_leq_old_hi = _sql_rational_leq(ratio_lo, "w.ratio_hi")
+                geometry_filter = (
+                    f"{sem.geometry.single(current_point)} AND "
+                    f"({geom_x} = 0 OR w.ratio_lo IS NULL OR "
+                    f"({old_lo_leq_new_hi} AND {new_lo_leq_old_hi}))"
+                )
+                next_bound_exprs = [
+                    _sql_tighten_ratio_bound("w.ratio_lo", ratio_lo, is_lower=True),
+                    _sql_tighten_ratio_bound("w.ratio_hi", ratio_hi, is_lower=False),
+                ]
+            else:
+                pair = sem.geometry.pair(("p.x", "p.y"), current_point)
+                triple = sem.geometry.triple(("p.x", "p.y"), ("t.x", "t.y"), current_point)
+                # Evaluate the tests over the current state's list in place.
+                # A correlated relational UNNEST can force the joins to
+                # materialize the full adjacency at each recursive step.
+                triples = (
+                    "list_bool_and(list_transform(w.geometry_points, "
+                    f"lambda t: p >= t OR ({triple})))"
+                )
+                geometry_filter = (
+                    "list_bool_and(list_transform(w.geometry_points, "
+                    f"lambda p: ({pair}) AND ({triples})))"
+                )
+                next_bound_exprs = [f"list_sort(list_distinct(list_append(w.geometry_points, {geom_point})))"]
+            class_guard_sql = f"({class_guard_sql}) AND ({geometry_filter})"
+
+        next_items = (["w.start_id"] if batch_starts else []) + [
+            "n.id", "a.target_state", *next_reg_exprs, *next_bound_exprs
+        ]
+        # Accepting states can have outgoing transitions (e.g. a+).
+        # Keep the entire language in the CTE and project hits only at the end.
+        next_select = (
             f"    SELECT {', '.join(next_items)}\n"
             "    FROM walk w\n"
             "    JOIN automaton a ON a.source_state = w.state\n"
@@ -1292,15 +1454,50 @@ def _compile_sql_benchmark(
             "    JOIN cpq_nodes n ON n.id = e.dst\n"
             f"    WHERE (a.target_label = '' OR strpos({labels_sql}, a.target_label) > 0)\n"
             f"      AND ({class_guard_sql})\n"
-            ")\n"
-            f"{final_select}"
+        )
+        key_clause = ""
+        if batch_starts:
+            # Add the origin to every recursive key. The anti-join ensures
+            # termination under USING KEY even if a candidate was seen earlier.
+            key_clause = f" USING KEY ({', '.join(all_cols)})"
+            same_state = " AND ".join(
+                f"candidate.{col} IS NOT DISTINCT FROM seen.{col}" for col in all_cols
+            )
+            next_select = (
+                f"    (WITH candidates({', '.join(all_cols)}) AS (\n"
+                f"{next_select}    )\n"
+                "     SELECT DISTINCT candidate.* FROM candidates candidate\n"
+                f"     ANTI JOIN recurring.walk seen ON {same_state})\n"
+            )
+        sql = (
+            "WITH RECURSIVE\n"
+            f"automaton(source_state, target_state, kind, target_label, tclass, inverse) AS (VALUES\n"
+            f"    {',\n    '.join(auto_rows)}\n"
+            "),\n"
+            f"links AS ({links_sql}),\n"
+            f"walk({', '.join(all_cols)}){key_clause} AS (\n"
+            + "\n    UNION\n".join(base_selects)
+            + "\n    UNION\n"
+            + next_select
+            + f")\n{final_select}"
         )
 
     setup_sql = SQLPGQ_ADJACENCY_SETUP_SQL if dialect == "sqlpgq" else None
     caveats_list: list[str] = [
         "Unbounded WALK fixed-point recursion compiled directly from the parsed REMP automaton."
     ]
-    if sem.is_int:
+    if batch_starts:
+        caveats_list.append(
+            "Verification batching keeps the source ID in each recursive key and returns matching IDs."
+        )
+    if sem.geometry:
+        eq_class = "exact_unbounded" if sem.geometry_integer else "exact_unbounded_float64"
+        num_contract = "exact_int128" if sem.geometry_integer else "ieee754_float64"
+        caveats_list.append(
+            "Geometry uses exact integral arithmetic on the verified Pokec coordinates."
+            if sem.geometry_integer else "Geometry is evaluated with binary64 rounding."
+        )
+    elif sem.is_int:
         eq_class = "exact_unbounded"
         num_contract = "exact_int128"
     elif use_decimal_real:
@@ -1324,7 +1521,7 @@ def _compile_sql_benchmark(
         setup_sql=setup_sql,
         params={},
         target=dialect,
-        strategy="automaton_recursive_cte",
+        strategy="automaton_recursive_cte_batched_verification" if batch_starts else "automaton_recursive_cte",
         equivalence_class=eq_class,
         bounded_max_hops=None,
         numeric_mode=ast.theory,
@@ -1460,6 +1657,10 @@ def _decompose_to_segment_branches(pattern: Pattern) -> tuple[_SegmentBranch, ..
     return tuple(result)
 
 
+def _has_repeated_graph_segment(branches: tuple[_SegmentBranch, ...]) -> bool:
+    return any(seg.min_reps != 1 or seg.max_reps != 1 for branch in branches for seg in branch.segments)
+
+
 def _node_atom_pre_guard(atom: NodeAtom) -> Expr:
     if not atom.updates:
         return atom.guard
@@ -1510,6 +1711,14 @@ def _cypher_seg_extrema(seg_var: str, elem_expr_fn, *, high: bool) -> str:
         f"ELSE reduce(acc = ({first}), j IN range(1, size({seg_var}) - 1) | "
         f"CASE WHEN ({step}) {cmp} acc THEN ({step}) ELSE acc END) END)"
     )
+
+
+def _cypher_boolean_queries(queries: list[str]) -> tuple[str, ...]:
+    if len(queries) <= 1:
+        return tuple(queries)
+    # Submit all alternatives together. The client must not choose a prefix.
+    body = "\nUNION ALL\n".join(q.removesuffix("\nLIMIT 1") for q in queries)
+    return (f"CALL () {{\n{body}\n}}\nRETURN 1 AS hit\nLIMIT 1",)
 
 
 def _compile_cypher_star_free(
@@ -1598,6 +1807,14 @@ def _compile_cypher_star_free(
                 new_env[canon] = reg_cast(rendered)
             reg_env = new_env
 
+        if sem.geometry:
+            points = []
+            for idx in range(len(all_nodes)):
+                x, y = (f"n{idx}.{_cypher_ident(name)}" for name in sem.geometry.attributes)
+                cast = "toInteger" if sem.geometry_integer else "toFloat"
+                points.append((f"{cast}({x})", f"{cast}({y})"))
+            terms.extend(f"({predicate})" for predicate in sem.geometry.predicates(points))
+
         if ast.end.kind == "const":
             end_var = f"n{len(br.steps)}"
             terms.append(f"{end_var}.qm_id = {_cypher_literal(ast.end.name)}")
@@ -1626,7 +1843,7 @@ def _compile_cypher_star_free(
     caveats_list = [
         "Star-free query uses separate single-hop MATCH clauses, preserving exact WALK semantics on Neo4j 5.26.",
     ]
-    if not sem.is_int:
+    if not sem.is_int and not sem.geometry_integer:
         caveats_list.append(
             "REAL arithmetic uses Neo4j IEEE-754 float64 (FLOAT); subject to binary64 rounding rather than infinite-precision real arithmetic."
         )
@@ -1635,17 +1852,17 @@ def _compile_cypher_star_free(
                 "Opt-in register_semantics='source' truncates REAL register values to integers, altering semantics relative to MillenniumDB double registers."
             )
     return BenchmarkTranslation(
-        queries=tuple(queries),
+        queries=_cypher_boolean_queries(queries),
         setup_sql=None,
         params={},
         target="cypher",
         strategy="star_free_walk_match",
-        equivalence_class="exact_unbounded" if sem.is_int else "exact_unbounded_float64",
+        equivalence_class="exact_unbounded" if sem.is_int or sem.geometry_integer else "exact_unbounded_float64",
         bounded_max_hops=None,
         numeric_mode=ast.theory,
         source_sha256=source_sha256,
         caveats=tuple(caveats_list),
-        numeric_contract="exact_int64" if sem.is_int else "ieee754_float64",
+        numeric_contract="exact_int64" if sem.is_int or sem.geometry_integer else "ieee754_float64",
     )
 
 
@@ -1666,7 +1883,9 @@ def _compile_cypher_benchmark(
             source_sha256=source_sha256,
         )
 
+    # Keep the source quantifiers even for Boolean queries with a free endpoint.
     seg_branches = _decompose_to_segment_branches(ast.pattern)
+    has_repeat = _has_repeated_graph_segment(seg_branches)
     reg_cast = lambda e: f"toInteger({e})" if (not sem.is_int and register_semantics == "source") else e
 
     if start_id is not None:
@@ -1774,6 +1993,16 @@ def _compile_cypher_benchmark(
             )
             reg_env[canon] = reg_cast(rendered)
 
+        if sem.geometry:
+            if sem.geometry.kind == "ratio":
+                x, y = map(start_attr, sem.geometry.attributes)
+                cast = "toInteger" if sem.geometry_integer else "toFloat"
+                terms.append(f"({sem.geometry.single((f'{cast}({x})', f'{cast}({y})'))})")
+            # Start-node conditions can be evaluated before expanding any path.
+            if terms:
+                lines[1] += "\n  AND " + "\n  AND ".join(terms)
+                terms.clear()
+
         # Process each segment
         for idx, seg in enumerate(br.segments):
             _assert_homogeneous_segment(seg)
@@ -1819,6 +2048,43 @@ def _compile_cypher_benchmark(
                 return _attr, _reg
 
             ext = _extract_guard(_node_atom_pre_guard(rep_node), sem)
+            if (
+                idx == 0
+                and sem.geometry
+                and sem.geometry.kind in ("disk", "trend", "ratio")
+                and (seg.min_reps != 1 or seg.max_reps != 1)
+            ):
+                # The start MATCH supplies n0 to each iteration. A register
+                # still referenced after update substitution can be pushed
+                # into the hop only if the segment never updates that register.
+                repeated_checks = [f"geom_to.{_cypher_ident(prop)} IS NOT NULL" for prop in sorted(req_props)]
+                geom_cast = "toInteger" if sem.geometry_integer else "toFloat"
+                a, b = map(_cypher_ident, sem.geometry.attributes)
+                start_point = (f"{geom_cast}(n0.{a})", f"{geom_cast}(n0.{b})")
+                step_point = (f"{geom_cast}(geom_to.{a})", f"{geom_cast}(geom_to.{b})")
+                repeated_checks.append(sem.geometry.pair(start_point, step_point))
+                if sem.geometry.kind == "ratio":
+                    repeated_checks.append(sem.geometry.single(step_point))
+                for guard in ext.non_param_guards:
+                    reads = set(collect_regs(guard))
+                    if reads.isdisjoint(upd_map) and reads.issubset(pre_reg_env):
+                        repeated_checks.append(_render_expr_cypher(
+                            guard,
+                            attr_fn=lambda p: f"geom_to.{_cypher_ident(p)}",
+                            reg_fn=pre_reg_env.__getitem__,
+                            is_int=sem.is_int,
+                        ))
+                labels = {alt.node.label for alt in seg.alternatives}
+                node_label = f":{_cypher_ident(rep_node.label)}" if len(labels) == 1 and rep_node.label else ""
+                kinds = sorted({alt.edge.label.lstrip(":") for alt in seg.alternatives})
+                types = "|".join(_cypher_ident(k) for k in kinds)
+                edge = _relationship_pattern(f":{types}", _segment_direction(seg))
+                predicate = " AND ".join(f"({test})" for test in repeated_checks)
+                hi = "" if seg.max_reps is None else str(seg.max_reps)
+                lines[idx + 2] = (
+                    f"MATCH p{idx}=(n0) ((geom_from){edge}(geom_to{node_label}) WHERE {predicate})"
+                    f"{{{seg.min_reps},{hi}}} (end{idx + 1})"
+                )
             if ext.non_param_guards:
                 af, rf = make_elem_fns("j")
                 g_strs = [_render_expr_cypher(g, attr_fn=af, reg_fn=rf, is_int=sem.is_int) for g in ext.non_param_guards]
@@ -1890,6 +2156,24 @@ def _compile_cypher_benchmark(
             ghi = _cypher_scalar_extrema(v_his, high=False)
             terms.append(f"(({glo}) IS NULL OR ({ghi}) IS NULL OR ({glo}) <= ({ghi}))")
 
+        if sem.geometry:
+            def coords(node: str) -> str:
+                fields = [f"{node}.{_cypher_ident(name)}" for name in sem.geometry.attributes]
+                cast = "toInteger" if sem.geometry_integer else "toFloat"
+                fields = [f"{cast}({value})" for value in fields]
+                return f"[{', '.join(fields)}]"
+
+            point_list = " + ".join(
+                [f"[{coords('n0')}]"]
+                + [f"[node IN seg{idx} | {coords('node')}]" for idx in range(len(br.segments))]
+            )
+            geom = sem.geometry.path_predicate(
+                "size(points)",
+                lambda i: (f"points[{i}][0]", f"points[{i}][1]"),
+                lambda v, start, size, predicate: f"all({v} IN range({start}, {size} - 1) WHERE {predicate})",
+            )
+            terms.append(f"all(points IN [{point_list}] WHERE {geom})")
+
         if terms:
             if not label_guards:
                 lines[-1] = lines[-1] + "\n  AND " + "\n  AND ".join(terms)
@@ -1898,11 +2182,13 @@ def _compile_cypher_benchmark(
         lines.append("RETURN 1 AS hit\nLIMIT 1")
         queries.append("\n".join(lines))
 
-    caveats_list = [
+    caveats_list = [(
         "Unbounded variable-length MATCH segments use Neo4j 5.26 per-segment TRAIL semantics; "
-        "edges may repeat across distinct segments but not within a single variable-length segment.",
-    ]
-    if not sem.is_int:
+        "edges may repeat across distinct segments but not within a single variable-length segment."
+        if has_repeat else
+        "Each branch uses single-hop MATCH clauses and preserves Boolean WALK semantics."
+    )]
+    if not sem.is_int and not sem.geometry_integer:
         caveats_list.append(
             "REAL arithmetic uses Neo4j IEEE-754 float64 (FLOAT); subject to binary64 rounding rather than infinite-precision real arithmetic."
         )
@@ -1910,18 +2196,21 @@ def _compile_cypher_benchmark(
             caveats_list.append(
                 "Opt-in register_semantics='source' truncates REAL register values to integers, altering semantics relative to MillenniumDB double registers."
             )
+    equivalence_class = "conditional_unbounded" if has_repeat else "exact_unbounded"
+    if not sem.is_int and not sem.geometry_integer:
+        equivalence_class += "_float64"
     return BenchmarkTranslation(
-        queries=tuple(queries),
+        queries=_cypher_boolean_queries(queries),
         setup_sql=None,
         params={},
         target="cypher",
-        strategy="segment_trail_match",
-        equivalence_class="conditional_unbounded" if sem.is_int else "conditional_unbounded_float64",
+        strategy="segment_trail_match" if has_repeat else "star_free_walk_match",
+        equivalence_class=equivalence_class,
         bounded_max_hops=None,
         numeric_mode=ast.theory,
         source_sha256=source_sha256,
         caveats=tuple(caveats_list),
-        numeric_contract="exact_int64" if sem.is_int else "ieee754_float64",
+        numeric_contract="exact_int64" if sem.is_int or sem.geometry_integer else "ieee754_float64",
     )
 
 
@@ -1962,6 +2251,34 @@ def _expand_nonempty_segment_branches(branches: tuple[_SegmentBranch, ...]) -> l
     return out
 
 
+def _spanner_disk_predicate(geometry: Geometry, points: list[tuple[str, str]]) -> str:
+    """Share the coordinate casts, distances and areas inside one fixed path.
+
+    Inlining every occurrence in every triple exceeds Omni's 1000-function
+    limit for a disjunction of optional steps. Both bindings are singletons.
+    """
+    assert geometry.radius_squared is not None
+    indices = range(len(points))
+    coordinates = ", ".join(f"{x} AS x{i}, {y} AS y{i}" for i, (x, y) in enumerate(points))
+    refs = [(f"pt.x{i}", f"pt.y{i}") for i in indices]
+    fields, checks = [], []
+    bound = 4 * geometry.radius_squared
+    for i, j in itertools.combinations(indices, 2):
+        fields.append(f"{_distance_squared(refs[i], refs[j])} AS d{i}_{j}")
+        checks.append(geometry._scaled_bound(f"tri.d{i}_{j}", bound, "1"))
+    for i, j, k in itertools.combinations(indices, 3):
+        area = f"area{i}_{j}_{k}"
+        fields.append(f"{cross(refs[i], refs[j], refs[k])} AS {area}")
+        a, b, c = f"tri.d{i}_{j}", f"tri.d{j}_{k}", f"tri.d{i}_{k}"
+        radius = geometry._scaled_bound(f"{a} * {b} * {c}", bound, f"tri.{area} * tri.{area}")
+        checks.append(f"({a} >= {b} + {c} OR {b} >= {a} + {c} OR {c} >= {a} + {b} OR {radius})")
+    return (
+        f"ARRAY_LENGTH(ARRAY_FILTER([STRUCT({coordinates})], pt -> "
+        f"ARRAY_LENGTH(ARRAY_FILTER([STRUCT({', '.join(fields)})], tri -> "
+        f"{' AND '.join(checks)})) = 1)) = 1"
+    )
+
+
 def _compile_spanner_benchmark(
     ast: RempQuery,
     auto: Automaton,
@@ -1975,6 +2292,8 @@ def _compile_spanner_benchmark(
     if not isinstance(spanner_max_hops, int) or isinstance(spanner_max_hops, bool) or not 1 <= spanner_max_hops <= 100:
         raise ValueError("spanner_max_hops must be an integer in 1..100")
 
+    # Keep every REMP alternative. A nullable segment contributes both its
+    # empty case and its full nonempty range, even with RETURN 1 LIMIT 1.
     seg_branches = _expand_nonempty_segment_branches(_decompose_to_segment_branches(ast.pattern))
     reg_cast = lambda e: f"CAST({e} AS INT64)" if (not sem.is_int and register_semantics == "source") else e
 
@@ -1986,6 +2305,13 @@ def _compile_spanner_benchmark(
             return f"STRPOS(CONCAT(':', {node}.label, ':'), {literal}) > 0"
         return f"{node}.label = {_sql_literal(label.lower())}"
 
+    def coords(node: str) -> tuple[str, str]:
+        assert sem.geometry is not None
+        typ = "INT64" if sem.geometry_integer else "FLOAT64"
+        a, b = sem.geometry.attributes
+        return (f"CAST({node}.{sem.attr_to_col[a]} AS {typ})",
+                f"CAST({node}.{sem.attr_to_col[b]} AS {typ})")
+
     if start_id is not None:
         start_lit = _sql_literal(str(start_id))
     elif ast.start.kind == "const":
@@ -1993,7 +2319,61 @@ def _compile_spanner_benchmark(
     else:
         start_lit = "@start_id"
 
-    queries: list[str] = []
+    def initial_repeat_filter(branch: _SegmentBranch, seg: _Segment, node: str) -> str:
+        assert sem.geometry is not None
+        rep = seg.alternatives[0].node
+        _assert_homogeneous_segment(seg)
+        updated = {sem.reg_alias.get(u.reg, u.reg) for u in rep.updates}
+        start_values = {
+            sem.reg_alias.get(u.reg, u.reg): u.expr
+            for u in branch.start.updates
+            if not collect_regs(u.expr) and not collect_params(u.expr)
+        }
+        frozen_guards = []
+        attrs = set(sem.geometry.attributes)
+        for guard in _extract_guard(_node_atom_pre_guard(rep), sem).non_param_guards:
+            reads = set(collect_regs(guard))
+            if reads.isdisjoint(updated) and reads.issubset(start_values):
+                frozen_guards.append(guard)
+                for reg in reads:
+                    attrs.update(collect_attrs(start_values[reg]))
+
+        # A quantified Spanner subpath cannot see the outer node variable s.
+        # Read each needed attribute once by the benchmark's unique qm_id and
+        # bind the resulting start values inside this subpath's node predicate.
+        columns = sorted({sem.attr_to_col[attr] for attr in attrs})
+        lookups = ", ".join(
+            f"(SELECT {col} FROM cpq_nodes WHERE qm_id = {start_lit}) AS {col}"
+            for col in columns
+        )
+
+        def start_attr(attr: str) -> str:
+            return f"geom_start.{sem.attr_to_col[attr]}"
+
+        def start_reg(reg: str) -> str:
+            return reg_cast(_render_expr_spanner(
+                start_values[reg], attr_fn=start_attr, reg_fn=start_reg, is_int=sem.is_int
+            ))
+
+        start_point = coords("geom_start")
+        current_point = coords(node)
+        constraints = [sem.geometry.pair(start_point, current_point)]
+        if sem.geometry.kind == "ratio":
+            constraints.append(sem.geometry.single(start_point))
+        constraints.extend(
+            _render_expr_spanner(
+                guard, attr_fn=lambda a: f"{node}.{sem.attr_to_col[a]}",
+                reg_fn=start_reg, is_int=sem.is_int,
+            )
+            for guard in frozen_guards
+        )
+        guard = " AND ".join(f"({condition})" for condition in constraints)
+        return (
+            f"ARRAY_LENGTH(ARRAY_FILTER([STRUCT({lookups})], "
+            f"geom_start -> NOT IFNULL(({guard}), FALSE))) = 0"
+        )
+
+    matches: list[str] = []
     for br in seg_branches:
         # Build MATCH ANY path pattern
         if not br.segments:
@@ -2002,12 +2382,40 @@ def _compile_spanner_benchmark(
             pieces = ["(s)"]
             for idx, seg in enumerate(br.segments):
                 end_node = "t" if idx == len(br.segments) - 1 else f"m{idx + 1}"
-                relationship = _relationship_pattern(f"e{idx}", _segment_direction(seg))
+                direction = _segment_direction(seg)
+                edge_var = f"e{idx}"
+                relationship = _relationship_pattern(edge_var, direction)
                 if seg.min_reps == 1 and seg.max_reps == 1:
                     pieces.append(f"{relationship}({end_node})")
                 else:
                     hi = spanner_max_hops if seg.max_reps is None else min(seg.max_reps, spanner_max_hops)
-                    pieces.append(f"((u{idx}){relationship}(v{idx})){{{seg.min_reps},{hi}}}({end_node})")
+                    u, v = f"u{idx}", f"v{idx}"
+                    destination = v
+                    pair_guard = ""
+                    if sem.geometry and sem.geometry.kind in ("disk", "trend", "ratio"):
+                        # These tests are necessary for the complete walk and
+                        # mention only the singleton variables of this hop.
+                        kinds = sorted({alt.edge.label.lstrip(":").lower() for alt in seg.alternatives})
+                        if len(kinds) == 1:
+                            edge_filter = f"{edge_var}.kind = {_sql_literal(kinds[0])}"
+                        else:
+                            edge_filter = f"{edge_var}.kind IN ({', '.join(map(_sql_literal, kinds))})"
+                        relationship = _relationship_pattern(f"{edge_var} WHERE {edge_filter}", direction)
+                        props = sorted({p for alt in seg.alternatives for p in _node_atom_req_props(alt.node)})
+                        node_tests = [f"{v}.{sem.attr_to_col[prop]} IS NOT NULL" for prop in props]
+                        labels = {alt.node.label for alt in seg.alternatives}
+                        if None not in labels:
+                            node_tests.append("(" + " OR ".join(label_predicate(v, label) for label in sorted(labels)) + ")")
+                        if sem.geometry.kind == "ratio":
+                            node_tests.append(f"({sem.geometry.single(coords(v))})")
+                        if idx == 0:
+                            node_tests.append(initial_repeat_filter(br, seg, v))
+                        destination += " WHERE " + " AND ".join(node_tests)
+                        pair_guard = f" WHERE ({sem.geometry.pair(coords(u), coords(v))})"
+                    pieces.append(
+                        f"(({u}){relationship}({destination}){pair_guard})"
+                        f"{{{seg.min_reps},{hi}}}({end_node})"
+                    )
             match_pat = "(" + "".join(pieces) + ")"
 
         where_terms: list[str] = [f"s.qm_id = {start_lit}"]
@@ -2204,6 +2612,62 @@ def _compile_spanner_benchmark(
                         )
                 reg_env = new_env
 
+        start_geometry = ""
+        if sem.geometry:
+            def point_struct(node: str) -> str:
+                x, y = coords(node)
+                return f"STRUCT({x} AS x, {y} AS y)"
+
+            ends = [f"m{idx}" for idx in range(1, len(br.segments))]
+            if br.segments:
+                ends.append("t")
+            if all(seg.min_reps == seg.max_reps == 1 for seg in br.segments):
+                points = [coords(node) for node in ("s", *ends)]
+                if sem.geometry.kind == "disk" and len(points) >= 3:
+                    where_terms.append(_spanner_disk_predicate(sem.geometry, points))
+                else:
+                    where_terms.extend(f"({predicate})" for predicate in sem.geometry.predicates(points))
+            else:
+                point_arrays = [f"[{point_struct('s')}]"]
+                for idx, (seg, end) in enumerate(zip(br.segments, ends)):
+                    if seg.min_reps == seg.max_reps == 1:
+                        point_arrays.append(f"[{point_struct(end)}]")
+                    else:
+                        point_arrays.append(
+                            f"ARRAY_TRANSFORM(v{idx}, geom_node -> {point_struct('geom_node')})"
+                        )
+                # Bind the point array once inside the pattern predicate so that
+                # MATCH ANY considers only paths satisfying the shared constraint.
+                points = f"ARRAY_CONCAT({', '.join(point_arrays)})"
+                if sem.geometry_integer and sem.geometry.kind in ("disk", "trend"):
+                    # Repeated coordinates add an identical disk/strip. Compact
+                    # just this unordered conjunction before the cubic test.
+                    # Labels, registers and null checks still see every visit.
+                    points = (
+                        f"ARRAY(SELECT DISTINCT AS STRUCT pt.x AS x, pt.y AS y "
+                        f"FROM UNNEST({points}) AS pt)"
+                    )
+                predicate = sem.geometry.path_predicate(
+                    "ARRAY_LENGTH(geom.points)",
+                    lambda i: (f"geom.points[SAFE_OFFSET({i})].x", f"geom.points[SAFE_OFFSET({i})].y"),
+                    lambda v, start, size, guard: (
+                        f"ARRAY_LENGTH(ARRAY_FILTER(GENERATE_ARRAY({start}, {size} - 1), "
+                        f"{v} -> NOT IFNULL(({guard}), FALSE))) = 0"
+                    ),
+                )
+                where_terms.append(
+                    f"ARRAY_LENGTH(ARRAY_FILTER([STRUCT({points} AS points)], "
+                    f"geom -> NOT IFNULL(({predicate}), FALSE))) = 0"
+                )
+                start_tests = [f"s.qm_id = {start_lit}"]
+                if br.start.label:
+                    start_tests.append(label_predicate("s", br.start.label))
+                for attr in sem.geometry.attributes:
+                    start_tests.append(f"s.{sem.attr_to_col[attr]} IS NOT NULL")
+                if sem.geometry.kind == "ratio":
+                    start_tests.append(f"({sem.geometry.single(coords('s'))})")
+                start_geometry = " AND ".join(start_tests)
+
         if p_los and p_his:
             where_terms.append(f"({_spanner_greatest(p_los)}) <= ({_spanner_least(p_his)})")
         if u_los and u_his:
@@ -2212,29 +2676,29 @@ def _compile_spanner_benchmark(
             where_terms.append(f"({_spanner_greatest(v_los)}) <= ({_spanner_least(v_his)})")
 
         if not br.segments:
-            q_text = (
-                "GRAPH cpq_graph\n"
-                f"MATCH ANY (s WHERE {' AND '.join(where_terms)})\n"
-                "RETURN 1 AS hit\n"
-                "LIMIT 1"
-            )
+            matches.append(f"MATCH ANY (s WHERE {' AND '.join(where_terms)})")
         else:
             inner_pat = match_pat[1:-1]
-            q_text = (
-                "GRAPH cpq_graph\n"
-                f"MATCH ANY ({inner_pat} WHERE {' AND '.join(where_terms)})\n"
-                "RETURN 1 AS hit\n"
-                "LIMIT 1"
-            )
-        queries.append(q_text)
+            if start_geometry:
+                # Push conditions known at the first node into its pattern.
+                inner_pat = inner_pat.replace("(s)", f"(s WHERE {start_geometry})", 1)
+            matches.append(f"MATCH ANY ({inner_pat} WHERE {' AND '.join(where_terms)})")
 
-    is_exact = auto.is_star_free
+    # A nullable QPP needs separate empty and nonempty patterns. Keep them
+    # in the same request so the engine receives the complete disjunction.
+    if len(matches) > 1:
+        body = "\nUNION ALL\n".join(f"{match}\nRETURN 1 AS hit" for match in matches)
+        queries = [f"GRAPH cpq_graph\n{body}\nNEXT\nRETURN 1 AS hit\nLIMIT 1"]
+    else:
+        queries = [f"GRAPH cpq_graph\n{match}\nRETURN 1 AS hit\nLIMIT 1" for match in matches]
+
+    is_exact = not _has_repeated_graph_segment(seg_branches)
     caveats_list = [
         "Exact star-free WALK query on Spanner Omni cpq_graph."
         if is_exact
         else f"Bounded approximation on Spanner Omni cpq_graph with QPP cap {{1,{spanner_max_hops}}} per unbounded segment.",
     ]
-    if not sem.is_int:
+    if not sem.is_int and not sem.geometry_integer:
         caveats_list.append(
             "REAL arithmetic uses Spanner IEEE-754 FLOAT64; subject to binary64 rounding rather than infinite-precision real arithmetic."
         )
@@ -2242,7 +2706,7 @@ def _compile_spanner_benchmark(
             caveats_list.append(
                 "Opt-in register_semantics='source' truncates REAL register values to integers, altering semantics relative to MillenniumDB double registers."
             )
-    if sem.is_int:
+    if sem.is_int or sem.geometry_integer:
         eq_class = "exact_unbounded" if is_exact else "bounded_approximation"
     else:
         eq_class = "exact_unbounded_float64" if is_exact else "bounded_approximation_float64"
@@ -2257,7 +2721,7 @@ def _compile_spanner_benchmark(
         numeric_mode=ast.theory,
         source_sha256=source_sha256,
         caveats=tuple(caveats_list),
-        numeric_contract="exact_int64" if sem.is_int else "ieee754_float64",
+        numeric_contract="exact_int64" if sem.is_int or sem.geometry_integer else "ieee754_float64",
     )
 
 
@@ -2568,11 +3032,14 @@ def compile_benchmark_remp(
     start_id: str | None = None,
     spanner_max_hops: int = 100,
     register_semantics: Literal["intended", "source"] = "intended",
+    batch_starts: bool = False,
 ) -> BenchmarkTranslation:
     """Parse `mql_source` through `remp.parser` + `remp.automaton` and compile to `target`.
 
     Derives every label, edge type, attribute, threshold, register update, guard,
     zero-hop branch, and parameter elimination predicate purely from the parsed AST/Automaton.
+    With `batch_starts`, DuckDB returns all matching IDs from the caller's
+    temporary `cpq_verification_starts(start_id)` table for semantic validation.
     """
     if target not in ("cypher", "sqlpgq", "sql", "spanner", "iso_gql"):
         raise ValueError(f"Unsupported benchmark target: {target!r}")
@@ -2581,11 +3048,19 @@ def compile_benchmark_remp(
 
     source_sha256 = hashlib.sha256(mql_source.encode("utf-8")).hexdigest()
     ast = parse_remp(mql_source)
+    if batch_starts and (target not in ("sql", "sqlpgq") or start_id is not None
+                         or ast.start.kind == "const" or ast.end.kind == "const"):
+        raise ValueError("Batch verification requires SQL and a variable start and endpoint")
     if ast.outer_where is not None:
         raise NotImplementedError("compile_benchmark_remp does not support outer WHERE clauses")
     auto = compile_automaton(ast.pattern)
     _validate_supported_benchmark_automaton(auto)
     sem = _analyze_automaton_semantics(ast, auto, spec=spec)
+
+    if sem.geometry and register_semantics != "intended":
+        raise NotImplementedError("Geometry requires intended register semantics")
+    if sem.geometry and target == "iso_gql":
+        raise NotImplementedError("Geometry translation to ISO GQL is unavailable")
 
     if target in ("sql", "sqlpgq"):
         return _compile_sql_benchmark(
@@ -2594,6 +3069,7 @@ def compile_benchmark_remp(
             start_id=start_id,
             register_semantics=register_semantics,
             source_sha256=source_sha256,
+            batch_starts=batch_starts,
         )
     if target == "cypher":
         return _compile_cypher_benchmark(
