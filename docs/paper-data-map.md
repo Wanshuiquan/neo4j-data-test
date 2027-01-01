@@ -1,37 +1,50 @@
 # Paper data map
 
-This map records the provenance currently available for paper tables and figures. It distinguishes a reproducible source from a confirmed final publication source.
+The current paper reports 129,600 instances across six graphs, LRA, LIA and
+the revised NRA templates, with both profiles and the same 100 ordered
+seed-0 starts per graph. NIA and the original D7–D9 are excluded. The three
+external engines contribute 388,800 executions. Native MillenniumDB
+alternatives bring the constrained total to 734,400, with 7,200 additional
+edge-only RPQ controls.
 
-| Paper artifact | Current source | Query/version notes | Filtering/statistics | Status |
-|---|---|---|---|---|
-| Table 4 / RQ1 (`tab:timeout_analysis`) | MillenniumDB `evaluation/logs/{dataset}/{theory}/{simple,complex}/mid/db.log` (48 logs), and baseline v3 `results/*/*/*/*/*/D*/regular*/benchmark_results.json` (5,184 leaves) | Six datasets; D1–D12; simple + complex; 100 starts; selected mid = QE for LIA/LRA and pure Models for NIA/NRA; Spanner 100-hop | Direct geometric mean of every raw query time, no group median; explicit timeouts = 10,000 ms; script `overleaf/figures/scripts/recompute_rq1.py`; outputs `overleaf/data/rq1_raw_statistics.{csv,json}` | **sources traced; raw-record computation reproduced and table updated** |
-| Table 5 / RQ2 (`tab:rq2-preorder-performance`) | Raw MillenniumDB `db.log` files listed by `overleaf/data/latest_raw_manifest.json`; `overleaf/data/table5_regular_templates.csv` is the derived export from `overleaf/figures/scripts/plot_section75.py` | Six datasets × two complexities × 100 starts per regular template; Table 5 uses SUB, QE, and pure Models (LIA/LRA: QE=mid and Models=heavy; NIA/NRA: QE blank and Models=mid) | Explicit timeout without `Execution` is 10,000 ms; a record with `Execution` is retained as successful, including execution over 10 s; each theory/method cell aggregates 43,200 records | raw source and parser are present; paper-to-source confirmation still required |
-| RQ3 figures and supporting exports | `overleaf/figures/scripts/plot_section75.py` and files under `overleaf/figures/` | Uses the raw manifest and selected RPQ result root recorded in `overleaf/data/latest_raw_manifest.json` | The script checks expected row counts and records skipped exceptions/timeouts | source present; external absolute paths in manifest require relocation for independent replay |
-| Neo4j/DuckPGQ/Spanner comparison batch | `neo4j-evaluation/.millennium-query-refresh-full-100-v3/` | 6 datasets × real/int modes × 2 applicable theories × 3 D constraints × 12 regular templates × 2 complexities × 100 logical queries | Per-template JSON status counters; timeout, overflow, error and unsupported are separate counters | selected baseline source for the current RQ1 raw-record calculation |
-| MillenniumDB engine results | `MillenniumDB/evaluation/logs/`, `MillenniumDB/evaluation/results/`, and `MillenniumDB/evaluation/rpq_runs/` | Multiple historical runs and resumed runs exist; the latest manifest points to one selected log tree | Recompute from raw logs with the parser used by the target table; do not combine historical runs without a source map | source families located; final run not selected here |
+| Archived run | Records used |
+| --- | --- |
+| `cpq-v2-20261212-01` | LRA and LIA external-engine runs and MillenniumDB explicit sets (LIGHT), plus the edge-only RPQs |
+| `cpq-nra-20261230-01` | Revised D7–D9 for all three baseline engines, with MillenniumDB explicit sets (LIGHT) and semantic entailment (MID) |
+| `cpq-linear-20261231-01` | MillenniumDB Bounds (MID) and semantic entailment (HEAVY) for LRA and LIA |
 
-## Comparison-batch coverage
+In the experiment workspace, the verified raw records live under
+`runs/four-vm/<run-id>/verified/`. The source and runtime manifests identify
+the tested builds. The Bounds improvements used for the last run were applied
+to a separate build, and the current MillenniumDB checkout does not contain
+that patch. The build hashes and patch are recorded in
+`review/linear-cloud/README.md` and `review/bounds-experiment/fast-intervals.patch`.
 
-The candidate comparison batch has 5,184 phase logs and 518,400 logical-query records. This candidate is not the Table 5 source. Real mode contains LRA (D1–D3) and NRA (D7–D9); integer mode contains LIA (D4–D6) and NIA (D10–D12). Each phase log is expected to contain 100 logical queries. This is the concrete interpretation of “six datasets and four theories”; it avoids silently treating real and integer variants as additional graph datasets.
+| Paper section | Summary and inputs in the experiment workspace |
+| --- | --- |
+| RQ1 cross-engine latency and completion | `overleaf/data/results-merged/paired.csv`. Uses Bounds for LRA and LIA and semantic entailment for NRA. Q3, Q7, Q8 and Q9 are reported separately because they have no closure. |
+| RQ2 native preorders | `overleaf/data/results-merged/native.csv`. Includes the recorded native alternatives for each theory. |
+| RQ3 performance factors and RPQ controls | `overleaf/data/results-merged/rpq.csv` and `overleaf/figures/run-time/v2-nonia/boxplots.csv`. |
+| Appendix timing and workload tables | `overleaf/data/results-merged/{timers,coverage,empty-configurations}.csv`. |
+| Recompute and verify | `review/linear-cloud/{merged,verify_merge,paper_tables,plot_optimized}.py` and `runs/optimized-merged/`. |
 
-The batch protocol records a 10-second timeout, per-template restarts, seed 0, and the workload hash. Its process status is useful for execution bookkeeping, but exit code zero does not establish that all logical queries succeeded. The machine-readable audit reports status counters from every phase log.
+Each timeout contributes 10,000 ms. Every other execution contributes its
+recorded client time, including the 50 Neo4j heap failures. Count those heap
+failures separately from timeouts. For each group, compute the geometric
+mean across all instances for each engine. Divide the external geometric
+mean by MillenniumDB's before rounding.
 
-## Historical runs
+For the NRA run, the Spanner translator was updated after the first six
+groups to share repeated expressions in D7. Preserve each group's recorded
+workload fingerprint. To check a regenerated query, compare its source and
+query digests at the same start. Spanner binds the start via a parameter
+during execution, whereas a single-start export uses the literal start ID.
 
-The conversation history records the approved continuation: 577 batches before interruption and 4,607 after resumption, totalling 5,184 unique leaves in the same v3 result tree. The restart boundary is recorded in v3 full.log at the 2026-10-22 interruption and 2026-10-23 restart. Only D*/regular* leaves are included; 144 old parent-level summary files are excluded.
+## Historical records
 
-The 2026-11-04 calculation used group medians and is preserved in Overleaf checkpoint 0b2c16d. On 2026-11-25 the user explicitly replaced that aggregation with direct raw-record geometric means. This calculation supersedes the group-median values; no experiments were rerun.
-
-## Recompute Table 4
-
-From the workspace root:
-
-```bash
-neo4j-evaluation/.venv/bin/python overleaf/figures/scripts/recompute_rq1.py
-```
-
-The output CSV contains every table cell before rounding. The JSON records source log SHA256 values, a content digest of all baseline leaves, protocol, record counts, timeout policy, and timing fields. Each system contributes 43,200 observations per theory and 172,800 overall. No per-template median or mean is substituted for an individual observation. Alpha is computed from unrounded geometric means.
-
-MillenniumDB raw times are the server's Execution field; baseline times are client duration_ms. Their ratio compares these recorded timing scopes, not matched end-to-end timings. A successful observation above ten seconds is retained. For MDB, Execution takes precedence over a timeout marker; without Execution an explicit timeout contributes 10,000 ms. Baseline timeout status contributes 10,000 ms. Overflow and other errors are not silently discarded: the recomputation rejects such input, and the selected baseline batch has zero such rows.
-
-The Table 5 raw-log policy and its existing data remain unchanged.
+The [earlier v3 candidate](../release/paper-results-candidate.md) contains
+518,400 external executions, including NIA and the original D7–D9. Its
+[structural audit](result-audit.md) covers 5,184 groups. The December 12 run
+listed above supplies the external linear results and native explicit sets. Reproduction
+commands and threshold values for the current workload are in the
+[reproducibility guide](reproducibility.md).

@@ -1,5 +1,7 @@
 # MillenniumDB workload migration review
 
+> This review records validation of the historical four-theory workload. The current paper uses D1–D9 and revised NRA formulas. See the [reproducibility guide](reproducibility.md#revised-nra-workload).
+
 Source: `../MillenniumDB/evaluation/query_suite.py`
 and `run_constraints_benchmark.py`. The directory name and introductory
 README are historical; the executable query suite defines all four

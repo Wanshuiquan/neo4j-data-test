@@ -1,18 +1,19 @@
-# Benchmarking List Processing with MillenniumDB datasets and queries
+# Constraint path queries on Neo4j, DuckPGQ and Spanner Omni
 
-This repository is organized around three reproducible workflows:
+The paper evaluates D1–D9 on six graphs with Neo4j, DuckPGQ, Spanner Omni,
+and MillenniumDB. Each graph uses 12 path templates, the simple and complex
+profiles, and the same 100 ordered seed-0 starts. This gives 129,600 logical
+instances and 388,800 external-engine executions. NIA (D10–D12) belongs to the
+historical workload. The paper uses the revised NRA constraints selected by
+`--nra-proposal`.
 
-1. **Smoke validation:** run the formal Pokec 10-start gate with
-   `DATASET_ORDER=pokec SAMPLE_SIZE=10` using
-   [`scripts/run_millennium_full.sh`](scripts/run_millennium_full.sh).
-2. **Full experiment:** run the six-dataset, three-engine, D1--D12,
-   12-template, two-profile workload with 100 starts per group in a new
-   `RUN_ROOT`.
-3. **Paper-result audit:** audit one selected batch, then inspect the
-   publication allowlist and staged blobs.
+D7 asks for a common disk center at a fixed radius. D8 and D9 fit a line
+within a fixed vertical tolerance, with a free intercept for D8 and a zero
+intercept for D9. The [formulas and per-graph values](docs/reproducibility.md#revised-nra-workload)
+apply to every visited vertex, including the start.
 
 The complete commands and source/data provenance rules are in
-[`docs/reproducibility.md`](docs/reproducibility.md). The paper-result audit is
+[`docs/reproducibility.md`](docs/reproducibility.md). The historical batch audit is
 documented in [`docs/result-audit.md`](docs/result-audit.md), the table/figure
 provenance map in [`docs/paper-data-map.md`](docs/paper-data-map.md), and the
 third-party dependency record in [`THIRD_PARTY.md`](THIRD_PARTY.md). Pre-built
@@ -22,14 +23,15 @@ hosted publicly on Google Drive — see
 
 > **Formal experiment policy (REMP benchmark only):** Formal evaluation and
 > artifact-reproduction experiments **MUST ONLY** run the REMP benchmark via
-> [`scripts/run_millennium_full.sh`](scripts/run_millennium_full.sh) or
 > `src/benchmark_millennium_queries.py --translator remp --register-semantics intended`
 > (compiling `MillenniumDB/evaluation/query_suite.py`, `WORKLOAD_VERSION = 2`,
 > via `src/remp/benchmark.py`). Legacy runners and options (`--translator legacy`,
 > `--max-depth`, `src/millennium_unbounded_{cypher,sql,spanner}.py`,
 > `src/benchmark_template_queries.py`, `src/benchmark_duckpgq_queries.py`,
 > `src/benchmark_graphlite_queries.py`, and `src/run_queries.py`) are **not**
-> for formal experiments.
+> for formal experiments. The historical launcher
+> [`scripts/run_millennium_full.sh`](scripts/run_millennium_full.sh) reproduces the older
+> four-theory workload.
 
 Set `MILLENNIUM_ROOT` to the sibling MillenniumDB checkout before using the
 source workload examples:
@@ -236,9 +238,8 @@ Results are written to `neo4j-results/by-engine/<engine>/...` as both CSV and JS
 > **Legacy / Non-Formal:** `src/benchmark_template_queries.py`,
 > `src/benchmark_graphlite_queries.py`, and `src/benchmark_duckpgq_queries.py`
 > belong to an older template-based workflow (GraphLite is retired) and must
-> **not** be used for formal VLDB 2027 CPQ experiments. Formal runs must use
-> the REMP benchmark (`scripts/run_millennium_full.sh` and
-> `src/benchmark_millennium_queries.py --translator remp --register-semantics intended`).
+> **not** be used for formal VLDB 2027 CPQ experiments. Use the
+> [paper workload](#paper-workload-formal-remp-benchmark) with the REMP runner.
 
 Use the legacy template benchmark runner to execute workload families over 12 path patterns.
 
@@ -369,8 +370,7 @@ python3 scripts/publication_inventory.py --check-staged
 ```
 
 `--check-staged` checks staged blobs only. An empty index is reported as empty
-and is not a release approval. Audit a selected candidate batch before using
-its numbers in a paper:
+and is not a release approval. The archived four-theory candidate can be audited separately:
 
 ```bash
 python3 scripts/audit_paper_results.py \
@@ -379,8 +379,7 @@ python3 scripts/audit_paper_results.py \
   --markdown-out release/paper-results-audit.md
 ```
 
-The candidate batch is not final merely because its phase processes exited
-with code zero; inspect the audit counters and raw logs.
+Check the audit counters and raw logs for query outcomes.
 
 ## Running against the MillenniumDB script directory (Legacy / Non-Formal)
 
@@ -395,50 +394,47 @@ python3 src/run_queries.py --query-root ${MILLENNIUM_ROOT}/evaluation/script
 
 To compare Neo4j with MillenniumDB on the same workload, you still need translated Cypher equivalents of the MillenniumDB queries.
 
-## MillenniumDB D1-D12 benchmark (Formal REMP Benchmark)
-
-> **Formal experiment policy:** This is the **only** supported benchmark stack
-> for formal experiments. Always run with `--translator remp` and
-> `--register-semantics intended` (defaults for unbounded runs). Do **not** use
-> `--translator legacy`, `--max-depth`, or `src/millennium_unbounded_{cypher,sql,spanner}.py`
-> for formal results.
+## Paper workload (formal REMP benchmark)
 
 `src/benchmark_millennium_queries.py` is a thin runner/exporter for the source
 `regular01`--`regular12` workload. It reuses `benchmark_core.py` and the existing
 Neo4j, Spanner Omni and DuckPGQ adapters. Queries are unbounded by default;
 `--max-depth 0..8` explicitly selects finite branch expansion for tests only.
 The runner preserves source/register semantics and
-writes one manifest plus executable branch file per arithmetic/constraint /
-template/profile combination. `all --query-profile both` produces 288
-combinations (24 constraint/profile groups × 12 regular templates).
+writes one manifest plus executable branch file per arithmetic, constraint,
+path template, and profile combination.
 
 | Arithmetic | Constraints | Queries per dataset/profile |
 | --- | --- | ---: |
 | LRA | D1–D3 | 36 |
 | LIA | D4–D6 | 36 |
 | NRA | D7–D9 | 36 |
-| NIA | D10–D12 | 36 |
 
-The source configuration is loaded from the sibling MillenniumDB repository's
-`evaluation/query_suite.py`. Both `simple` and `complex` profiles are run by
-default when `--query-profile both` is selected; profile is part of the result
-directory and aggregation key. It supplies all six datasets'
-labels, edge types, two attribute names and thresholds. This workload does
-not use the older `regular`/`conditions` templates above.
+Use `--arith lra` and `--arith lia` in separate runs. For D7–D9, use
+`--arith nra --nra-proposal` with the graph's fixed radius and tolerance. The source runner still accepts `--arith nia` and `--arith all` for
+historical experiments. The full launcher selects all four families and uses
+the original NRA queries.
+
+The sibling MillenniumDB repository's `evaluation/query_suite.py` supplies
+the graph labels, edge types, attributes and register bounds. Pass the NRA
+radius and tolerance separately for each graph. The default
+`--query-profile both` selects `simple` and `complex`. Keep the profile in
+the aggregation key.
 
 `--export-dir` is export-only and never connects to an engine. Without
 `--export-dir`, the runner executes the generated branches and records
 status, duration and existence hits. Neo4j accepts `--uri`, `--user`,
 `--password`, and `--database`; Spanner Omni accepts `--spanner-endpoint`, `--spanner-project`, `--spanner-instance`, `--spanner-database`, and `--spanner-container`; DuckDB/DuckPGQ accept `--duckdb-path` and
-`--extension-directory`. `--timeout-seconds` bounds each query and `--seed`
-makes sampling deterministic. `--allow-unverified-data` is required for a
+`--extension-directory`. `--timeout-seconds` sets the per-operation deadline. Use
+`--start-ids-file` for the frozen ordered starts. `--allow-unverified-data` is required for a
 test graph without matching metadata.
 
 Export example:
 
 ```bash
-python3 src/benchmark_millennium_queries.py --engine neo4j --arith all \
-  --query-profile both --datasets ldbc01 --export-dir millennium-export
+python3 src/benchmark_millennium_queries.py --engine neo4j --arith nra \
+  --nra-proposal --center-radius 25 --trend-epsilon 25 \
+  --query-profile both --datasets pokec --export-dir millennium-export
 python3 src/benchmark_millennium_queries.py --engine duckpgq --arith lia \
   --datasets telecom --export-dir millennium-export-pgq
 ```
@@ -539,10 +535,10 @@ REAL and INT experiments therefore use separate prepared data. `--arith all`
 is convenient for export; executing both numeric modes on one synthetic
 fixture requires the explicit `--allow-unverified-data` flag.
 
-The full launcher uses `--translator remp --register-semantics intended`.
+The paper uses `--translator remp --register-semantics intended`.
 The compiler derives guards, relationship directions and node labels from the
-source query. Neo4j 5.26 uses a separate `MATCH` for each step of a star-free
-branch. A variable-length segment uses TRAIL semantics and permits relationship
+source query. Neo4j 5.26 uses a separate `MATCH` for each step of a branch
+without closure. A variable-length segment uses TRAIL semantics and permits relationship
 reuse across separate segments. DuckPGQ uses recursive fixed-point `UNION`
 state with WALK semantics. Its SQL/PGQ setup materializes single-hop `GRAPH_TABLE` adjacency
 into the session temporary table `temp.main.cpq_millennium_adjacency`, then
@@ -551,12 +547,12 @@ the query). The tested DuckPGQ 1.4.4 build segfaults when `GRAPH_TABLE` is
 nested inside recursive `WITH`, even with `AS MATERIALIZED`, so it is intentionally two
 statements. Spanner uses bounded WALK with a default cap of 100 hops per repeated
 segment. The result fields `equivalence_class`, `numeric_contract`, and
-`bounded_max_hops_per_segment` describe each compiled query. For star-free
-Spanner queries the last field is null. The legacy translator and its
+`bounded_max_hops_per_segment` describe each compiled query. For Spanner queries
+without closure the last field is null. The legacy translator and its
 `--max-depth` option require the archived source set through
 `MILLENNIUM_QUERY_SUITE`.
 
-The full launcher records a machine-independent content fingerprint for the
+The historical full launcher records a machine-independent content fingerprint for the
 source, translator, and runtime. Set `EXPECTED_QUERY_WORKLOAD_HASH` to the
 frozen hash and `FROZEN_STARTS_DIR` to the directory containing the six
 `<dataset>.starts-100-seed-0.json` files (available on Google Drive under
@@ -565,12 +561,14 @@ to enforce those inputs. The launcher
 records a per-dataset SHA-256 for each start file and checks the ordered start
 list digest in every result row.
 
-The runner adds measured client durations for the executed alternatives until
-the first witness. Each alternative receives its own timeout. DuckPGQ's adjacency
-build and recursive query each receive the timeout, and cleanup time is
-recorded separately. Rows record the timing components, operation durations,
-timeout scope and termination source. A completed backend response retains
-its status even if total client time exceeds the configured timeout.
+In the archived linear runs, some alternatives used separate requests, and
+the runner summed their client times up to termination. Revised NRA translations
+submit all alternatives in one request. DuckPGQ's adjacency build and recursive
+evaluation each receive their own deadline. Cleanup is recorded separately.
+For the paper, each timeout contributes 10 s, and all other executions,
+including Neo4j heap failures, contribute measured client time. The slowdown
+divides the external engine's geometric mean by MillenniumDB's geometric mean
+over the entire group before rounding.
 
 Reproducible local checks:
 
@@ -578,5 +576,5 @@ Reproducible local checks:
 .venv/bin/python -m pytest -q tests/test_millennium_pipeline.py tests/test_millennium_runner.py tests/test_millennium_semantics.py tests/test_millennium_unbounded.py
 ```
 
-See [the migration review](docs/millennium-translation-review.md) for source
-semantics, counterexamples and engine validation results.
+The [historical migration review](docs/millennium-translation-review.md) records
+validation of the older four-theory workload.

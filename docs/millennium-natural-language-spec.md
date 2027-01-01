@@ -1,12 +1,14 @@
 # Millennium natural-language query specification
 
-The active workload uses WALK existential semantics with no implicit hop cap. The
+> This historical specification describes the older four-theory migration from the source revision recorded below. The current paper uses D1–D9 and revised NRA formulas. See the [reproducibility guide](reproducibility.md#revised-nra-workload).
+
+The archived workload used WALK existential semantics with no implicit hop cap. The
 regular languages are: `r01=(e1/e2/e3)/(e3)*`, `r02=e1*`,
 `r03=e1/e2/e3`, `r04=e1*/e2`, `r05=(e1|e2|e3)*`, `r06=e1+`,
 `r07=e1?/e2?/e3?`, `r08=e1/(e2|e3)`, `r09=e1/e2?/e3?`,
 `r10=e1/e2*|e3`, `r11=e1?/e2*`, and `r12=e1/e2/e3*`.
 
-The source query suite contains twelve constraints: LRA uses D1--D3, LIA uses D4--D6, NRA uses D7--D9, and NIA uses D10--D12. D13 is not part of the current source workload and must not be reported as an additional benchmark constraint.
+The archived source query suite contained twelve constraints. In that suite, LRA uses D1--D3, LIA uses D4--D6, NRA uses D7--D9, and NIA uses D10--D12.
 All constraints are existential path constraints; Spanner translations put the
 complete quantified pattern and its group-variable predicate inside `MATCH ANY`
 so selection cannot discard a satisfying path via an outer filter.
@@ -44,7 +46,7 @@ Spanner parser/executor compatibility remains pending a real Omni run.
 
 ## Provenance and execution rules
 
-The history provenance is `MillenniumDB/copilot-history/sessions/21fa7981-6b7f-4886-be9c-61f20b0824c1.md` and `MillenniumDB/copilot-history/sessions/46b25c34-2187-4276-a92a-5f9848725f5d.md` (the twelve constraints, 12 templates, fixed chain, and LIGHT/MID/HEAVY execution semantics). The observed source revision is `b51c4b0d1ce60eb048b80f71d7f5597d3bc1bc8c`; verify it with `git -C ../MillenniumDB rev-parse HEAD` before a reproduction. A dirty source checkout is not equivalent to this revision and its changed files must be recorded separately. The active benchmark rule is 100 random starts per regular template, a 10-second query timeout, and LIGHT/MID/HEAVY as execution strategies only; they do not change query meaning. The active families are LRA (D1--D3), LIA (D4--D6), NRA (D7--D9), and NIA (D10--D12).
+The history provenance is `MillenniumDB/copilot-history/sessions/21fa7981-6b7f-4886-be9c-61f20b0824c1.md` and `MillenniumDB/copilot-history/sessions/46b25c34-2187-4276-a92a-5f9848725f5d.md` (the twelve constraints, 12 templates, fixed chain, and LIGHT/MID/HEAVY execution semantics). The observed source revision is `b51c4b0d1ce60eb048b80f71d7f5597d3bc1bc8c`; verify it with `git -C ../MillenniumDB rev-parse HEAD` before a reproduction. A dirty source checkout is not equivalent to this revision and its changed files must be recorded separately. The recorded benchmark rule was 100 random starts per regular template, a 10-second query timeout, and LIGHT/MID/HEAVY as execution strategies only; they do not change query meaning. The recorded families were LRA (D1--D3), LIA (D4--D6), NRA (D7--D9), and NIA (D10--D12).
 
 Zero-hop branches have no transition constraints and therefore satisfy the
 transition portion vacuously; node/start constraints remain in scope. The

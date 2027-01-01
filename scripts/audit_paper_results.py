@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
-"""Audit a Millennium comparison batch without reading or modifying raw inputs.
+"""Audit one historical D1–D12 batch of the three external engines.
 
-The batch runner writes one JSON summary and one benchmark result JSON per query template. This tool checks coverage, validates raw result payloads, and aggregates status counters recorded in phase summaries; an exit code of zero is never treated as proof that every query succeeded.
+The coverage check expects all four theories, including NIA, and 100 starts
+per phase. It cross-checks the phase logs against benchmark_results.json.
+A successful audit does not imply that every query returned an answer.
+
+For the paper's D1–D9 workload, see docs/paper-data-map.md. The paper
+excludes NIA and uses separate runs for the revised D7–D9 constraints.
+Applying this audit to those runs would flag missing historical phases.
 """
 
 from __future__ import annotations

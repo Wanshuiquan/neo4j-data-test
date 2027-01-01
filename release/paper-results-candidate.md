@@ -1,6 +1,6 @@
-# Candidate paper results
+# Historical v3 comparison candidate
 
-This release entry identifies the current comparison batch for review. It is a candidate and is not labelled as the final paper dataset.
+This release entry preserves the earlier v3 comparison batch. See the [paper data map](../docs/paper-data-map.md) for the current six-graph evaluation and its source runs.
 
 | Item | Path |
 |---|---|
@@ -21,4 +21,4 @@ The audit confirms structural coverage and reports per-query status counters. It
 
 ## Scope boundary
 
-The audit report's candidate label records its original structural-audit scope. On 2026-11-25, conversation-history tracing and raw-record recomputation selected this v3 batch for RQ1. The source map and calculation are now recorded in `docs/paper-data-map.md` and `overleaf/data/rq1_raw_statistics.json`. This batch is not the raw `db.log` source for Table 5; MillenniumDB logs remain separate.
+The audit report's candidate label records its original structural-audit scope. On 2026-11-25, conversation-history tracing and raw-record recomputation selected this v3 batch for RQ1. The earlier calculation is recorded in `overleaf/data/rq1_raw_statistics.json`. The current paper uses the three run IDs in the [paper data map](../docs/paper-data-map.md).

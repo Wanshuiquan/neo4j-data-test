@@ -1,7 +1,9 @@
 """Structured `template x profile x backend` equivalence & numeric contract matrix.
 
-Implements the explicit coverage, mode (`intended` vs `source`), and numeric domain
-contracts required by `review/Experiment.md` E1 and E4.
+This matrix describes the historical D1–D12 templates and both register
+modes. It includes NIA and does not distinguish the revised NRA guards.
+For the paper's D1–D9 workload, see docs/paper-data-map.md and the
+`--nra-proposal` option in src/benchmark_millennium_queries.py.
 """
 from __future__ import annotations
 

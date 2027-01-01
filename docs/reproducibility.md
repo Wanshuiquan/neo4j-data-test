@@ -1,151 +1,151 @@
 # Reproducibility guide
 
-This guide describes the three supported entry points for the MillenniumDB workload migration: a small smoke run, the restart-aware full run, and statistics from an existing result batch.
+## Paper workload
 
-## Source and data provenance
+The paper covers six datasets, nine constraints, the simple and complex
+profiles, and 12 path templates. For each dataset, use the same ordered
+`<dataset>.starts-100-seed-0.json` for all 216 groups. This gives 129,600
+instances per engine, including 43,200 without closure (Q3, Q7, Q8 and Q9).
+Use the frozen start files described in the [snapshot restore guide](../README.md#pre-built-artifact-snapshots-google-drive).
 
-The runner reads the sibling checkout's `MillenniumDB/evaluation/query_suite.py`
-or a frozen copy specified by `MILLENNIUM_QUERY_SUITE`. Use the source and
-starts listed in the batch manifest. The full launcher uses remp with intended
-register semantics. Record the workspace-relative file list and content hashes
-with the batch, including any modified source files. The repository does not
-bundle the MillenniumDB source or the large graph inputs.
+| Arithmetic family | Constraints | Prepared graph | Runner settings |
+| --- | --- | --- | --- |
+| LRA | D1–D3 | REAL | `--arith lra` |
+| LIA | D4–D6 | INT | `--arith lia` |
+| NRA | D7–D9 | REAL | `--arith nra --nra-proposal` with the graph's thresholds |
 
-For the MillenniumDB executable used by the source experiment, the local
-CMake configuration requires CMake 3.12 or newer and C++17. It declares ICU,
-OpenSSL (ssl and crypto), Z3, and ncursesw; the repository also contains
-bundled antlr4-runtime 4.13.1 and Boost 1.82 sources. The source runner expects
-the resulting binary at `build/Release/bin/mdb`. From the project root, the
-observed build shape is:
+The historical `--arith nia` runs D10–D12, which are outside the paper's
+evaluation. Both `--arith all` and `scripts/run_millennium_full.sh` include NIA
+and use the original NRA workload. The standalone
+[historical audit](result-audit.md) follows that four-theory protocol.
+See the [paper data map](paper-data-map.md) for the actual result sources.
 
-```bash
-cmake -S "$MILLENNIUM_ROOT" -B "$MILLENNIUM_ROOT/build/Release" \
-  -DCMAKE_BUILD_TYPE=Release
-cmake --build "$MILLENNIUM_ROOT/build/Release" --target mdb --parallel 2
-```
+The runner compiles the sibling MillenniumDB checkout's
+`evaluation/query_suite.py`, or the frozen source specified by
+`MILLENNIUM_QUERY_SUITE`. Use `--translator remp --register-semantics intended`
+and record the workload, ordered start, and database snapshot digests. The
+revised NRA workload hash also includes the supplied threshold arguments.
+The logical dataset names are `icij-leak`, `paradise`, `ldbc01`, `ldbc10`,
+`pokec`, and `telecom`. The converted bundles use `icij-paradise` and
+`soc-pokec` as aliases. Telecom INT attributes and numeric thresholds use
+scale 1,000, with the D6 parameter's integer lower bound kept at 1.
+The external runner needs the source query suite. Build MillenniumDB
+separately to reproduce its native measurements.
 
-These commands are derived from the local CMake configuration and were not a
-fresh-build verification in this checkout. The baseline comparison only needs
-`evaluation/query_suite.py`; compiling MillenniumDB is required for reproducing
-the source engine's own measurements.
+## Revised NRA workload
 
-The six logical datasets are ldbc01, ldbc10, pokec, paradise, icij-leak, and telecom. pokec and paradise are aliases for soc-pokec and icij-paradise in converted bundles. Source QM files are expected under ../MillenniumDB/evaluation/data/. The full launcher also references ../MillenniumDB/integer-benchmark-d1d5-lia-lra/data/ for integer inputs; inspect SOURCE_INT_ROOT before starting.
+For a candidate walk with attribute pairs `(a_i,b_i)`, each condition holds
+at every position, including the start. The parameters are existential reals
+and one assignment applies to the whole walk.
 
-The source workload has twelve constraints and twelve regular templates:
+| Constraint | Shared parameters | Condition | Runner threshold |
+| --- | --- | --- | --- |
+| D7 | Center `(x,y)` | `(a_i-x)^2 + (b_i-y)^2 <= rho^2` | `--center-radius RHO` |
+| D8 | Slope `u` and intercept `v` | `abs(b_i - (u*a_i+v)) <= epsilon` | `--trend-epsilon EPSILON` |
+| D9 | Slope `u` | `abs(b_i - u*a_i) <= epsilon` | `--trend-epsilon EPSILON` |
 
-| Arithmetic family | Constraints |
-| --- | --- |
-| LRA | D1--D3 |
-| LIA | D4--D6 |
-| NRA | D7--D9 |
-| NIA | D10--D12 |
+Both profiles use these conditions. The complex profile also checks
+monotonicity relative to the register of the preceding syntactic slot and
+bounds the drift from the start by the source workload's range threshold. It
+checks both coordinates for D7 and D8 and only the first for D9. Missing
+attributes fail the conditions that read them.
 
-With simple and complex profiles, this is 24 constraint/profile groups and 288 logical query groups per dataset. The formal full protocol samples 100 starts for each group. Telecom integer attributes use scale 1000; other integer datasets use the source integer representation. The checked-in integer conversion metadata records scale 1000 for telecom and scale 1 for the other historical integer bundles. These scale-1 bundles are historical artifacts; use the source runner and its recorded scale for a fresh reproduction and do not silently substitute an old bundle.
+| Dataset | D7 radius `rho` | D8 and D9 tolerance `epsilon` |
+| --- | ---: | ---: |
+| `icij-leak` | 954890 | 954890 |
+| `paradise` | 980469 | 23.8 |
+| `ldbc01` | 10995116278042.6 | 10946779830744.5 |
+| `ldbc10` | 12094627926724.8 | 5603636.7 |
+| `pokec` | 25 | 25 |
+| `telecom` | 0.374588 | 0.2567328 |
 
-## Environment and baselines
+Thresholds are in source attribute units. Calibration sampled Q3 and Q8 walks
+with defined attributes, using starts disjoint from the benchmark starts.
+The ICIJ-Leaks calibration omitted composite Officer labels. The timed
+queries and independent WALK checks include those labels.
 
-Use Python 3.10 or newer and Docker. Create the project environment before running the launcher:
+Neo4j, DuckPGQ, and Spanner translate D7 and D8 using feasibility tests on
+pairs and triples of positions. D9 uses single-position and pairwise slope
+tests. These tests apply to the same candidate walk. Neo4j uses TRAIL within
+each quantified segment, and Spanner caps each repeated segment at 100 hops.
+DuckPGQ uses recursive SQL with WALK semantics. The four shapes without closure
+allow the same edge reuse as WALK in all three engines. Inspect the result's
+`numeric_contract`, since numeric representation can affect boundary
+comparisons.
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pip install pytest
-```
+## Export and run a group
 
-The default Neo4j compose file uses Neo4j 5.26-community; the full launcher uses a separate compose project and ports.
+Install the Python dependencies from `requirements.txt` and prepare or
+restore the databases for the engine being tested. The paper uses Neo4j
+Community 5.26.35, DuckDB and DuckPGQ 1.4.4, and Spanner Omni
+`2026.r2.1-beta`. See [the README](../README.md#pre-built-artifact-snapshots-google-drive)
+for prepared data, checksums, and the pinned DuckPGQ extension.
 
-GraphLite is a legacy historical baseline and is not an active full-run baseline. The current three-engine comparison uses Neo4j, DuckPGQ, and Spanner Omni. DuckPGQ was verified with DuckDB 1.4.4 and a matching local extension. requirements.txt pins DuckDB 1.4.4; record the interpreter and extension paths used for each run. The matching DuckPGQ extension source/download was not independently verified; treat its origin and SHA256 as a release blocker and record them in the result archive. Historical examples /tmp/cpq-duckpgq-venv-144 and /tmp/cpq-duckpgq-ext-144 are machine-local artifacts.
-
-Spanner Omni is optional. The compose file pins image
-`us-docker.pkg.dev/spanner-omni/images/spanner-omni:2026.r2.1-beta`. Record the
-image digest with results. For repeated segments, the Spanner translation
-caps WALK at 100 hops per segment by default. Neo4j 5.26 uses TRAIL within
-each variable-length segment. The star-free translations preserve WALK
-in both engines. Inspect the per-query equivalence and arithmetic fields.
-
-Leaks includes nodes with both Intermediary and Officer labels. The Neo4j
-admin import adds both labels to the node. DuckPGQ and Spanner preserve
-the packed label field from their prepared snapshots and use exact label
-tokens in the generated predicates.
-
-## Entry point 1: smoke validation
-
-The formal smoke gate uses ten starts per query on Pokec and exercises the
-three active engines. It uses a new result root and only the Pokec dataset:
-
-```bash
-cd neo4j-evaluation
-RUN_ROOT="$PWD/.millennium-publish-smoke-pokec-10"
-mkdir -p "$RUN_ROOT"
-nohup env RUN_ROOT="$RUN_ROOT" DATASET_ORDER=pokec ENGINE_FILTER=all \
-  SAMPLE_SIZE=10 QUERY_TIMEOUT_SECONDS=10 \
-  bash scripts/run_millennium_full.sh \
-  > "$RUN_ROOT/full.log" 2>&1 &
-```
-
-Wait for the launcher to finish, then inspect `status.tsv`, per-query result
-rows, and phase logs before promoting the run. A one-start direct runner
-command is useful only for setup debugging. Use the same start IDs and path
-mode for a cross-engine comparison. `--export-dir` checks generated Cypher,
-GQL, SQL, and SQL/PGQ without connecting to an engine.
-
-## Entry point 2: full experiment
-
-The restart-aware entry point is:
+Run from the `neo4j-evaluation` directory. This example exports Pokec D7–D9
+for both profiles without connecting to Neo4j.
 
 ```bash
-cd neo4j-evaluation
-export TMPDIR="$(cd .. && pwd)/.tmp"
-mkdir -p "$TMPDIR"
-export TMP="$TMPDIR" TEMP="$TMPDIR" GOTMPDIR="$TMPDIR" SQLITE_TMPDIR="$TMPDIR" PYTHONDONTWRITEBYTECODE=1
-RUN_ROOT="$PWD/.millennium-publish-full-100"
-mkdir -p "$RUN_ROOT"
-nohup env RUN_ROOT="$RUN_ROOT" ENGINE_FILTER=all \
-  EXPECTED_QUERY_WORKLOAD_HASH="$EXPECTED_QUERY_WORKLOAD_HASH" FROZEN_STARTS_DIR="$FROZEN_STARTS_DIR" \
-  DATASET_ORDER="ldbc01 paradise icij-leak pokec ldbc10 telecom" \
-  SAMPLE_SIZE=100 QUERY_TIMEOUT_SECONDS=10 \
-  bash scripts/run_millennium_full.sh \
-  > "$RUN_ROOT/full.log" 2>&1 &
+export MILLENNIUM_ROOT="$(cd ../MillenniumDB && pwd)"
+export CPQ_TMP="$(cd .. && pwd)/.tmp"
+mkdir -p "$CPQ_TMP"
+export TMPDIR="$CPQ_TMP" TMP="$CPQ_TMP" TEMP="$CPQ_TMP" GOTMPDIR="$CPQ_TMP" SQLITE_TMPDIR="$CPQ_TMP"
+python3 src/benchmark_millennium_queries.py \
+  --engine neo4j --datasets pokec --arith nra --nra-proposal \
+  --center-radius 25 --trend-epsilon 25 --query-profile both \
+  --translator remp --register-semantics intended \
+  --export-dir "$CPQ_TMP/pokec-nra-cypher"
 ```
 
-Set `EXPECTED_QUERY_WORKLOAD_HASH` and `FROZEN_STARTS_DIR` from the frozen
-manifest. The launcher covers six datasets, three engines, both profiles,
-twelve constraints, twelve templates, and 100 starts per group. It writes the
-protocol marker, per-dataset starts hashes, phase logs, status table, per-query
-results, and aggregate CSV/JSON under `RUN_ROOT`. Resume with the same source,
-translator, protocol, and start files. Archived legacy batches have a separate
-fingerprint scheme and result root.
-
-Timeouts are expected and remain in raw results. Integer overflow errors are retained as a separate `overflow` status and counted separately from ordinary `error` rows; they are not silently removed. For the MillenniumDB raw db.log rule, a record containing Execution is a successful measurement even if its duration exceeds ten seconds; only an explicit timeout without Execution receives the timeout value. This rule applies to source db.log parsing and must not be applied to baseline CSV without inspecting status fields.
-
-## Entry point 3: statistics from an existing batch
-
-Do not mix batches. Select one result root, read protocol.json and status.tsv, and aggregate only rows whose metadata matches the protocol: workload fingerprint, arithmetic, profile, constraint, template, dataset, engine, and sample size. Each completed group already contains benchmark_results.csv, mean_duration_by_query.csv, and JSON equivalents. Raw phase logs remain authoritative for diagnosing errors and timeouts.
-
-Run the batch audit before aggregating it:
+For a timed Pokec D7 group on DuckPGQ, replace `DATA_ROOT`,
+`FROZEN_STARTS_DIR`, and `DUCKPGQ_EXTENSION_DIR` with the directories used
+for the restored database, start file, and pinned extension. Use a Python
+environment with DuckDB 1.4.4.
 
 ```bash
-python3 scripts/audit_paper_results.py \
-  --batch .millennium-query-refresh-full-100-v3 \
-  --json-out release/paper-results-audit.json \
-  --markdown-out release/paper-results-audit.md
+python3 src/benchmark_millennium_queries.py \
+  --engine duckpgq --datasets pokec --arith nra --nra-proposal \
+  --center-radius 25 --trend-epsilon 25 --constraint D7 --template 3 --query-profile simple \
+  --translator remp --register-semantics intended \
+  --duckdb-path "$DATA_ROOT/pokec-real.duckdb" \
+  --data-metadata "$DATA_ROOT/pokec-real.metadata.json" \
+  --extension-directory "$DUCKPGQ_EXTENSION_DIR" \
+  --start-ids-file "$FROZEN_STARTS_DIR/pokec.starts-100-seed-0.json" \
+  --sample-size 100 --timeout-seconds 10 --execution-protocol restart-per-template-v2 \
+  --results-dir "$CPQ_TMP/pokec-nra-duckpgq/d7-q3-simple"
 ```
 
-Then inspect the publication allowlist and, after deliberate staging, its blobs:
+For D8 or D9, change `--constraint` and the results directory. The archived
+external runs passed both threshold flags for each group so their fingerprints
+include both values. D7 reads the radius, while D8 and D9 read the tolerance.
 
-```bash
-python3 scripts/publication_inventory.py
-python3 scripts/publication_inventory.py --check-staged
-```
+For Neo4j, pass `--uri`, `--user`,
+`--password`, `--database` and matching `--data-metadata`. For Spanner Omni,
+pass `--spanner-database`, `--spanner-metadata` and `--spanner-max-hops 100`.
+The README shows the database preparation and connection options.
 
-A process exit code of zero does not prove every query succeeded. Inspect per-query status, error, and timeout fields. The .millennium-query-refresh-full-100-v3 batch is a candidate for audit, not a final paper batch solely because its status rows have exit code zero. Keep the paper table mapping, source commit, data manifest checksums, timeout rule, statistics script/version, and excluded groups with the selected result archive.
+For a smoke run, use the corresponding frozen 10-start file and
+`--sample-size 10` with a separate result directory. For the paper protocol,
+run each engine serially on its host, with one fresh server or worker per
+100-start group. Combine all six datasets, the relevant constraints, both
+profiles, and all 12 templates. Keep separate result directories for each
+engine, dataset, constraint, shape and profile. The direct runner's
+`--execution-protocol` option records the protocol in output rows. Service
+restart, resource limits and checkpoint recovery are handled by the
+orchestration used for each archived batch.
 
-## Release checklist
+## Timing and validation
 
-- Record the MillenniumDB commit and dirty-source status.
-- Record QM locations, integer scaling, converted-bundle manifests, and checksums.
-- Record engine image/library versions and local extension provenance.
-- Keep smoke, full, and paper-statistics outputs in separate roots.
-- Publish selected result artifacts and provenance; retain full raw logs in a separately documented archive.
-- Check staged files and large-file exclusions before committing.
-- Add license and citation metadata only after authorship, DOI, and redistribution permissions are confirmed.
+The result JSON retains the measured client time and the termination status.
+Each operation has a 10 s deadline. When the archived linear runs issued
+separate requests for alternatives, the runner summed their durations up to
+termination. Revised
+NRA submits all alternatives in one request. DuckPGQ includes adjacency
+construction and recursive evaluation, each with its own deadline, and
+records cleanup separately.
+
+For the paper, each timeout contributes exactly 10,000 ms. Completed
+executions and recorded Neo4j heap failures contribute their measured client
+time, with failures counted separately. Calculate each whole-group geometric
+mean and divide by the MillenniumDB geometric mean before rounding.
+Inspect result statuses, start IDs, fingerprints, and Boolean answers. A
+successful runner exit only confirms the process completed.

@@ -4,7 +4,8 @@ Provides:
   - `remp.ast`: Typed AST dataclasses for MQL DATA_TEST REMP queries, patterns, and expressions.
   - `remp.parser`: Full recursive-descent parser for MQL DATA_TEST REMP queries (including registers).
   - `remp.automaton`: Epsilon-free alternating Node/Edge Register Automaton IR + star-free/bounded unrolling.
-  - `remp.qe`: Compile-time parameter analysis, quantifier elimination, exact ground solver, and D1-D12 exact predicates.
+  - `remp.qe`: Parameter analysis, quantifier elimination, the ground solver and historical D1–D12 predicates.
+  - `remp.geometry`: Parameter elimination for the paper's D7 disk, D8 affine fit and D9 fit through the origin.
   - `remp.qm_graph`: Lossless `.qm` Quad Model graph parser with literal-attribute-edge resolution.
   - `remp.oracle`: Independent pure-Python formal REMP evaluator for small-graph E5 verification.
   - `remp.coverage`: Structured `template x profile x backend` equivalence & numeric contract matrix.
