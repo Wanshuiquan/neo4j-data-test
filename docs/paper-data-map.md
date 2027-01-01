@@ -15,9 +15,9 @@ edge-only RPQ controls.
 
 In the experiment workspace, the verified raw records live under
 `runs/four-vm/<run-id>/verified/`. The source and runtime manifests identify
-the tested builds. The Bounds improvements used for the last run were applied
-to a separate build, and the current MillenniumDB checkout does not contain
-that patch. The build hashes and patch are recorded in
+the tested builds. The final linear run used a separate Release
+build. MillenniumDB now includes the same independent-interval optimization
+for Bounds. The archived build hashes and original patch are recorded in
 `review/linear-cloud/README.md` and `review/bounds-experiment/fast-intervals.patch`.
 
 | Paper section | Summary and inputs in the experiment workspace |
