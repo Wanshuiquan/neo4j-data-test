@@ -13,14 +13,14 @@ This repository contains the VLDB 2027 Constraint Path Query (CPQ) three-baselin
 The layout below mirrors the tracked repository files (plus untracked local runtime artifacts where explicitly noted):
 
 ### Formal REMP Benchmark Stack
-- `scripts/run_millennium_full.sh` — Formal restart-aware launcher for 3 engines x 6 datasets x 4 arithmetic families (12 constraints, D1--D12) x 2 profiles (`simple`, `complex`) x 12 templates (`regular01`--`regular12`) x 100 starts per group (`restart-per-template-v2`).
+- `scripts/run_millennium_full.sh` — Historical restart-aware launcher for 3 engines x 6 datasets x 4 arithmetic families (12 constraints, D1--D12) x 2 profiles (`simple`, `complex`) x 12 templates (`regular01`--`regular12`) x 100 starts per group (`restart-per-template-v2`).
 - `src/benchmark_millennium_queries.py` — Formal runner/exporter CLI (`--translator remp --register-semantics intended`), workload fingerprinting (`relative-content-v1`), and start-set digest enforcement.
 - `src/benchmark_core.py` — Shared `DatasetConfig`, `QueryCase`, `QueryResult`, status normalization (`overflow` vs. `error`), execution loop, and CSV/JSON/summary writers.
 - `src/engine_adapters.py` — Neo4j and DuckDB/DuckPGQ adapters, worker process management, split adjacency/query/cleanup timing, and memory/timeout reporting.
 - `src/spanner_omni_adapter.py` — Spanner Omni gRPC client adapter, native count preflight validation, container cgroup memory sampling, and server `DEADLINE_EXCEEDED` timeout classification.
 - `src/millennium_queries.py` — Source dataset specification loader, aliases (`pokec` -> `soc-pokec`, `paradise` -> `icij-paradise`), arithmetic families, and `PROPERTY_GRAPH_DDL`.
 - `src/remp/` — Source-REMP parser, automaton compiler, quantifier elimination, and target-language code generators:
-  - Fingerprinted in `workload_fingerprint("remp")`: `ast.py`, `parser.py`, `automaton.py`, `qe.py`, `gql_iso.py`, `benchmark.py`.
+  - Fingerprinted in `workload_fingerprint("remp")`: `ast.py`, `parser.py`, `automaton.py`, `qe.py`, `gql_iso.py`, `benchmark.py`, `geometry.py`.
   - Supporting modules: `__init__.py`, `cli.py`, `coverage.py`, `cypher.py`, `gql.py`, `gql_spanner.py`, `oracle.py`, `qm_graph.py`, `sqlpgq.py`.
   - Native executors (`src/remp/executors/`): `__init__.py`, `cypher_executor.py`, `gql_spanner_executor.py`, `sqlpgq_executor.py`.
 
@@ -71,10 +71,10 @@ The layout below mirrors the tracked repository files (plus untracked local runt
 
 All formal evaluation and artifact-reproduction experiments **MUST ONLY** execute the **REMP benchmark**:
 
-- Full orchestrated runs: `scripts/run_millennium_full.sh`
-- Direct single-group runs/exports: `src/benchmark_millennium_queries.py --translator remp --register-semantics intended`
+- For the paper, select LRA (D1–D3), LIA (D4–D6), and NRA (D7–D9) separately with `src/benchmark_millennium_queries.py --translator remp --register-semantics intended`. Pass `--nra-proposal` and the fixed thresholds for the revised NRA queries. The paper tables exclude NIA (D10–D12). Both profiles use the same 100 frozen starts on each graph.
+- `scripts/run_millennium_full.sh` runs the historical four-theory workload with the original NRA constraints. Use the [reproducibility guide](docs/reproducibility.md) for the paper's settings.
 
-Both compile the authoritative `MillenniumDB/evaluation/query_suite.py` (`WORKLOAD_VERSION = 2`) through `src/remp/benchmark.py`, and compute the path-independent `relative-content-v1` fingerprint (`workload_fingerprint("remp")`) over `MillenniumDB/evaluation/query_suite.py`, `src/millennium_queries.py`, `src/benchmark_millennium_queries.py`, `src/benchmark_core.py`, `src/engine_adapters.py`, `src/spanner_omni_adapter.py`, `scripts/run_millennium_full.sh`, and `src/remp/{ast,parser,automaton,qe,gql_iso,benchmark}.py`.
+Both compile the authoritative `MillenniumDB/evaluation/query_suite.py` (`WORKLOAD_VERSION = 2`) through `src/remp/benchmark.py`, and compute the path-independent `relative-content-v1` fingerprint (`workload_fingerprint("remp")`) over `MillenniumDB/evaluation/query_suite.py`, `src/millennium_queries.py`, `src/benchmark_millennium_queries.py`, `src/benchmark_core.py`, `src/engine_adapters.py`, `src/spanner_omni_adapter.py`, `scripts/run_millennium_full.sh`, and `src/remp/{ast,parser,automaton,qe,gql_iso,benchmark,geometry}.py`. The revised NRA fingerprint also includes the supplied threshold arguments.
 
 **Explicitly prohibited for formal experiments:**
 - `--translator legacy` (rejected on `WORKLOAD_VERSION >= 2`)
@@ -196,7 +196,7 @@ Every download below shows **`gdown`** (unauthenticated public download). If you
   tar -I zstd -xf "$WORK_TMP/spanner_import_markers.tar.zst" -C runs/.millennium-full/data/spanner
   ```
 - **Networking**: Spanner Omni runs with `network_mode: host` and occupies ports **`15000..15025`**. Do not run another Spanner instance on the same VM simultaneously.
-- **Bounded repeated-segment semantics**: By default, `--spanner-max-hops 100` caps repeated segments at 100 hops (`path_mode="bounded_approximation"`, `requested_path_mode="unbounded"`). Star-free queries remain exact.
+- **Bounded repeated-segment semantics**: By default, `--spanner-max-hops 100` caps repeated segments at 100 hops (`path_mode="bounded_approximation"`, `requested_path_mode="unbounded"`). Queries without star or positive closure preserve WALK edge reuse. Numeric precision can still affect results.
 
 ---
 
@@ -207,9 +207,10 @@ Every download below shows **`gdown`** (unauthenticated public download). If you
    - Timeouts follow engine/server timeout errors (`timeout_source="server_error"` on Neo4j and Spanner Omni; DuckPGQ additionally supports `watchdog_kill_after_interrupt_grace` only if the interrupt grace window expires). Do **not** override a completed engine response to `timeout` using a client wall-clock duration heuristic.
    - DuckPGQ out-of-memory failures are recorded as `status="error"`.
    - Integer overflow errors are classified separately as `status="overflow"` (tolerated alongside `ok` and `timeout`, distinct from `error`).
-   - There is **no** multi-branch client `case_budget_exhausted` cutoff.
+   - Revised NRA sends all alternatives in one request. Separate linear requests contribute the sum of their measured client durations up to termination. DuckPGQ includes adjacency construction and recursive evaluation and records cleanup separately.
+   - Score timeouts at 10 s in the paper. Keep measured time for all other executions, including Neo4j heap failures. Compute the ratio from whole-group geometric means before rounding.
 2. **Register / numeric semantics**: Always use the default `--register-semantics intended`, which preserves floating-point register values aligned with the fixed MillenniumDB `double` registers (do not use legacy integer truncation `source` semantics for formal runs). Telecom INT datasets use scale `1000` (with banker's rounding `int(round(v * 1000))`); legacy `x10` bundles are invalid.
-3. **Restart protocol**: Formal runs use `execution_protocol="restart-per-template-v2"` (`scripts/run_millennium_full.sh`), restarting Neo4j/Spanner containers (and enforcing worker process boundaries for DuckPGQ) between template groups.
-4. **Frozen starts & workload fingerprints**: Enforce reproducibility by passing `FROZEN_STARTS_DIR` (containing `<dataset>.starts-100-seed-0.json` from Drive `starts/`) and `EXPECTED_QUERY_WORKLOAD_HASH`. The launcher records per-dataset `starts-<dataset>.sha256` markers and checks `starts_fingerprint` and `query_workload_fingerprint` in every result row before skipping or accepting a batch.
+3. **Restart protocol**: Formal runs use `execution_protocol="restart-per-template-v2"`. Restart the server or worker between 100-start groups through the orchestration layer. The direct runner records the chosen protocol.
+4. **Frozen starts & workload fingerprints**: Use `--start-ids-file` with the ordered `<dataset>.starts-100-seed-0.json` from Drive `starts/` and verify the start and workload fingerprints in the result rows. The historical launcher supports `FROZEN_STARTS_DIR` and `EXPECTED_QUERY_WORKLOAD_HASH` and records per-dataset start-file digests.
 5. **Storage & scheduling**: Bind-mount databases and CSV import directories from host local SSD storage (avoid container `overlayfs`), and execute engines strictly **serially** on any single VM to avoid CPU, memory, and disk-I/O contention.
 6. **Inventory & checksums**: Refer to [`DRIVE_MANIFEST.json`](https://drive.google.com/file/d/1zsT4I0lN6tx9ekOtuaFf6z8luXs-1txw/view?usp=sharing) and [`README_RESTORE.md`](https://drive.google.com/file/d/1ejgpsB2OnLKiQL-Gr5oJpfGkrE6LScMp/view?usp=sharing) in the Google Drive root folder for the complete cross-engine snapshot inventory and integrity hashes.
